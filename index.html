@@ -669,6 +669,7 @@ async function submitComment(e){
     (likes||[]).forEach(x=>{LIKES[x.person_id]=x.likes|0});
     (counts||[]).forEach(x=>{CM[x.person_id]=x.comments|0});
     paintLikes();document.querySelectorAll('.card[data-id]').forEach(c=>paintCount(c.dataset.id));
+    if(tab==='rank')renderRank();
     const mine=await sbRpc('age_compare_my_likes',{p_client:CID});
     (mine||[]).forEach(id=>MYLIKES.add(id));paintLikes();
     if(window.supabase){
