@@ -419,7 +419,7 @@ const RECO_CAT={
   b:['Q624109','Q5116286','Q12587446','Q84040','Q16082942']
 };
 const RECO=[...new Set([...RECO_HEAD,...RECO_CAT.bb,...RECO_CAT.idol,...RECO_CAT.e,...RECO_CAT.s,...RECO_CAT.b])];
-const RANK_CATS=[['all','🌐 전체'],['idol','🎤 아이돌'],['bb','⚾ 프로야구'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']];
+const RANK_CATS=[['all','전체'],['idol','🎤 아이돌'],['bb','⚾ 프로야구'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']];
 function catOf(p){if(!p)return '';if(p.bb)return 'bb';if(p.g||p.idolOnly)return 'idol';return p.c||'e'}
 function catMatch(id,f){if(f==='all')return true;const p=PMAP.get(id);return !!p&&catOf(p)===f}
 let LAST={},FEED=[],SHARED=[],TOTALCM=0;/* LAST: 인물별 최신 답글, FEED: 최근 답글 */
