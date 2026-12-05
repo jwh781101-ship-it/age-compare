@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6C4DFF">
+<meta name="description" content="내 나이와 연예인·스포츠 스타·기업인의 나이를 연도별로 비교하고, 아이돌 그룹 멤버 나이를 한눈에 보는 재미용 나이 비교 앱">
+<title>동갑내기 · 나이 비교</title>
+<style>
+:root{--bg:#F6F4FF;--card:#fff;--ink:#1F1B3A;--mute:#7A7596;--line:#E6E2FA;--main:#6C4DFF;--main2:#FF5FA2;--sun:#FFC83D;--mint:#18C8A0;--r:1.1rem;--shadow:0 2px 6px rgba(60,40,140,.08),0 10px 24px rgba(60,40,140,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hero{background:linear-gradient(135deg,#6C4DFF 0%,#A24DFF 55%,#FF5FA2 100%);color:#fff;padding:calc(1rem + env(safe-area-inset-top)) 1rem 1.1rem}
+.wrap{max-width:68rem;margin:0 auto}
+.hero h1{margin:0;font-size:1.55rem;letter-spacing:-.04em}
+.hero p{margin:.2rem 0 .8rem;opacity:.9;font-size:.95rem}
+.my{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.my label{font-size:.9rem;opacity:.95}
+.my select{border:0;border-radius:999px;padding:.5rem .9rem;background:#fff;color:var(--ink);font-weight:700;min-width:7rem}
+.my .tag{background:rgba(255,255,255,.22);border-radius:999px;padding:.35rem .8rem;font-size:.88rem;font-weight:700}
+.my .clr{border:0;background:transparent;color:#fff;text-decoration:underline;font-size:.85rem;padding:.2rem}
+.tabs{position:sticky;top:0;z-index:20;background:rgba(246,244,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:.3rem;padding:.5rem .7rem}
+.tab{flex:1;border:0;background:transparent;border-radius:999px;padding:.6rem .4rem;font-weight:800;color:var(--mute);font-size:.95rem}
+.tab.on{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(108,77,255,.35)}
+main.wrap{padding:.8rem .8rem 4rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.2rem 0 .7rem}
+.bar select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.45rem .8rem;font-weight:700}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.42rem .85rem;font-weight:700;font-size:.9rem;color:var(--mute)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dec{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:.4rem;scrollbar-width:none}
+.dec::-webkit-scrollbar{display:none}
+.dec button{flex:none;border:0;background:#EAE5FF;color:var(--main);border-radius:.7rem;padding:.4rem .8rem;font-weight:800}
+.ysec{content-visibility:auto;contain-intrinsic-size:auto 420px;margin-bottom:1.1rem}
+.yh{position:sticky;top:3.35rem;z-index:5;display:flex;align-items:baseline;gap:.6rem;background:linear-gradient(90deg,#fff,rgba(255,255,255,.92));border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;margin-bottom:.6rem;box-shadow:var(--shadow)}
+.yh b{font-size:1.15rem;color:var(--main);letter-spacing:-.03em}
+.yh span{color:var(--mute);font-size:.88rem}
+.yh em{margin-left:auto;font-style:normal;font-size:.8rem;background:var(--sun);color:#4A3500;border-radius:999px;padding:.1rem .6rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr));gap:.65rem}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ph{position:relative;aspect-ratio:4/5;background:linear-gradient(135deg,#E9E4FF,#FFE3F0);overflow:hidden}
+.ph img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.ph .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--main),var(--main2))}
+.ph .cat{z-index:2;position:absolute;left:.4rem;top:.4rem;background:rgba(255,255,255,.92);border-radius:999px;padding:.05rem .45rem;font-size:.85rem}
+.ph .kr{z-index:2;position:absolute;right:.4rem;top:.4rem;background:rgba(31,27,58,.78);color:#fff;border-radius:999px;padding:.05rem .45rem;font-size:.68rem;font-weight:800}
+.info{padding:.5rem .6rem .65rem;display:flex;flex-direction:column;gap:.1rem;flex:1}
+.nm{font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.rl{font-size:.76rem;color:var(--mute);min-height:1.1em}
+.ag{font-size:.82rem;font-weight:800;color:var(--ink)}
+.ag small{font-weight:600;color:var(--mute)}
+.vs{margin-top:.25rem;font-size:.74rem;font-weight:800;border-radius:.5rem;padding:.12rem .45rem;align-self:flex-start}
+.vs.old{background:#FFE3EE;color:#C2185B}.vs.same{background:#DFF8EF;color:#0A7D5E}.vs.young{background:#E4E8FF;color:#3949AB}
+.card .src{z-index:3;position:absolute;right:.3rem;bottom:.3rem;font-size:.66rem;background:rgba(255,255,255,.85);border-radius:999px;padding:0 .35rem;text-decoration:none;color:var(--mute)}
+.add{position:absolute;right:.35rem;top:.35rem;display:none}
+.empty{text-align:center;color:var(--mute);padding:2rem 1rem}
+/* 아이돌 */
+.gs{width:100%;max-width:22rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.6rem 1rem;margin-bottom:.7rem;outline:0}
+.gs:focus{border-color:var(--main)}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.6rem}
+.gb{border:0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.8rem .85rem;text-align:left}
+.gb b{display:block;font-size:1.02rem;letter-spacing:-.03em}
+.gb span{font-size:.78rem;color:var(--mute)}
+.back{border:0;background:#EAE5FF;color:var(--main);font-weight:800;border-radius:999px;padding:.45rem .9rem;margin-bottom:.6rem}
+.gh{background:linear-gradient(135deg,#fff,#F2EDFF);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
+.gh h2{margin:0;font-size:1.4rem;letter-spacing:-.04em}
+.gh p{margin:.15rem 0 .6rem;color:var(--mute);font-size:.88rem}
+.stats{display:flex;flex-wrap:wrap;gap:.45rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.35rem .7rem;font-size:.82rem}
+.stat b{display:block;font-size:1.02rem;color:var(--main)}
+.ladder{display:flex;gap:.5rem;overflow-x:auto;padding:.4rem .1rem .8rem;margin-bottom:.4rem}
+.col{flex:none;min-width:4.6rem;background:#fff;border-radius:.9rem;box-shadow:var(--shadow);padding:.5rem .4rem;text-align:center}
+.col h4{margin:0 0 .35rem;font-size:.82rem;color:var(--main)}
+.col .av{display:inline-block;width:2.6rem;height:2.6rem;border-radius:50%;overflow:hidden;margin:.1rem;background:linear-gradient(135deg,var(--main),var(--main2));position:relative;vertical-align:top}
+.col .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.col .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.9rem}
+.col small{display:block;font-size:.7rem;color:var(--mute);line-height:1.2}
+.rank{z-index:2;position:absolute;left:.4rem;bottom:.4rem;background:var(--main);color:#fff;border-radius:999px;min-width:1.5rem;height:1.5rem;display:grid;place-items:center;font-weight:900;font-size:.8rem;padding:0 .3rem}
+.note{color:var(--mute);font-size:.78rem;margin-top:1rem;line-height:1.6}
+/* 비교 */
+.srch{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+.srch input{flex:1;min-width:12rem;border:1px solid var(--line);border-radius:999px;padding:.65rem 1rem;background:#fff;outline:0}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin-bottom:1rem}
+.rb{display:flex;align-items:center;gap:.55rem;border:0;background:#fff;border-radius:.9rem;box-shadow:var(--shadow);padding:.4rem .6rem .4rem .4rem;text-align:left}
+.rb .av{width:2.6rem;height:2.6rem;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(135deg,var(--main),var(--main2));position:relative}
+.rb .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.rb .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900}
+.rb b{display:block;font-size:.92rem;line-height:1.2}
+.rb span{font-size:.74rem;color:var(--mute)}
+.tray{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.8rem}
+.tray h3{margin:0 0 .5rem;font-size:1rem}
+.tr{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px dashed var(--line)}
+.tr:last-child{border:0}
+.tr .av{width:2.8rem;height:2.8rem;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(135deg,var(--main),var(--main2));position:relative}
+.tr .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.tr .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900}
+.tr .t{flex:1;min-width:0}
+.tr .t b{display:block}
+.tr .t span{font-size:.78rem;color:var(--mute)}
+.tr .df{font-size:.8rem;font-weight:800;color:var(--main);text-align:right}
+.tr button{border:0;background:#F0EDFB;border-radius:50%;width:1.6rem;height:1.6rem;color:var(--mute)}
+footer{max-width:68rem;margin:0 auto;padding:0 1rem 2rem;color:var(--mute);font-size:.76rem;line-height:1.7}
+footer a{color:var(--main)}
+@media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}.hero h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>🎂 동갑내기 · 나이 비교</h1>
+  <p>그 스타는 몇 살일까? 연도별 유명인과 아이돌 멤버 나이를 재미로 비교해 보세요</p>
+  <div class="my"><label for="mySel">내 출생연도</label><select id="mySel"></select><span class="tag" id="myTag" hidden></span><button class="clr" id="myClr" type="button" hidden>지우기</button></div>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <button class="tab on" data-t="year" type="button">📅 연도별</button>
+  <button class="tab" data-t="idol" type="button">🎤 아이돌</button>
+  <button class="tab" data-t="cmp" type="button">⚖️ 나이 비교</button>
+</div></nav>
+<main class="wrap" id="main"></main>
+<footer>
+  인물 정보는 <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>에서 불러와요. 사진 오른쪽 아래 ⓘ를 누르면 원본과 이용 조건을 볼 수 있어요.
+  위키 기준이라 일부 인물이나 멤버, 생일이 빠졌거나 틀릴 수 있고, 월·일이 없는 인물은 출생연도로만 나이를 계산해요. 재미로 보는 앱이며 공식 자료가 아니에요.
+</footer>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOW=new Date(),TY=NOW.getFullYear();
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('sa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sa_'+k,JSON.stringify(v))}catch(e){}}};
+const CAT={e:'🎬',s:'⚽',b:'💼'};
+let PEOPLE={},GROUPS=[],tab=LS.get('tab','year'),myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,tray=LS.get('tray',[]);
+const photo=(im,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(im)+'?width='+(w||240);
+const fileUrl=im=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.replace(/ /g,'_'));
+const parse=b=>{const [y,m,d]=b.split('-').map(Number);return {y,m,d}};
+const yearOf=p=>+p.b.slice(0,4);
+function ageNow(p){const {y,m,d}=parse(p.b);const end=p.d?new Date(p.d):NOW;let a=end.getFullYear()-y;if(p.x!==0){const md=(end.getMonth()+1)*100+end.getDate();if(md<m*100+d)a--}return a}
+const birthText=p=>{const {y,m,d}=parse(p.b);return p.x===0?y+'년생':y+'.'+String(m).padStart(2,'0')+'.'+String(d).padStart(2,'0')}
+const ageText=p=>p.d?'향년 '+ageNow(p)+'세':(p.x===0?'약 ':'만 ')+ageNow(p)+'세';
+const vsMe=p=>{if(!myY)return '';const diff=yearOf(p)-myY;if(diff===0)return '<div class="vs same">나와 동갑!</div>';return diff<0?'<div class="vs old">나보다 '+(-diff)+'살 많아요</div>':'<div class="vs young">나보다 '+diff+'살 어려요</div>'};
+const initial=n=>esc(String(n).trim()[0]||'?');
+const imgTag=(p,w)=>p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
+function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),c=$('#myClr');if(myY){t.hidden=false;c.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{t.hidden=true;c.hidden=true}$('#mySel').value=myY||'';render()}
+function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
+
+/* ===== 연도별 ===== */
+function card(p){return `<div class="card"><div class="ph"><div class="ini">${initial(p.n)}</div>${imgTag(p,260)}<span class="cat" title="${p.c==='e'?'연예':p.c==='s'?'스포츠':'기업'}">${CAT[p.c]}</span>${p.k?'<span class="kr">한국</span>':''}${p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
+ <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}</div></div>`}
+function renderYear(){
+  const main=$('#main');const startOpts=Array.from({length:56},(_,i)=>1950+i);
+  let h=`<div class="bar"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
+   ${[['all','전체'],['k','🇰🇷 한국'],['g','🌏 해외']].map(([v,n])=>`<button class="chip ${fReg===v?'on':''}" data-r="${v}" type="button">${n}</button>`).join('')}
+   ${[['all','모든 분야'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']].map(([v,n])=>`<button class="chip ${fCat===v?'on':''}" data-c="${v}" type="button">${n}</button>`).join('')}</div>
+   <div class="dec">${[1950,1960,1970,1980,1990,2000].filter(d=>d+9>=startY).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div>`;
+  let shown=0;
+  for(let y=startY;y<=2009;y++){
+    const list=(PEOPLE[y]||[]).filter(p=>(fReg==='all'||(fReg==='k'?p.k:!p.k))&&(fCat==='all'||p.c===fCat));
+    if(!list.length)continue;shown+=list.length;
+    h+=`<section class="ysec" id="y${y}"><div class="yh"><b>${y}년생</b><span>올해 만 ${TY-y-1}~${TY-y}세</span>${y===myY?'<em>나와 동갑</em>':myY?`<em style="background:#EAE5FF;color:var(--main)">${y<myY?(myY-y)+'살 위':(y-myY)+'살 아래'}</em>`:''}</div><div class="grid">${list.map(card).join('')}</div></section>`}
+  if(!shown)h+='<div class="empty">조건에 맞는 인물이 없어요. 필터를 바꿔 보세요.</div>';
+  main.innerHTML=h;
+  $('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);renderYear()};
+  main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fReg=b.dataset.r;renderYear()});
+  main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;renderYear()});
+  main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const el=document.getElementById('y'+b.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+/* ===== 아이돌 ===== */
+function memLabel(m){return m.p&&m.p!==m.n&&!/^[A-Za-z\s.\-]+$/.test(m.n)?`${m.n} (${m.p})`:m.n}
+function mAge(m){return ageNow(m)}
+function renderIdol(){
+  const main=$('#main');
+  if(openGroup){const g=GROUPS.find(x=>x.id===openGroup);if(g){renderGroup(g);return}}
+  main.innerHTML=`<input class="gs" id="gq" type="search" placeholder="그룹 이름 검색 (예: 방탄, 블랙핑크, 세븐틴)" autocomplete="off"><div class="glist" id="gl"></div><p class="note">위키데이터에 멤버 정보가 있는 K-pop 그룹이에요. 멤버나 생일이 일부 빠졌을 수 있어요.</p>`;
+  const draw=q=>{const l=GROUPS.filter(g=>!q||g.n.toLowerCase().includes(q.toLowerCase()));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>멤버 ${g.m.length}명${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
+  draw('');$('#gq').oninput=e=>draw(e.target.value.trim());
+}
+function renderGroup(g){
+  const mem=g.m.slice().sort((a,b)=>a.b<b.b?-1:a.b>b.b?1:0);
+  const ys=mem.map(yearOf);const oldest=mem[0],young=mem[mem.length-1];
+  const avg=mem.filter(m=>!m.d).length?(mem.filter(m=>!m.d).reduce((a,m)=>a+TY-yearOf(m),0)/mem.filter(m=>!m.d).length):0;
+  const byYear={};mem.forEach(m=>(byYear[yearOf(m)]=byYear[yearOf(m)]||[]).push(m));
+  const same=Object.values(byYear).filter(a=>a.length>1);
+  const inc=+g.inc||0;
+  $('#main').innerHTML=`<button class="back" id="bk" type="button">← 그룹 목록</button>
+  <div class="gh"><h2>${esc(g.n)}</h2><p>멤버 ${mem.length}명${inc?' · '+inc+'년 데뷔':''} · 나이 순서로 정렬했어요</p>
+   <div class="stats"><div class="stat">맏이<b>${esc(oldest.n)}</b>${esc(birthText(oldest))}</div><div class="stat">막내<b>${esc(young.n)}</b>${esc(birthText(young))}</div><div class="stat">맏이와 막내 차이<b>${yearOf(young)-yearOf(oldest)}살</b>${yearOf(young)===yearOf(oldest)?'모두 동갑':''}</div>${avg?`<div class="stat">현재 평균 나이<b>약 ${avg.toFixed(1)}세</b>생존 멤버 기준</div>`:''}${same.length?`<div class="stat">동갑 멤버<b>${same.map(a=>a.length+'명').join(' · ')}</b>${same.map(a=>yearOf(a[0])+'년생').join(', ')}</div>`:''}</div></div>
+  <div class="ladder">${Object.keys(byYear).sort().map(y=>`<div class="col"><h4>${y}</h4>${byYear[y].map(m=>`<span class="av" title="${esc(memLabel(m))}"><i>${initial(m.n)}</i>${imgTag(m,120)}</span>`).join('')}<small>${byYear[y].map(m=>esc(m.n)).join(', ')}</small></div>`).join('')}</div>
+  <div class="grid">${mem.map((m,i)=>{const gap=yearOf(m)-yearOf(oldest);const debut=inc?inc-yearOf(m):null;return `<div class="card"><div class="ph"><div class="ini">${initial(m.n)}</div>${imgTag(m,260)}<span class="rank">${i+1}</span>${m.im?`<a class="src" href="${fileUrl(m.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
+   <div class="info"><div class="nm">${esc(memLabel(m))}</div><div class="rl">${i===0?'맏이':(i===mem.length-1?'막내':(i+1)+'번째')+(gap?' · 맏이보다 '+gap+'살 어려요':' · 맏이와 동갑')}</div><div class="ag">${esc(birthText(m))}<br><small>${esc(ageText(m))}${debut!=null&&debut>0&&debut<45?' · 데뷔 때 '+debut+'세':''}</small></div>${vsMe(m)}</div></div>`}).join('')}</div>
+  <p class="note">순번은 생일이 빠른 순서(맏이=1)예요. 월·일 정보가 없는 멤버는 출생연도로만 순서를 잡아 같은 해생끼리 순서가 틀릴 수 있어요. 나이 차이는 출생연도 기준이에요.</p>`;
+  $('#bk').onclick=()=>{openGroup=null;renderIdol()};
+}
+
+/* ===== 나이 비교 ===== */
+let INDEX=[];
+function buildIndex(){const seen=new Set();INDEX=[];for(const l of Object.values(PEOPLE))for(const p of l)if(!seen.has(p.i)){seen.add(p.i);INDEX.push({...p,src:'p'})}for(const g of GROUPS)for(const m of g.m)if(!seen.has(m.i)){seen.add(m.i);INDEX.push({i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,r:g.n+' 멤버',c:'e',k:1,src:'i'})}}
+function diffText(a,b){ // a가 b보다
+  const da=parse(a.b),db=parse(b.b);let dy=da.y-db.y;if(a.x===0||b.x===0){return dy===0?'동갑':(dy<0?(-dy)+'살 많음':dy+'살 어림')}
+  const ta=new Date(a.b).getTime(),tb=new Date(b.b).getTime();const days=Math.round((tb-ta)/864e5);if(days===0)return '생일이 같아요';
+  const abs=Math.abs(days);const yrs=Math.floor(abs/365.25),mo=Math.floor((abs-yrs*365.25)/30.44);const t=(yrs?yrs+'년 ':'')+(mo?mo+'개월':'')||(abs+'일');return (days>0?'':'')+(days>0?'(위) ':'(아래) ')+t.trim()}
+function renderCmp(){
+  const main=$('#main');
+  main.innerHTML=`<div class="srch"><input id="cq" type="search" placeholder="이름으로 찾기 (예: 손흥민, 아이유, 뷔, 일론 머스크)" autocomplete="off"></div><div class="res" id="cres"></div><div class="tray" id="tray"></div><p class="note">이름을 눌러 비교 바구니에 담으면 나이순으로 정렬하고 서로의 나이 차이를 계산해 드려요. 최대 8명까지 담을 수 있어요.</p>`;
+  const row=p=>`<button class="rb" data-a="${p.i}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span><b>${esc(p.n)}</b><span>${esc(birthText(p))} · ${esc(p.r||'')}</span></span></button>`;
+  const draw=q=>{const l=q?INDEX.filter(p=>p.n.includes(q)||(p.e&&p.e.toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(b.k||0)-(a.k||0)).slice(0,24):INDEX.filter(p=>p.k).slice(0,0);$('#cres').innerHTML=q?(l.map(row).join('')||'<div class="empty">검색 결과가 없어요</div>'):'';$('#cres').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const p=INDEX.find(x=>x.i===b.dataset.a);if(p&&!tray.includes(p.i)&&tray.length<8){tray.push(p.i);LS.set('tray',tray);drawTray()}})};
+  const drawTray=()=>{const list=tray.map(id=>INDEX.find(p=>p.i===id)).filter(Boolean).sort((a,b)=>a.b<b.b?-1:1);const t=$('#tray');
+    if(!list.length){t.innerHTML='<h3>비교 바구니</h3><div class="empty">위에서 인물을 검색해 담아 보세요</div>';return}
+    const first=list[0];
+    t.innerHTML='<h3>⚖️ 나이순 비교 (위가 연장자)</h3>'+list.map((p,i)=>`<div class="tr"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><div class="t"><b>${esc(p.n)}</b><span>${esc(birthText(p))} · ${esc(ageText(p))}</span></div><div class="df">${i===0?'최연장':esc(diffText(p,first).replace(/\(아래\)\s*/,'')+' 어림')}${myY?'<br><small style="color:var(--mute)">'+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많음':'나보다 '+(yearOf(p)-myY)+'살 어림')+'</small>':''}</div><button data-x="${p.i}" type="button" aria-label="빼기">✕</button></div>`).join('')+`<button class="chip" id="trc" type="button" style="margin-top:.6rem">바구니 비우기</button>`;
+    t.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{tray=tray.filter(x=>x!==b.dataset.x);LS.set('tray',tray);drawTray()});$('#trc').onclick=()=>{tray=[];LS.set('tray',tray);drawTray()}};
+  draw('');drawTray();$('#cq').oninput=e=>draw(e.target.value.trim());
+}
+
+function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else renderCmp()}
+(async function init(){
+  initMy();
+  try{const [p,g]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json())]);PEOPLE=p;GROUPS=g;buildIndex();render()}
+  catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
+})();
+</script>
+</body>
+</html>
