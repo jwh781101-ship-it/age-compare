@@ -484,6 +484,10 @@ footer .ft b{color:var(--ink)}
 .qcard.ok::after{content:'✅ 정답';position:absolute;right:.5rem;top:.5rem;z-index:3;background:#18C8A0;color:#fff;border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
 .qcard.bad::after{content:'❌ 오답';position:absolute;right:.5rem;top:.5rem;z-index:3;background:#FF5FA2;color:#fff;border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
 .qcard .qb{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;position:relative;z-index:2;margin-top:auto}
+.qcard .qb>button:not(.lk){width:1.9rem;height:1.9rem;border:0;border-radius:50%;background:#F2EFFF;color:#C2185B;font-size:1rem;line-height:1;padding:0}
+.qcard .qb>button[data-fv=love].on{background:#FFE3EF}
+.qcard .qb>button[data-fv=star]{color:#8A5B00}
+.qcard .qb>button[data-fv=star].on{background:#FFF3CC}
 .qhint{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:.7rem .9rem;font-size:.84rem;line-height:1.55;color:#3A3556;margin-bottom:.7rem}
 .qres{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.85rem 1rem;margin-bottom:.7rem;border-left:5px solid var(--main)}
 .qres.ok{border-left-color:var(--mint);background:linear-gradient(160deg,#fff,#F2FFFA)}
@@ -559,6 +563,7 @@ body.gameon .hero p,body.gameon .hero .hsrow,body.gameon .hero .favstrip,body.ga
 body.gameon .hero{padding-bottom:.75rem}
 body.gameon .hero .hg{gap:.35rem}
 body.gameon main.wrap{padding-top:.5rem}
+@media (min-width:700px){.brow{flex-wrap:wrap;overflow:visible;row-gap:.35rem}}
 </style>
 </head>
 <body>
@@ -1146,7 +1151,7 @@ function birthdayHtml(){
   let h=`<div class="bday"><div class="bday-h"><h3>🎂 오늘 생일</h3><small>${t0.m}월 ${t0.dd}일 (${t0.w})</small>${today.length?`<span class="cnt">${today.length}명</span>`:''}</div>`;
   h+=today.length?`<div class="brow">${today.map(x=>birthdayChip(x,true)).join('')}</div>`:`<p class="bempty">오늘 생일인 스타가 없어요. 아래 이번 주 생일 스타를 눌러 축하를 남겨 보세요!</p>`;
   if(week.length)h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${week.map(x=>birthdayChip(x,false)).join('')}</div>`;
-  h+=`<p class="bday-note">카드를 누르면 바로 상세가 열려요. 하트와 축하 한 줄 답글을 남겨 보세요 💌</p></div>`;
+  h+=`<p class="bday-note">카드를 누르면 바로 상세가 열려요. 하트와 축하 한 줄 답글을 남겨 보세요 💌${week.length?' · 휴대폰에서는 옆으로 넘기면 이번 주 생일 스타를 모두 볼 수 있어요.':''}</p></div>`;
   return h;
 }
 /* ===== 🎮 누가 더 형·누나? 나이 맞히기 퀴즈 ===== */
@@ -1294,10 +1299,11 @@ function paintDuel(){
   const t=DUEL_TALLY[d.key]||{a:0,b:0};const total=t.a+t.b;
   const mine=DUEL_VOTES[d.key]||'';const pa=total?Math.round(t.a*100/total):50,pb=total?100-pa:50;
   const dayTot=DUELS.reduce((s,x)=>{const q=DUEL_TALLY[x.key]||{a:0,b:0};return s+q.a+q.b},0);
-  let h=`<div class="gameh"><h2>⚔️ 오늘의 동갑 라이벌 대결</h2><p>같은 해에 태어난 두 스타, 오늘의 인기는 누구일까요? 한 표를 던지면 <b>실시간 %</b>가 보여요.</p><div class="gstats"><span>📅 ${date.replace(/-/g,'.')} KST</span><span>🗳️ 오늘 <b>${dayTot}</b>표</span><span>⚔️ 매치 ${duelIdx+1}/${DUELS.length}</span></div></div>`;
+  const dp=kstParts(0);
+  let h=`<div class="gameh"><h2>⚔️ 오늘의 동갑 라이벌 대결</h2><p>같은 해에 태어난 두 스타, 오늘의 인기는 누구일까요? 한 표를 던지면 <b>실시간 %</b>가 보여요.</p><div class="gstats"><span>📅 ${dp.m}.${dp.dd} (${dp.w})</span><span>🗳️ 오늘 <b>${dayTot}</b>표</span><span>⚔️ ${duelIdx+1}/${DUELS.length}</span></div></div>`;
   h+=`<div class="duelcard"><div class="dueltop"><span class="tag">${esc(d.label)}</span><span>${esc(birthText(d.a))} · ${esc(birthText(d.b))}</span><span class="num">${duelIdx+1}/${DUELS.length}</span></div>`;
   h+=`<div class="duelgrid">${duelSideHtml(d.a,'a',d,mine,total,pa,pb)}<div class="dvs">VS</div>${duelSideHtml(d.b,'b',d,mine,total,pa,pb)}</div>`;
-  if(mine)h+=`<div class="duelbar"><span class="ra" style="width:${pa}%">${pa}%</span><span class="rb" style="width:${pb}%">${pb}%</span></div><div class="duelend"><span>${esc(d.a.n)}</span><span>${esc(d.b.n)}</span></div>`;
+  if(mine)h+=`<div class="duelbar"><span class="ra" style="width:${pa}%">${pa>0?pa+'%':''}</span><span class="rb" style="width:${pb}%">${pb>0?pb+'%':''}</span></div><div class="duelend"><span>${esc(d.a.n)} ${pa}%</span><span>${pb}% ${esc(d.b.n)}</span></div>`;
   else h+=`<p class="duelnote">아직 아무도 결과를 보지 못해요. 두 스타 중 한 명을 눌러 첫 표를 던져 보세요!</p>`;
   h+=`<p class="duelmeta">${mine?`내 선택: <b>${esc(mine==='a'?d.a.n:d.b.n)}</b> · 총 <b>${total}</b>표 · 실시간 반영`:'동갑이지만 생일은 달라요. 더 인기 있다고 생각하는 쪽을 골라 주세요.'}</p>`;
   h+=`<div class="duelnav"><button data-dnav="-1" type="button" ${DUELS.length<2?'disabled':''}>← 이전</button><span>${duelIdx+1} / ${DUELS.length}</span><button class="next" data-dnav="1" type="button" ${DUELS.length<2?'disabled':''}>다음 매치 →</button></div></div>`;
