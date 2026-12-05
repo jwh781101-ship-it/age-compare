@@ -128,6 +128,7 @@ main.wrap{padding:.8rem .8rem 4rem}
 .card .cmp{position:absolute;left:.4rem;bottom:.4rem;z-index:3;border:0;background:rgba(31,27,58,.78);color:#fff;border-radius:999px;font-size:.7rem;padding:.12rem .55rem;font-weight:800}
 .card .cmp.in{background:var(--mint)}
 .mini{font-size:.72rem;color:var(--mute)}
+.warn{margin-top:.7rem;background:#FFF1C9;color:#7A5200;border-radius:.8rem;padding:.55rem .8rem;font-size:.85rem;font-weight:700}
 .addp{border:0;background:#fff;color:var(--main);font-weight:800;border-radius:999px;padding:.45rem .95rem;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .eng{display:flex;align-items:center;gap:.35rem;font-size:.85rem;opacity:.95}
 .eng select{border:0;border-radius:999px;padding:.3rem .6rem;background:rgba(255,255,255,.95);color:var(--ink);font-weight:700}
@@ -287,7 +288,7 @@ function buildTL(){TL={};const idx=new Map();const push=p=>{const y=+p.b.slice(0
   for(const p of BBN)push(p);
   PMAP=new Map();for(const l of Object.values(TL))for(const p of l)PMAP.set(p.i,p);
   for(const l of Object.values(TL))l.sort((a,b)=>(b.my?1:0)-(a.my?1:0)||((a.bb?2:a.idolOnly?1:0)-(b.bb?2:b.idolOnly?1:0)))}
-function mergeCustom(){for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].my)l.splice(i,1);for(const c of CUSTOM){const y=+c.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...c,my:1})}}
+function mergeCustom(){for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].my)l.splice(i,1);for(const g of GROUPS)g.m=g.m.filter(m=>!m.my);for(const c of CUSTOM){const y=+c.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...c,my:1});if(c.gid){const g=GROUPS.find(x=>x.id===c.gid);if(g)g.m.push({i:c.i,n:c.n,e:c.e||'',b:c.b,d:c.d||'',im:c.im||'',ph:c.ph||'',p:'',x:c.x,my:1})}}}
 function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildTL();buildIndex();renderFavStrip()}
 function bindDel(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.del;const p=CUSTOM.find(c=>c.i===id);if(p&&confirm(p.n+' 님을 내 목록에서 지울까요?')){CUSTOM=CUSTOM.filter(c=>c.i!==id);saveCustom();render()}})}
 const guessCat=t=>/축구|야구|농구|배구|골프|테니스|수영|선수|스포츠|athlete|player|footballer|swimmer|boxer|golfer|coach/i.test(t)?'s':/기업|사업|경영|창업|CEO|founder|entrepreneur|businessp/i.test(t)?'b':'e';
@@ -303,10 +304,10 @@ async function wdFind(name){
    const desc=(e.descriptions.ko||e.descriptions.en||{}).value||'';const n=(e.labels.ko||e.labels.en||{}).value||name;
    out.push({i:id,n:n,e:(e.labels.en||{}).value||'',b:b,x:pre>=11?1:0,d:dd?dd.replace(/^\+/,'').slice(0,10):'',im:(cl.P18||[])[0]?.mainsnak?.datavalue?.value||'',k:(cl.P27||[]).some(c=>c.mainsnak.datavalue&&c.mainsnak.datavalue.value.id==='Q884')?1:0,r:desc,c:guessCat(desc)})}
   return out.slice(0,8)}
-function openAdd(prefill){
+function openAdd(prefill,ctx){
   const d=$('#dlg');let mode='wiki',cands=null,busy=false,cat='e',kr=1,photo='',hv={y:'',m:'',d:'',r:''};
   const draw=()=>{
-   d.innerHTML=`<h3>➕ 인물 추가</h3><p class="d">목록에 없는 사람을 직접 넣을 수 있어요. 이 기기에만 저장돼요.</p>
+   d.innerHTML=`<h3>${ctx?'➕ '+esc(ctx.gname)+' 멤버 추가':'➕ 인물 추가'}</h3><p class="d">${ctx?'빠진 멤버를 이 그룹에 넣어요.':'목록에 없는 사람을 직접 넣을 수 있어요.'} 이 기기에만 저장돼요.</p>
    <div class="tabs2"><button data-m="wiki" class="${mode==='wiki'?'on':''}" type="button">🔎 인터넷에서 찾기</button><button data-m="hand" class="${mode==='hand'?'on':''}" type="button">✍️ 직접 입력</button></div>
    ${mode==='wiki'?`<div class="row"><input type="text" id="wn" placeholder="이름 (예: 김하성, 장원영)" value="${esc(prefill||'')}"><button class="chip on" id="wgo" type="button" style="margin-bottom:.5rem;white-space:nowrap">찾기</button></div>
      <div id="wres">${cands===null?'<p class="d">이름을 입력하고 찾기를 누르면 위키데이터에서 생년월일과 사진을 가져와요.</p>':busy?'<p class="d">찾는 중…</p>':(cands.length?cands.map((c,i)=>`<button class="cand" data-c="${i}" type="button"><span class="av"><i>${esc(c.n[0])}</i>${c.im?`<img loading="lazy" alt="" src="${photo_(c.im,120)}" onerror="this.remove()">`:''}</span><span><b>${esc(c.n)}</b><span>${esc(birthText(c))}${c.r?' · '+esc(c.r):''}</span></span></button>`).join(''):'<p class="d">위키데이터에서 찾지 못했어요. 위의 <b>직접 입력</b>으로 추가해 보세요.</p>')}</div>`
@@ -324,10 +325,10 @@ function openAdd(prefill){
    d.querySelector('#hx').onclick=()=>d.close();
    d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();CUSTOM=CUSTOM.filter(c=>c.i!==b.dataset.rm);saveCustom();render();draw()});
    if(mode==='wiki'){const go=async()=>{const n=d.querySelector('#wn').value.trim();if(!n)return;prefill=n;busy=true;cands=[];draw();try{cands=await wdFind(n)}catch(e){cands=[]}busy=false;draw()};d.querySelector('#wgo').onclick=go;d.querySelector('#wn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=cands[+b.dataset.c];if(INDEX.some(p=>p.i===c.i)){toast('이미 목록에 있는 인물이에요');return}CUSTOM.push(c);saveCustom();d.close();if(tab==='year'){yQ=c.n}render();toast(c.n+' 님을 추가했어요')})}
+    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{let c={...cands[+b.dataset.c]};if(ctx){const g=GROUPS.find(x=>x.id===ctx.gid);if(g&&g.m.some(m=>m.i===c.i)){toast('이미 이 그룹에 있는 멤버예요');return}if(INDEX.some(p=>p.i===c.i))c.i=c.i+'@'+ctx.gid;c.gid=ctx.gid;c.r=ctx.gname+' 멤버';c.c='e';c.k=1}else if(INDEX.some(p=>p.i===c.i)){toast('이미 목록에 있는 인물이에요');return}CUSTOM.push(c);saveCustom();d.close();if(!ctx&&tab==='year'){yQ=c.n}render();toast(c.n+' 님을 추가했어요')})}
    else{d.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{keep();cat=b.dataset.cat;draw()});d.querySelectorAll('[data-kr]').forEach(b=>b.onclick=()=>{keep();kr=+b.dataset.kr;draw()});
     const hp=d.querySelector('#hp');hp.onchange=async()=>{keep();const f=hp.files[0];if(!f)return;try{const bmp=await createImageBitmap(f);const s=Math.min(1,360/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.82)}catch(e){}draw()};
-    d.querySelector('#hsave').onclick=()=>{keep();const n=prefill.trim(),y=+hv.y,m=+hv.m,dd=+hv.d;if(!n||!(y>=1900&&y<=TY)){toast('이름과 출생연도를 입력해 주세요');return}const full=m>=1&&m<=12&&dd>=1&&dd<=31;const b=full?y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):y+'-01-01';CUSTOM.push({i:'c'+Date.now().toString(36),n:n,e:'',b:b,x:full?1:0,d:'',im:'',ph:photo,k:kr,c:cat,r:hv.r.trim()});saveCustom();d.close();if(tab==='year')yQ=n;render();toast(n+' 님을 추가했어요')}}
+    d.querySelector('#hsave').onclick=()=>{keep();const n=prefill.trim(),y=+hv.y,m=+hv.m,dd=+hv.d;if(!n||!(y>=1900&&y<=TY)){toast('이름과 출생연도를 입력해 주세요');return}const full=m>=1&&m<=12&&dd>=1&&dd<=31;const b=full?y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):y+'-01-01';if(ctx){const g0=GROUPS.find(x=>x.id===ctx.gid);if(g0&&g0.m.some(m=>m.n===n&&m.b===b)){toast('이미 이 그룹에 있는 멤버예요');return}}CUSTOM.push({i:'c'+Date.now().toString(36),n:n,e:'',b:b,x:full?1:0,d:'',im:'',ph:photo,k:kr,c:ctx?'e':cat,r:ctx?ctx.gname+' 멤버':hv.r.trim(),...(ctx?{gid:ctx.gid}:{})});saveCustom();d.close();if(!ctx&&tab==='year')yQ=n;render();toast(n+' 님을 추가했어요')}}
   };
   draw();if(!d.open)d.showModal();setTimeout(()=>{const i=d.querySelector('#wn')||d.querySelector('#hn');if(i&&!i.value)i.focus()},60)}
 const photo_=(im,w)=>photo(im,w);
@@ -412,7 +413,7 @@ function renderIdol(){
   const main=$('#main');
   if(openGroup){const g=GROUPS.find(x=>x.id===openGroup);if(g){renderGroup(g);return}}
   main.innerHTML=`<div class="bar"><select id="gsort"><option value="pop" ${gSort==='pop'?'selected':''}>인기순</option><option value="new" ${gSort==='new'?'selected':''}>최신 데뷔순</option><option value="name" ${gSort==='name'?'selected':''}>이름순</option></select><span class="mini">그룹 ${GROUPS.length}개 · 멤버 ${GROUPS.reduce((a,g)=>a+g.m.length,0)}명</span></div><input class="gs" id="gq" type="search" placeholder="그룹 이름 검색 (예: 방탄, BTS, 투어스, ㅅㅂㅌ)" autocomplete="off"><div class="glist" id="gl"></div><p class="note">위키데이터에 멤버 정보가 있는 K-pop 그룹이에요. 멤버나 생일이 일부 빠졌을 수 있어요.</p>`;
-  const draw=q=>{let l=GROUPS.filter(g=>!q||gmatch(g,q));if(gSort==='new')l=l.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0));else if(gSort==='name')l=l.slice().sort((a,b)=>a.n.localeCompare(b.n,'ko'));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>${g.k?esc(g.k)+' · ':''}멤버 ${g.m.length}명${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
+  const draw=q=>{let l=GROUPS.filter(g=>!q||gmatch(g,q));if(gSort==='new')l=l.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0));else if(gSort==='name')l=l.slice().sort((a,b)=>a.n.localeCompare(b.n,'ko'));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>${g.k?esc(g.k)+' · ':''}멤버 ${g.m.length}명${g.N&&g.N>g.m.length?'/'+g.N+'인조 ⚠️':''}${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
   draw('');$('#gq').oninput=e=>draw(e.target.value.trim());$('#gsort').onchange=e=>{gSort=e.target.value;LS.set('gsort',gSort);draw($('#gq').value.trim())};
 }
 function renderGroup(g){
@@ -426,10 +427,11 @@ function renderGroup(g){
   <div class="gh"><h2>${esc(g.n)}</h2><p>멤버 ${mem.length}명${inc?' · '+inc+'년 데뷔':''} · 나이 순서로 정렬했어요</p>
    <div class="stats"><div class="stat">맏이<b>${esc(oldest.n)}</b>${esc(birthText(oldest))}</div><div class="stat">막내<b>${esc(young.n)}</b>${esc(birthText(young))}</div><div class="stat">맏이와 막내 차이<b>${yearOf(young)-yearOf(oldest)}살</b>${yearOf(young)===yearOf(oldest)?'모두 동갑':''}</div>${avg?`<div class="stat">현재 평균 나이<b>약 ${avg.toFixed(1)}세</b>생존 멤버 기준</div>`:''}${same.length?`<div class="stat">동갑 멤버<b>${same.map(a=>a.length+'명').join(' · ')}</b>${same.map(a=>yearOf(a[0])+'년생').join(', ')}</div>`:''}</div></div>
   <div class="ladder">${Object.keys(byYear).sort().map(y=>`<div class="col"><h4>${y}</h4>${byYear[y].map(m=>`<span class="av" data-q="${esc(m.n+' '+g.n)}" style="cursor:pointer" title="${esc(memLabel(m))} · 누르면 이미지 검색"><i>${initial(m.n)}</i>${imgTag(m,120)}</span>`).join('')}<small>${byYear[y].map(m=>esc(m.n)).join(', ')}</small></div>`).join('')}</div>
-  <div class="grid">${mem.map((m,i)=>{const gap=yearOf(m)-yearOf(oldest);const debut=inc?inc-yearOf(m):null;return `<div class="card${favCls(m.i)}" data-id="${esc(m.i)}" data-q="${esc(m.n+' '+g.n)}" title="누르면 이미지 검색"><div class="ph"><div class="ini">${initial(m.n)}</div>${imgTag(m,260)}<span class="rank">${i+1}</span>${fvHtml(m.i)}${m.im?`<a class="src" href="${fileUrl(m.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
+  <div class="grid">${mem.map((m,i)=>{const gap=yearOf(m)-yearOf(oldest);const debut=inc?inc-yearOf(m):null;return `<div class="card${favCls(m.i)}" data-id="${esc(m.i)}" data-q="${esc(m.n+' '+g.n)}" title="누르면 이미지 검색"><div class="ph"><div class="ini">${initial(m.n)}</div>${imgTag(m,260)}<span class="rank">${i+1}</span>${fvHtml(m.i)}${m.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(m.i)}" type="button" aria-label="삭제">✕</button>`:''}${m.im?`<a class="src" href="${fileUrl(m.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
    <div class="info"><div class="nm">${esc(memLabel(m))}</div><div class="rl">${i===0?'맏이':(i===mem.length-1?'막내':(i+1)+'번째')+(gap?' · 맏이보다 '+gap+'살 어려요':' · 맏이와 동갑')}</div><div class="ag">${esc(birthText(m))}<br><small>${esc(ageText(m))}${debut!=null&&debut>0&&debut<45?' · 데뷔 때 '+debut+'세':''}</small></div>${vsMe(m)}</div></div>`}).join('')}</div>
+  ${g.N&&g.N>mem.length?`<div class="warn">⚠️ 위키 기준 ${g.N}인조인데 ${mem.length}명만 들어 있어요. 빠진 멤버는 아래 ➕로 넣어 주세요.</div>`:''}<button class="chip on" id="addMem" type="button" style="margin-top:.8rem">➕ 빠진 멤버 추가</button>
   <p class="note">순번은 생일이 빠른 순서(맏이=1)예요. 월·일 정보가 없는 멤버는 출생연도로만 순서를 잡아 같은 해생끼리 순서가 틀릴 수 있어요. 나이 차이는 출생연도 기준이에요.</p>`;
-  $('#bk').onclick=()=>{openGroup=null;renderIdol()};
+  $('#bk').onclick=()=>{openGroup=null;renderIdol()};$('#addMem').onclick=()=>openAdd('',{gid:g.id,gname:g.n});bindDel($('#main'));
 }
 
 /* ===== 나이 비교 ===== */
