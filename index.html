@@ -155,7 +155,7 @@ dialog::backdrop{background:rgba(20,10,60,.5)}
 dialog h3{margin:0 0 .3rem;font-size:1.2rem}
 dialog p.d{margin:.1rem 0 .8rem;color:var(--mute);font-size:.88rem}
 dialog .tabs2{display:flex;background:#EFEBFF;border-radius:999px;padding:.2rem;margin-bottom:.8rem}
-dialog .tabs2 button{flex:1;border:0;background:transparent;border-radius:999px;padding:.5rem;font-weight:800;color:var(--mute)}
+dialog .tabs2 button{flex:1;border:0;background:transparent;border-radius:999px;padding:.5rem;font-weight:800;color:var(--mute);white-space:nowrap;font-size:.88rem}
 dialog .tabs2 button.on{background:#fff;color:var(--main);box-shadow:var(--shadow)}
 dialog input[type=text],dialog input[type=number],dialog select{width:100%;border:1px solid var(--line);border-radius:.8rem;padding:.65rem .8rem;margin-bottom:.5rem;background:#fff;outline:0}
 dialog .row{display:flex;gap:.4rem}
@@ -336,7 +336,7 @@ footer .ft b{color:var(--ink)}
 .dacts .share{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff}
 .dacts .report{background:#FFF1F3;color:#C2185B}
 .dbadge{display:inline-block;margin-top:.3rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
-.mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.25rem;font-weight:800}
+.mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.4rem;font-weight:800}
 @media (max-width:420px){.fchip .ft small{font-size:.7rem}.cpv{font-size:.7rem}}
 </style>
 </head>
@@ -514,7 +514,7 @@ function openAdd(prefill,ctx){
      <p class="cmnote" style="text-align:left;margin:.45rem 0">사진은 직접 올릴 수 없고, 이름 첫 글자 카드로 보여요. 같은 이름·생일은 중복으로 추가되지 않아요.</p>
      <button class="btn pri" id="hsave" type="button">추가하기</button>`}
    <button class="btn sub" id="hx" type="button">닫기</button>
-   ${MYADD.length?`<div class="mylist"><b>내가 추가한 인물 ${MYADD.length}명</b><span class="newtag">모두에게 공개</span>${MYADD.map(id=>{const p=PMAP.get(id);return p?`<div><span>${esc(p.n)} · ${esc(birthText(p))}</span><button data-rm="${esc(id)}" type="button">숨기기</button></div>`:''}).join('')}</div>`:''}`;
+   ${MYADD.some(id=>PMAP.get(id))?`<div class="mylist"><b>내가 추가한 인물 ${MYADD.filter(id=>PMAP.get(id)).length}명</b><span class="newtag">모두에게 공개</span>${MYADD.map(id=>{const p=PMAP.get(id);return p?`<div><span>${esc(p.n)} · ${esc(birthText(p))}</span><button data-rm="${esc(id)}" type="button">숨기기</button></div>`:''}).join('')}</div>`:''}`;
    const keep=()=>{const g=id=>d.querySelector(id);if(g('#hn')){prefill=g('#hn').value;hv={y:g('#hy').value,m:g('#hm').value,d:g('#hd').value,r:g('#hr').value}}if(g('#wn'))prefill=g('#wn').value};
    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{keep();mode=b.dataset.m;draw()});
    d.querySelector('#hx').onclick=()=>d.close();
