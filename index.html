@@ -211,6 +211,7 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .segc button.on{background:#fff;color:var(--main)}
 .hg .favstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.2rem,1fr));gap:.5rem;margin:0}
 .hg .favstrip .fl{grid-column:1/-1;font-size:.88rem;font-weight:800}
+.hg .favempty{grid-column:1/-1;display:flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.16);border-radius:999px;padding:.42rem .9rem;font-size:.82rem;font-weight:700;line-height:1.35;color:#fff;opacity:.96}
 .hg .fchip{padding:.25rem .8rem .25rem .3rem;gap:.5rem;min-width:0}
 .hg .fchip .av{width:2.3rem;height:2.3rem}
 .hg .fchip .ft{min-width:0;display:flex;flex-direction:column;line-height:1.2}
@@ -597,7 +598,14 @@ function renderYear(){
 }
 
 function bindYq(){const i=$('#yq');if(!i)return;let t;i.oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{const had=!!yQ;yQ=v;if(v||had){renderYear();const n=$('#yq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},250)};const x=$('#yqx');if(x)x.onclick=()=>{yQ='';renderYear()}}
-function seedFav(){if(FAV.seeded)return;const a=BBN.find(p=>p.n==='김주원'&&p.t==='NC');const g=GROUPS.find(x=>x.n==='TWS');const d=g&&g.m.find(m=>m.n==='도훈');[a&&a.i,d&&d.i].filter(Boolean).forEach(id=>{if(!FAV.love.includes(id))FAV.love.push(id)});FAV.seeded=true;LS.set('fav',FAV)}
+/* 첫 방문자에게 최애를 자동으로 넣지 않는다(기본값 []). 예전에 자동 등록된 김주원·도훈이 손대지 않은 그대로 남아 있으면 한 번만 비운다. */
+function fixSeedFav(){if(!FAV||typeof FAV!=='object')FAV={love:[],star:[],seeded:false};if(!Array.isArray(FAV.love))FAV.love=[];if(!Array.isArray(FAV.star))FAV.star=[];
+  if(!FAV.seeded||FAV.clean)return;
+  const a=BBN.find(p=>p.n==='김주원'&&p.t==='NC'),g=GROUPS.find(x=>x.n==='TWS'),d=g&&g.m.find(m=>m.n==='도훈');
+  const pair=[a&&a.i,d&&d.i].filter(Boolean);
+  if(pair.length<2)return;/* 목록 데이터를 못 불러왔으면 다음 접속에 다시 시도 */
+  if(FAV.love.length===2&&pair.every((id,i)=>FAV.love[i]===id))FAV.love=[];
+  FAV.clean=true;LS.set('fav',FAV)}
 /* ===== 실시간 순위 (하트 + 답글 합산) ===== */
 const popScore=id=>(LIKES[id]||0)+(CM[id]||0)*2;
 function rankPool(){
@@ -612,7 +620,8 @@ function rankPool(){
 }
 function rankOf(id){const i=rankPool().indexOf(id);return i<0?0:i+1}
 function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);
-  el.innerHTML=l.length?'<div class="fl">💖 내 최애 <small>전체 실시간 순위</small></div>'+l.map(p=>{const rk=rankOf(p.i);return '<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>'}).join(''):''}
+  if(!l.length){el.innerHTML='<div class="favempty">🤍 하트를 눌러 내 최애를 등록하면 여기서 실시간 순위를 바로 볼 수 있어요</div>';return}
+  el.innerHTML='<div class="fl">💖 내 최애 <small>전체 실시간 순위</small></div>'+l.map(p=>{const rk=rankOf(p.i);return '<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>'}).join('')}
 function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean),S=FAV.star.map(id=>PMAP.get(id)).filter(Boolean);
   const sorted=L.slice().sort((a,b)=>a.b<b.b?-1:1);
   const gaps=sorted.length>=2?'<div class="stats">'+sorted.map((p,i)=>'<div class="stat">'+esc(p.n)+'<b>'+esc(birthText(p))+'</b>'+(i===0?'최연장':(yearOf(p)-yearOf(sorted[0]))+'살 어려요')+(myY?' · '+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많아요':'나보다 '+(yearOf(p)-myY)+'살 어려요'):'')+'</div>').join('')+'</div>':'';
@@ -925,7 +934,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);
     PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
     try{await loadShared()}catch(e){console.warn('shared people',e)}
-    mergeCustom();mergeShared();buildTL();seedFav();buildIndex();renderFavStrip();render();
+    mergeCustom();mergeShared();buildTL();fixSeedFav();buildIndex();renderFavStrip();render();
     await initSocial();
     const sid=new URLSearchParams(location.search).get('star');
     if(sid){if(PMAP.get(sid))openPerson(sid);else toast('공유된 스타를 찾을 수 없어요')}
