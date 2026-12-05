@@ -15,8 +15,9 @@ create table if not exists public.age_compare_likes (
 create table if not exists public.age_compare_votes (
   person_id text not null,
   client_id text not null,
+  voted_date date not null default (timezone('Asia/Seoul', now())::date),
   created_at timestamptz not null default now(),
-  primary key (person_id, client_id)
+  primary key (person_id, client_id, voted_date)
 );
 create index if not exists age_compare_votes_client_idx on public.age_compare_votes (client_id);
 
@@ -81,10 +82,10 @@ create trigger age_compare_votes_count
   after insert or delete on public.age_compare_votes
   for each row execute function public.age_compare_sync_like();
 
--- ── 좋아요 토글
+-- ── 오늘의 응원 (같은 날 두 번은 already=true, 하트는 그대로)
 create or replace function public.age_compare_toggle_like(p_person text, p_client text)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_liked boolean; v_count int;
+declare v_count int; v_already boolean; v_today date;
 begin
   if p_person is null or char_length(p_person) not between 1 and 120 then
     raise exception 'invalid_person';
@@ -92,26 +93,26 @@ begin
   if p_client is null or char_length(p_client) not between 8 and 64 then
     raise exception 'invalid_client';
   end if;
-  if exists (select 1 from public.age_compare_votes
-              where person_id = p_person and client_id = p_client) then
-    delete from public.age_compare_votes
-     where person_id = p_person and client_id = p_client;
-    v_liked := false;
-  else
-    insert into public.age_compare_votes (person_id, client_id)
-         values (p_person, p_client)
+  v_today := (timezone('Asia/Seoul', now()))::date;
+  select exists (select 1 from public.age_compare_votes
+                  where person_id = p_person and client_id = p_client
+                    and voted_date = v_today) into v_already;
+  if not v_already then
+    insert into public.age_compare_votes (person_id, client_id, voted_date)
+         values (p_person, p_client, v_today)
     on conflict do nothing;
-    v_liked := true;
   end if;
   select likes into v_count from public.age_compare_likes where person_id = p_person;
-  return jsonb_build_object('liked', v_liked, 'likes', coalesce(v_count, 0));
+  return jsonb_build_object('liked', true, 'already', v_already,
+                            'likes', coalesce(v_count, 0), 'voted_date', v_today);
 end $$;
 
 -- ── 이 브라우저가 좋아요한 인물 목록
 create or replace function public.age_compare_my_likes(p_client text)
 returns setof text language sql security definer set search_path = public as $$
   select person_id from public.age_compare_votes
-   where client_id = p_client and p_client is not null;
+   where client_id = p_client and p_client is not null
+     and voted_date = (timezone('Asia/Seoul', now()))::date;
 $$;
 
 -- ── 한줄 답글 등록

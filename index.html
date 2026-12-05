@@ -335,6 +335,7 @@ footer .ft b{color:var(--ink)}
 .cta .btns button.pri{background:var(--main);color:#fff}
 .dacts .share{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff}
 .dacts .report{background:#FFF1F3;color:#C2185B}
+.lhint{font-size:.75rem;color:var(--mute);padding:.4rem 1rem 0;text-align:center}
 .dbadge{display:inline-block;margin-top:.3rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
 .mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.4rem;font-weight:800}
 @media (max-width:420px){.fchip .ft small{font-size:.7rem}.cpv{font-size:.7rem}}
@@ -390,6 +391,9 @@ const SB_URL='https://oaunkxraooxlrpqupbdr.supabase.co';
 const SB_KEY='sb_publishable_-SMmcHjPupcXmUdWQaDtAQ_qxkWN84q';
 let SB=null,LIKES={},CM={},MYLIKES=new Set();
 const CID=(()=>{let c='';try{c=LS.get('cid','')}catch(e){}if(!c){c=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{LS.set('cid',c)}catch(e){}}return c})();
+/* 하루 1회 응원: 한국시간(KST) 날짜 기준 */
+const kstDay=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+let MYDAY=kstDay();
 const CAT={e:'🎬',s:'⚽',b:'💼'};
 let FAV=LS.get('fav',null)||{love:[],star:[],seeded:false};
 const isLove=id=>FAV.love.includes(id),isStar=id=>FAV.star.includes(id);
@@ -694,10 +698,11 @@ const SBH={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'appl
 async function sbGet(path){const r=await fetch(SB_URL+path,{headers:SBH,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 async function sbRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:SBH,body:JSON.stringify(body)});if(!r.ok){let m='';try{const j=await r.json();m=j.message||''}catch(e){}throw new Error(m||('HTTP '+r.status))}return r.json()}
 const SBon=()=>!!SB_URL;
-function likeBtn(id,cls){const on=MYLIKES.has(id);return `<button class="lk ${cls||''}${on?' on':''}" data-like="${esc(id)}" type="button" aria-label="좋아요"><span>${on?'❤️':'🤍'}</span><b>${LIKES[id]||0}</b></button>`}
+function likeBtn(id,cls){const on=MYLIKES.has(id);return `<button class="lk ${cls||''}${on?' on':''}" data-like="${esc(id)}" type="button" aria-label="${on?'오늘 응원 완료':'오늘 응원하기'}" title="${on?'오늘 응원 완료 · 내일 또 줄 수 있어요':'하루 한 번 하트로 응원하기'}"><span>${on?'❤️':'🤍'}</span><b>${LIKES[id]||0}</b></button>`}
 function ccHtml(id){const n=CM[id]||0;return n?`<span class="cc">💬 ${n}</span>`:''}
 function likeRow(id){return `<div class="cfoot">${likeBtn(id)}${ccHtml(id)}</div>`}
-function paintLikes(one){document.querySelectorAll('[data-like]').forEach(b=>{const id=b.dataset.like;if(one&&id!==one)return;const on=MYLIKES.has(id);b.classList.toggle('on',on);const s=b.querySelector('span');if(s)s.textContent=on?'❤️':'🤍';const n=b.querySelector('b');if(n)n.textContent=LIKES[id]||0});if(one)paintModalRank(one)}
+function paintLikes(one){document.querySelectorAll('[data-like]').forEach(b=>{const id=b.dataset.like;if(one&&id!==one)return;const on=MYLIKES.has(id);b.classList.toggle('on',on);const s=b.querySelector('span');if(s)s.textContent=on?'❤️':'🤍';const n=b.querySelector('b');if(n)n.textContent=LIKES[id]||0});if(one){paintModalRank(one);paintLikeHint(one)}}
+function paintLikeHint(id){const e=$('#lhint');if(!e||modalPid!==id)return;e.textContent=MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}
 function paintModalRank(id){const d=$('#ddlg');if(!d||!d.open||modalPid!==id)return;const host=d.querySelector('.dtop > div:last-child');if(!host)return;const rk=rankOf(id),txt=rk?('🏆 실시간 '+rk+'위 · ❤️ '+(LIKES[id]||0)):'';let b=host.querySelector('.rkbadge');if(!txt){if(b)b.remove();return}if(!b){b=document.createElement('div');b.className='rkbadge';const db=host.querySelector('.dbadge');if(db)db.before(b);else host.appendChild(b)}b.textContent=txt}
 function setLike(id,on,n){if(on)MYLIKES.add(id);else MYLIKES.delete(id);LIKES[id]=Math.max(0,n|0);paintLikes(id)}
 function paintCount(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;const f=c.querySelector('.cfoot');if(!f)return;let s=f.querySelector('.cc');const n=CM[id]||0;if(n>0){if(!s){s=document.createElement('span');s.className='cc';f.appendChild(s)}s.textContent='💬 '+n}else if(s)s.remove()});paintCC(id)}
@@ -706,15 +711,20 @@ function paintPreviews(){document.querySelectorAll('.card[data-id]').forEach(c=>
 function setFeed(rows){FEED=[];for(const r of (rows||[])){if(!PMAP.get(r.person_id))continue;FEED.push(r);const old=LAST[r.person_id];if(!old||String(r.created_at)>String(old.created_at))LAST[r.person_id]=r}}
 const likeBusy=new Set();
 async function toggleLike(id){
-  if(likeBusy.has(id))return;likeBusy.add(id);
-  const prev=MYLIKES.has(id),prevN=LIKES[id]||0;
-  setLike(id,!prev,prevN+(prev?-1:1));
+  if(likeBusy.has(id))return;
+  if(MYDAY!==kstDay()){MYDAY=kstDay();MYLIKES=new Set();paintLikes();renderFavStrip()}
+  if(MYLIKES.has(id)){toast('오늘 이미 응원했어요 · 내일 또 하트를 줄 수 있어요');return}
+  likeBusy.add(id);
+  const prevN=LIKES[id]||0;
+  MYLIKES.add(id);LIKES[id]=prevN+1;paintLikes(id);renderFavStrip();
   try{
     const j=await sbRpc('age_compare_toggle_like',{p_person:id,p_client:CID});
-    setLike(id,!!j.liked,j.likes);
-    if(j.liked)document.querySelectorAll('[data-like]').forEach(x=>{if(x.dataset.like!==id)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop')});
+    LIKES[id]=j.likes|0;
+    if(j.already){MYLIKES.add(id);toast('오늘 이미 응원했어요 · 내일 또 하트를 줄 수 있어요')}
+    else{document.querySelectorAll('[data-like]').forEach(x=>{if(x.dataset.like!==id)return;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop')});toast('❤️ 오늘의 응원을 보냈어요')}
+    paintLikes(id);renderFavStrip();paintModalRank(id);
     if(tab==='rank')scheduleRank();
-  }catch(e){setLike(id,prev,prevN);toast('좋아요를 저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
+  }catch(e){MYLIKES.delete(id);LIKES[id]=prevN;paintLikes(id);renderFavStrip();toast('응원을 저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
   finally{likeBusy.delete(id)}
 }
 let rankT;
@@ -735,7 +745,8 @@ function renderRank(){
   h+=`<div class="sec-h">🏆 실시간 순위 <small>하트 + 답글×2 합산</small></div>`;
   h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${likeBtn(id)}</div>`}).join(''):`<div class="empty">아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!</div>`;
   if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>팬들이 많이 찾는 스타</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
-  h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 하트가 쌓이고, 카드를 눌러 한 줄 답글을 남기면 순위가 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
+  h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 <b>오늘의 응원</b> 한 표! 하루가 지나면 다시 줄 수 있어 하트가 계속 쌓여요. 카드를 눌러 한 줄 답글을 남기면 순위가 더 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
+  h+=`<p class="note">하트는 로그인 없이 인물마다 하루 한 번(한국 시간 0시 초기화) 보낼 수 있어요. 같은 날 다시 누르면 '오늘 이미 응원했어요'라고 알려 주고, 내일 다시 누르면 하트가 하나 더 쌓여요.</p>`;
   main.innerHTML=h;
   main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like]'))return;openPerson(r.dataset.id)}});
   main.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{tab=b.dataset.t2;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
@@ -752,6 +763,7 @@ function openPerson(id){
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
    <div class="dacts">${likeBtn(id,'big')}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
+   <div class="lhint" id="lhint">${MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}</div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
     <div class="row"><input id="cmNick" maxlength="12" placeholder="닉네임 (선택)"><input id="cmPw" type="tel" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리"></div>
@@ -879,6 +891,7 @@ async function refreshSocial(){
   if(document.hidden)return;
   try{
     await pullSocial();
+    if(MYDAY!==kstDay()){MYDAY=kstDay();try{const mine=await sbRpc('age_compare_my_likes',{p_client:CID});MYLIKES=new Set(mine||[])}catch(e){MYLIKES=new Set()}paintLikes();renderFavStrip()}
     paintLikes();paintPreviews();renderFavStrip();
     const fb=document.querySelector('.feed');if(fb)fb.outerHTML=feedHtml();
     const hh=document.querySelector('[data-stat=hearts]'),tt=document.querySelector('[data-stat=replies]'),jj=document.querySelector('[data-stat=ranked]');
