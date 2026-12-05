@@ -1168,7 +1168,7 @@ function makeQuiz(){
     if(!near.length)continue;
     const b=near[(Math.random()*near.length)|0];
     if(t<60&&last.includes(a.i)&&last.includes(b.i))continue;
-    return {a,b};
+    return {a,b,combo:(QUIZ?QUIZ.combo:0),tries:(QUIZ?QUIZ.tries:0),answered:false,ans:'',correct:false,older:null,last:[a.i,b.i]};
   }
   return null;
 }
@@ -1183,7 +1183,7 @@ function quizGap(older,younger){
 function quizCard(p,side,q){
   const on=q.answered,ok=on&&q.ans===side,bad=on&&q.ans!==side;
   const d=on?`<span class="qd">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></span>`:'';
-  return `<div class="qcard${ok?' ok':''}${bad?' bad':''}" data-pick="${side}" role="button" tabindex="${on?-1:0}" aria-disabled="${on?'true':'false'}" aria-label="${esc(p.n)} 선택"><span class="qp"><i>${initial(p.n)}</i>${imgTag(p,320)}</span><span class="qn">${esc(p.n)}</span><span class="qr">${esc(p.r||'')}</span>${d}${on?`<span class="qb">${fvPair(p.i)}${likeBtn(p.i)}</span>`:'<span class="qvsbtn">이 사람이 형/누나</span>'}</div>`;
+  return `<div class="qcard${ok?' ok':''}${bad?' bad':''}" data-pick="${side}"${on?'':` role="button" tabindex="0" aria-label="${esc(p.n)} 선택"`}><span class="qp"><i>${initial(p.n)}</i>${imgTag(p,320)}</span><span class="qn">${esc(p.n)}</span><span class="qr">${esc(p.r||'')}</span>${d}${on?`<span class="qb">${fvPair(p.i)}${likeBtn(p.i)}</span>`:'<span class="qvsbtn">이 사람이 형/누나</span>'}</div>`;
 }
 function quizResHtml(q){
   if(!q||!q.answered)return `<div class="qhint">💡 두 사람 중 <b>먼저 태어난(나이가 많은)</b> 쪽을 고르면 정답이에요. 정답이면 콤보가 이어지고, 틀리면 콤보가 0으로 돌아가요. 정답을 고르면 두 사람의 정확한 생년월일과 나이 차이가 공개되고, 그 자리에서 하트와 최애 담기도 할 수 있어요.</div>`;
