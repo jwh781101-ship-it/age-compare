@@ -556,6 +556,7 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .bchip.today .d{color:#fff}
 .bchip.today .badge-today{background:#fff;color:#C2185B}
 .bday-note{margin:.5rem 0 0;font-size:.72rem;color:#8A6A2A;line-height:1.55}
+.bday-more{margin-top:.45rem;border:0;background:#fff;color:#8A5B00;border-radius:999px;padding:.32rem .85rem;font-weight:900;font-size:.76rem;box-shadow:0 2px 8px rgba(120,80,0,.12)}
 .bempty{margin:.2rem 0 .3rem;font-size:.82rem;color:#8A6A2A;line-height:1.5}
 @media (max-width:430px){.tab{font-size:.86rem;padding:.58rem .45rem}.gameh h2{font-size:1.15rem}.qcard .qn{font-size:.94rem}.qcard .qr{font-size:.68rem}.dueltop{font-size:.72rem}}
 /* 놀이 탭에서는 상단 히어로를 줄여 게임이 바로 보이게 */
@@ -698,7 +699,7 @@ if(!['year','idol','bb','cmp'].includes(sub))sub='year';
 /* 🎮 놀이 탭: 나이 맞히기 퀴즈 / 동갑 대결 */
 let gsub=LS.get('gsub','quiz');
 if(!['quiz','duel'].includes(gsub))gsub='quiz';
-let quizCat=LS.get('qcat','all'),quizBest=+LS.get('quizbest',0)||0,duelIdx=0;
+let quizCat=LS.get('qcat','all'),quizBest=+LS.get('quizbest',0)||0,duelIdx=0,bdayMore=false;
 let QUIZ=null,DUELS=[],DUEL_DATE='',DUEL_TALLY={},DUEL_VOTES={},DUEL_LOADED='',DUEL_BUSY=false;
 /* 첫화면 개편(v2): 한 번은 새 랜딩(실시간 인기)으로 시작 */
 if(!LS.get('v2',false)){tab='rank';sub='year';LS.set('tab','rank');LS.set('v2',true)}
@@ -1150,7 +1151,11 @@ function birthdayHtml(){
   const t0=kstParts(0),today=list.filter(x=>x.off===0),week=list.filter(x=>x.off>0);
   let h=`<div class="bday"><div class="bday-h"><h3>🎂 오늘 생일</h3><small>${t0.m}월 ${t0.dd}일 (${t0.w})</small>${today.length?`<span class="cnt">${today.length}명</span>`:''}</div>`;
   h+=today.length?`<div class="brow">${today.map(x=>birthdayChip(x,true)).join('')}</div>`:`<p class="bempty">오늘 생일인 스타가 없어요. 아래 이번 주 생일 스타를 눌러 축하를 남겨 보세요!</p>`;
-  if(week.length)h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${week.map(x=>birthdayChip(x,false)).join('')}</div>`;
+  if(week.length){
+    const shown=bdayMore?week:week.slice(0,14);
+    h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${shown.map(x=>birthdayChip(x,false)).join('')}</div>`;
+    if(week.length>14)h+=`<button class="bday-more" data-bmore="1" type="button">${bdayMore?'접기':'이번 주 생일 '+week.length+'명 모두 보기'}</button>`;
+  }
   h+=`<p class="bday-note">카드를 누르면 바로 상세가 열려요. 하트와 축하 한 줄 답글을 남겨 보세요 💌${week.length?' · 휴대폰에서는 옆으로 넘기면 이번 주 생일 스타를 모두 볼 수 있어요.':''}</p></div>`;
   return h;
 }
@@ -1424,6 +1429,7 @@ function renderRank(){
   main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like],[data-fv]'))return;openPerson(r.dataset.id)}});
   main.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{rankF=b.dataset.rf;LS.set('rankf',rankF);renderRank()});
   main.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{tab=b.dataset.t2;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
+  main.querySelectorAll('[data-bmore]').forEach(b=>b.onclick=()=>{bdayMore=!bdayMore;const y=window.scrollY;renderRank();window.scrollTo(0,y)});
 }
 /* 상세 모달 */
 let modalPid=null,lastCm=0;
