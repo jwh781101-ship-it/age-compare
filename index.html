@@ -448,7 +448,12 @@ footer .ft b{color:var(--ink)}
 .faq .a a{color:var(--main);font-weight:700}
 .gfoot{margin:.85rem 0 0;padding-top:.7rem;border-top:1px dashed var(--line);font-size:.78rem;color:var(--mute);line-height:1.65}
 .gfoot a{color:var(--main);font-weight:700}
-@media (max-width:430px){.guide h2{font-size:1.05rem}.gintro{font-size:.83rem}.faq summary{font-size:.84rem;padding:.58rem .68rem}.faq .a{font-size:.8rem;padding:.1rem .72rem .7rem}}
+@media (max-width:430px){.guide h2{font-size:1.05rem}.gintro{font-size:.83rem}.faq summary{font-size:.84rem;padding:.58rem .68rem}.faq .a{font-size:.8rem;padding:.1rem .72rem .7rem}
+  /* 야구 카드: 94×118 KBO 썸네일을 크게 늘리지 않도록 폰에서는 3열·여백을 좀 준이 */
+  .grid.bbgrid{grid-template-columns:repeat(3,1fr);gap:.45rem}
+  .card.bbcard .info{padding:.42rem .45rem .55rem}
+  .card.bbcard .rl{font-size:.7rem}
+  .card.bbcard .cmp{font-size:.66rem;padding:.16rem .34rem}}
 @media (max-width:430px){.rk{gap:.42rem;padding:.45rem .55rem}.rk .rkv{width:1.6rem;height:1.6rem;font-size:.84rem}.hres-p .hact>button{width:1.7rem;height:1.7rem}}
 </style>
 </head>
