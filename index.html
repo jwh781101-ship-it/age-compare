@@ -197,7 +197,7 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .favsec{margin:1rem 0 .4rem;font-size:1.05rem;font-weight:900}
 .hg{display:grid;gap:.6rem;margin-top:.3rem}
 .hg-row{display:flex;align-items:center;gap:.6rem}
-.myfield{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;background:rgba(255,255,255,.2);border-radius:999px;padding:.22rem .25rem .22rem .95rem;font-size:.9rem;font-weight:700;white-space:nowrap}
+.myfield{display:flex;align-items:center;gap:.55rem;flex:1;max-width:26rem;min-width:0;background:rgba(255,255,255,.2);border-radius:999px;padding:.22rem .25rem .22rem .95rem;font-size:.9rem;font-weight:700;white-space:nowrap}
 .myfield select{flex:1;min-width:0;border:0;border-radius:999px;padding:.5rem .8rem;background:#fff;color:var(--ink);font-weight:800;font-size:.95rem}
 .addp{flex:none;white-space:nowrap}
 .mytagrow[hidden]{display:none}
@@ -697,7 +697,8 @@ const SBon=()=>!!SB_URL;
 function likeBtn(id,cls){const on=MYLIKES.has(id);return `<button class="lk ${cls||''}${on?' on':''}" data-like="${esc(id)}" type="button" aria-label="좋아요"><span>${on?'❤️':'🤍'}</span><b>${LIKES[id]||0}</b></button>`}
 function ccHtml(id){const n=CM[id]||0;return n?`<span class="cc">💬 ${n}</span>`:''}
 function likeRow(id){return `<div class="cfoot">${likeBtn(id)}${ccHtml(id)}</div>`}
-function paintLikes(one){document.querySelectorAll('[data-like]').forEach(b=>{const id=b.dataset.like;if(one&&id!==one)return;const on=MYLIKES.has(id);b.classList.toggle('on',on);const s=b.querySelector('span');if(s)s.textContent=on?'❤️':'🤍';const n=b.querySelector('b');if(n)n.textContent=LIKES[id]||0})}
+function paintLikes(one){document.querySelectorAll('[data-like]').forEach(b=>{const id=b.dataset.like;if(one&&id!==one)return;const on=MYLIKES.has(id);b.classList.toggle('on',on);const s=b.querySelector('span');if(s)s.textContent=on?'❤️':'🤍';const n=b.querySelector('b');if(n)n.textContent=LIKES[id]||0});if(one)paintModalRank(one)}
+function paintModalRank(id){const d=$('#ddlg');if(!d||!d.open||modalPid!==id)return;const host=d.querySelector('.dtop > div:last-child');if(!host)return;const rk=rankOf(id),txt=rk?('🏆 실시간 '+rk+'위 · ❤️ '+(LIKES[id]||0)):'';let b=host.querySelector('.rkbadge');if(!txt){if(b)b.remove();return}if(!b){b=document.createElement('div');b.className='rkbadge';const db=host.querySelector('.dbadge');if(db)db.before(b);else host.appendChild(b)}b.textContent=txt}
 function setLike(id,on,n){if(on)MYLIKES.add(id);else MYLIKES.delete(id);LIKES[id]=Math.max(0,n|0);paintLikes(id)}
 function paintCount(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;const f=c.querySelector('.cfoot');if(!f)return;let s=f.querySelector('.cc');const n=CM[id]||0;if(n>0){if(!s){s=document.createElement('span');s.className='cc';f.appendChild(s)}s.textContent='💬 '+n}else if(s)s.remove()});paintCC(id)}
 function paintCC(id){document.querySelectorAll('.rk[data-id]').forEach(r=>{if(r.dataset.id!==id)return;const c=r.querySelector('.cc');if(c)c.textContent='💬 '+(CM[id]||0);const cl=r.querySelector('.cmline');if(cl&&LAST[id])cl.textContent='💬 '+(LAST[id].body||'')})}
@@ -732,7 +733,7 @@ function renderRank(){
   let h=`<div class="rh"><h2>🔥 실시간 인기</h2><p>하트와 한 줄 답글이 많은 스타가 위로 올라와요 · 실시간 반영</p><div class="rhstats"><span>❤️ <b data-stat="hearts">${hearts.toLocaleString()}</b> 하트</span><span>💬 <b data-stat="replies">${total.toLocaleString()}</b> 답글</span><span>🏆 <b data-stat="ranked">${list.length}</b>명 순위권</span></div></div>`;
   h+=feedHtml();
   h+=`<div class="sec-h">🏆 실시간 순위 <small>하트 + 답글×2 합산</small></div>`;
-  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span><span class="cc">💬 ${cm}</span>${likeBtn(id)}</div>`}).join(''):`<div class="empty">아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!</div>`;
+  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${likeBtn(id)}</div>`}).join(''):`<div class="empty">아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!</div>`;
   if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>팬들이 많이 찾는 스타</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
   h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 하트가 쌓이고, 카드를 눌러 한 줄 답글을 남기면 순위가 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
   main.innerHTML=h;
@@ -859,6 +860,7 @@ async function initSocial(){
   try{
     await pullSocial();
     paintLikes();paintPreviews();renderFavStrip();
+    if(modalPid)paintModalRank(modalPid);
     if(tab==='rank')renderRank();
     const mine=await sbRpc('age_compare_my_likes',{p_client:CID});
     (mine||[]).forEach(id=>MYLIKES.add(id));paintLikes();renderFavStrip();
@@ -894,9 +896,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
     try{await loadShared()}catch(e){console.warn('shared people',e)}
     mergeCustom();mergeShared();buildTL();seedFav();buildIndex();renderFavStrip();render();
+    await initSocial();
     const sid=new URLSearchParams(location.search).get('star');
-    if(sid)setTimeout(()=>{if(PMAP.get(sid))openPerson(sid);else toast('공유된 스타를 찾을 수 없어요')},220);
-    initSocial();
+    if(sid){if(PMAP.get(sid))openPerson(sid);else toast('공유된 스타를 찾을 수 없어요')}
   }
   catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
 })();
