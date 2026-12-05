@@ -528,7 +528,6 @@ function bindSearchInput(inp,apply,delay){
   inp.addEventListener('compositionupdate',()=>{comp=true});
   inp.addEventListener('compositionend',()=>{comp=false;IME=false;fire()});
   inp.addEventListener('input',e=>{if(e.isComposing||comp||IME)return;fire()});
-  inp.addEventListener('blur',()=>{if(t){clearTimeout(t);if(!comp&&!IME)run()}});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();clearTimeout(t);run()}});
   return fire;
 }
@@ -560,9 +559,11 @@ function heroHtml(q){
   return rows+`<div class="hfoot">이름을 누르면 상세·한 줄 답글이 열려요 · ${list.length>=16?'상위 16개만 보여요':list.length+'개'}</div>`;
 }
 function paintHero(q){
-  const box=$('#hres');if(!box)return;HQ=String(q||'').trim();
-  if(!HQ){box.hidden=true;box.innerHTML='';return}
-  box.innerHTML=heroHtml(HQ);box.hidden=false;
+  const box=$('#hres');if(!box)return;
+  const v=String(q||'').trim();
+  if(!v){HQ='';box.dataset.q='';box.hidden=true;box.innerHTML='';return}
+  if(box.dataset.q===v&&!box.hidden&&box.childElementCount){HQ=v;return}
+  HQ=v;box.dataset.q=v;box.innerHTML=heroHtml(v);box.hidden=false;
   box.querySelectorAll('[data-hid]').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-fv],[data-like]'))return;closeHero();openPerson(r.dataset.hid)}});
   box.querySelectorAll('[data-hg]').forEach(r=>{r.onclick=()=>{const id=r.dataset.hg;closeHero();tab='age';sub='idol';openGroup=id;LS.set('tab','age');LS.set('sub','idol');render();window.scrollTo({top:0})}});
   const ad=box.querySelector('[data-hadd]');if(ad)ad.onclick=()=>{const q=HQ;closeHero();openAdd(q)};
