@@ -503,9 +503,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a,button,select,input
 document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;e.stopPropagation();if(Date.now()-LIKE_STAMP<450)return;toggleLike(b.dataset.like)});
 function setFav(kind,id){const a=FAV[kind];const i=a.indexOf(id);const on=i<0;if(on)a.unshift(id);else a.splice(i,1);LS.set('fav',FAV);return on}
 function toggleFav(kind,id){const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id);return on}
-const justDone=b=>{if(!b)return false;if(b.__pdJust){delete b.__pdJust;return true}return false};
 let FV_STAMP=0,LIKE_STAMP=0;
-const markDone=b=>{if(!b)return;b.__pdJust=1};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();e.preventDefault();if(Date.now()-FV_STAMP<450)return;toggleFav(b.dataset.fv,b.dataset.id)});
 /* 최애·즐겨찾기 버튼 묶음: 작은 원형(아이콘) 또는 글자 라벨 */
 const fvGlyph=(kind,on)=>kind==='love'?(on?'💖':'🤍'):(on?'⭐':'☆');
@@ -528,7 +526,6 @@ let PDOWN=false,PEND=null;
 ['pointerdown','mousedown','touchstart'].forEach(t=>document.addEventListener(t,()=>{PDOWN=true},true));
 const ptrRelease=()=>{if(!PDOWN)return;PDOWN=false;if(PEND){const f=PEND;PEND=null;setTimeout(f,250)}};
 ['pointerup','mouseup','touchend','touchcancel','pointercancel'].forEach(t=>document.addEventListener(t,ptrRelease,true));
-function deferPaint(fn){if(!PDOWN)return fn();PEND=fn}
 /* 검색 입력창은 DOM을 다시 만들지 않고, 결과 영역만 갱신한다(apply 콜백) */
 function bindSearchInput(inp,apply,delay){
   if(!inp)return null;
