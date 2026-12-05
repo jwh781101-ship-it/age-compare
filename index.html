@@ -41,6 +41,7 @@ gtag('config', 'G-CG015HK9MG');
   "@type": "FAQPage",
   "mainEntity": [
     {"@type": "Question", "name": "동갑 스타는 어떻게 찾나요?", "acceptedAnswer": {"@type": "Answer", "text": "상단의 내 출생연도에서 태어난 해를 고르면 카드마다 동갑, 2살 위처럼 나와의 차이가 표시되고, 나이 비교 탭에서 같은 해에 태어난 스타들을 모아 볼 수 있습니다. 이름이나 초성으로 검색하면 특정 스타를 바로 찾을 수 있고, 비교 탭에서는 두 사람의 나이를 나란히 놓고 볼 수 있습니다."}},
+    {"@type": "Question", "name": "나이 맞히기 퀴즈와 동갑 대결은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "놀이 탭에서 두 스타 중 먼저 태어난 사람을 고르는 나이 맞히기 퀴즈를 연속 콤보 기록과 함께 즐길 수 있습니다. 같은 해에 태어난 두 스타를 매일 새로 붙여 놓는 동갑 1:1 대결은 한 표를 던지면 실시간 득표 %가 보이고, 첫 화면에서는 오늘과 이번 주 생일인 스타를 모아 축하 하트와 한 줄 답글을 남길 수 있습니다."}},
     {"@type": "Question", "name": "나이는 어떻게 계산하나요?", "acceptedAnswer": {"@type": "Answer", "text": "출생연도, 월, 일을 기준으로 오늘 날짜까지 따지는 만 나이입니다. 생일이 아직 지나지 않았다면 한 살 적게 표시되고, 월, 일 정보가 없는 인물은 약 나이로 출생연도만으로 계산합니다. 고인이 된 인물은 향년으로 표시합니다."}},
     {"@type": "Question", "name": "실시간 인기 순위는 어떻게 매기나요?", "acceptedAnswer": {"@type": "Answer", "text": "순위는 그 인물이 받은 하트 수와 한 줄 답글 수를 합산해 정합니다. 답글 1개를 2점, 하트 1개를 1점으로 환산하며, 점수가 같으면 하트가 많은 쪽이 앞섭니다. 하트나 답글이 들어오는 즉시 다시 계산되어 새로고침 없이 순위가 바뀝니다."}},
     {"@type": "Question", "name": "하트는 하루에 몇 번 줄 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "하트는 인물 한 명당 하루 한 번만 보낼 수 있습니다. 하루의 기준은 한국 시간 자정(0시)이라 날이 바뀌면 다시 한 번씩 줄 수 있고, 여러 날에 걸쳐 쌓입니다. 이미 누른 날 다시 누르면 점수는 늘지 않습니다."}},
@@ -457,6 +458,102 @@ footer .ft b{color:var(--ink)}
   .card.bbcard .rl{font-size:.7rem}
   .card.bbcard .cmp{font-size:.66rem;padding:.16rem .34rem}}
 @media (max-width:430px){.rk{gap:.42rem;padding:.45rem .55rem}.rk .rkv{width:1.6rem;height:1.6rem;font-size:.84rem}.hres-p .hact>button{width:1.7rem;height:1.7rem}}
+/* ===== 🎮 놀이: 나이 맞히기 퀴즈 · ⚔️ 동갑 대결 ===== */
+.gameh{background:linear-gradient(135deg,#6C4DFF 0%,#A24DFF 55%,#FF5FA2 100%);color:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
+.gameh h2{margin:0;font-size:1.25rem;letter-spacing:-.04em}
+.gameh p{margin:.25rem 0 .6rem;font-size:.85rem;opacity:.95;line-height:1.5}
+.gameh .gstats{display:flex;gap:.4rem;flex-wrap:wrap}
+.gameh .gstats span{background:rgba(255,255,255,.93);color:var(--ink);border-radius:.7rem;padding:.3rem .65rem;font-size:.78rem;font-weight:800}
+.gameh .gstats b{color:#C2185B;font-size:.92rem}
+.qboard{display:grid;grid-template-columns:minmax(0,1fr) 1.4rem minmax(0,1fr);gap:.45rem;align-items:stretch;margin-bottom:.6rem}
+.qvs{align-self:center;text-align:center;font-weight:900;color:var(--main);font-size:.82rem;background:#fff;border-radius:999px;padding:.28rem 0;box-shadow:var(--shadow)}
+.qcard{position:relative;border:0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.45rem;text-align:left;display:flex;flex-direction:column;gap:.28rem;overflow:hidden;cursor:pointer;transition:transform .15s}
+.qcard:hover{transform:translateY(-2px)}
+.qcard[aria-disabled=true]{cursor:default;transform:none}
+.qcard .qp{position:relative;aspect-ratio:4/5;border-radius:.8rem;overflow:hidden;background:linear-gradient(135deg,#E9E4FF,#FFE3F0);display:block}
+.qcard .qp img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.qcard .qp i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:2rem;color:#fff}
+.qcard .qn{font-weight:900;font-size:1rem;letter-spacing:-.03em;line-height:1.2;display:block}
+.qcard .qr{font-size:.72rem;color:var(--mute);line-height:1.3;min-height:1.1em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcard .qd{font-size:.76rem;font-weight:800;color:var(--ink);line-height:1.4;display:block}
+.qcard .qd small{font-weight:600;color:var(--mute)}
+.qcard .qvsbtn{display:block;text-align:center;border-radius:.7rem;background:#EFEBFF;color:var(--main);font-weight:900;padding:.5rem .2rem;font-size:.82rem;margin-top:auto}
+.qcard.ok{box-shadow:0 0 0 3px #18C8A0,var(--shadow)}
+.qcard.ok .qvsbtn{background:#DFF8EF;color:#0A7D5E}
+.qcard.bad{box-shadow:0 0 0 3px #FF5FA2,var(--shadow);opacity:.9}
+.qcard.ok::after{content:'✅ 정답';position:absolute;right:.5rem;top:.5rem;z-index:3;background:#18C8A0;color:#fff;border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
+.qcard.bad::after{content:'❌ 오답';position:absolute;right:.5rem;top:.5rem;z-index:3;background:#FF5FA2;color:#fff;border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
+.qcard .qb{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;position:relative;z-index:2;margin-top:auto}
+.qhint{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:.7rem .9rem;font-size:.84rem;line-height:1.55;color:#3A3556;margin-bottom:.7rem}
+.qres{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.85rem 1rem;margin-bottom:.7rem;border-left:5px solid var(--main)}
+.qres.ok{border-left-color:var(--mint);background:linear-gradient(160deg,#fff,#F2FFFA)}
+.qres.no{border-left-color:var(--main2);background:linear-gradient(160deg,#fff,#FFF5F9)}
+.qres>b{font-size:1.05rem;letter-spacing:-.02em}
+.qres p{margin:.3rem 0 0;font-size:.86rem;line-height:1.6;color:#3A3556}
+.qres p b{color:var(--ink)}
+.qacts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem}
+.qacts button{border:0;border-radius:999px;padding:.5rem .95rem;font-weight:900;font-size:.86rem;background:#EFEBFF;color:var(--main)}
+.qacts button.pri{background:var(--main);color:#fff}
+.qnote{color:var(--mute);font-size:.75rem;line-height:1.6;margin:.2rem 0 0}
+/* ⚔️ 대결 */
+.duelcard{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.75rem .8rem .85rem;margin-bottom:.7rem}
+.dueltop{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.76rem;color:var(--mute);font-weight:800;margin-bottom:.55rem}
+.dueltop .tag{background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.72rem;font-weight:900}
+.dueltop .num{margin-left:auto;font-variant-numeric:tabular-nums}
+.duelgrid{display:grid;grid-template-columns:minmax(0,1fr) 1.5rem minmax(0,1fr);gap:.45rem;align-items:stretch}
+.dvs{align-self:center;text-align:center;font-weight:900;color:var(--main2);font-size:.82rem;background:#FFF0F6;border-radius:999px;padding:.35rem 0}
+.duel{position:relative;border:2px solid var(--line);background:#fff;border-radius:.9rem;padding:.4rem;text-align:center;display:flex;flex-direction:column;gap:.25rem;width:100%;min-width:0}
+button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
+.duel.on{border-color:var(--main);background:#F7F4FF}
+.duel .dp{position:relative;aspect-ratio:1/1;border-radius:.7rem;overflow:hidden;background:linear-gradient(135deg,#E9E4FF,#FFE3F0);display:block}
+.duel .dp img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.duel .dp i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:1.8rem;color:#fff}
+.duel b{font-size:.95rem;letter-spacing:-.03em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.duel .dr{font-size:.7rem;color:var(--mute);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.duel .db{font-size:.72rem;font-weight:800;color:var(--ink);display:block}
+.duel .dv{margin-top:auto;display:block;border-radius:.6rem;background:#EFEBFF;color:var(--main);font-weight:900;font-size:.8rem;padding:.4rem .2rem}
+.duel .dpct{display:block;font-weight:900;color:var(--main);font-size:1rem;line-height:1.2}
+.duel .dlink{margin-top:.15rem;border:0;background:#F2EFFF;color:var(--mute);border-radius:.6rem;font-size:.72rem;font-weight:800;padding:.24rem .3rem}
+.duelbar{display:flex;height:2.2rem;border-radius:999px;overflow:hidden;background:#EAE5FF;margin:.7rem 0 .25rem}
+.duelbar .ra{background:linear-gradient(90deg,#6C4DFF,#A24DFF);color:#fff;display:flex;align-items:center;justify-content:flex-start;padding-left:.6rem;font-weight:900;font-size:.82rem;transition:width .5s ease;white-space:nowrap;overflow:hidden}
+.duelbar .rb{background:linear-gradient(90deg,#FFB3D1,#FF5FA2);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:.6rem;font-weight:900;font-size:.82rem;transition:width .5s ease;white-space:nowrap;overflow:hidden}
+.duelend{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mute);font-weight:800}
+.duelmeta{font-size:.82rem;font-weight:800;color:#3A3556;line-height:1.5;margin:.5rem 0 0}
+.duelnav{display:flex;align-items:center;gap:.45rem;margin:.55rem 0 .2rem}
+.duelnav button{border:1px solid var(--line);background:#fff;color:var(--main);border-radius:999px;padding:.45rem .8rem;font-weight:900;font-size:.82rem;flex:1}
+.duelnav button:disabled{opacity:.45;color:var(--mute)}
+.duelnav span{font-size:.78rem;color:var(--mute);font-weight:800;flex:none;font-variant-numeric:tabular-nums}
+.duelnav .next{background:var(--main);color:#fff;border-color:var(--main)}
+.duelnote{color:var(--mute);font-size:.74rem;line-height:1.6;margin:.2rem 0 .6rem}
+.dtot{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.55rem}
+.dtot span{background:#F7F4FF;border:1px solid var(--line);border-radius:.6rem;padding:.22rem .55rem;font-size:.74rem;font-weight:800;color:#3A3556}
+.dtot b{color:var(--main)}
+/* 🎂 생일 */
+.bday{background:linear-gradient(135deg,#FFF7DB,#FFEAF4);border:1px solid #FFE1A8;border-radius:var(--r);box-shadow:var(--shadow);padding:.75rem .85rem .65rem;margin-bottom:.8rem}
+.bday-h{display:flex;align-items:baseline;gap:.4rem;margin-bottom:.45rem;flex-wrap:wrap}
+.bday-h h3{margin:0;font-size:1rem;letter-spacing:-.03em}
+.bday-h small{color:#8A6A2A;font-size:.74rem;font-weight:800}
+.bday-h .cnt{margin-left:auto;background:#fff;color:#C2185B;border-radius:999px;padding:.08rem .5rem;font-size:.72rem;font-weight:900}
+.bday-sub{margin:.6rem 0 .35rem;font-size:.8rem;font-weight:900;color:#5A4A1A;display:flex;align-items:baseline;gap:.35rem}
+.bday-sub small{font-weight:700;color:#9A8A5A;font-size:.72rem}
+.brow{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.25rem;scrollbar-width:none}
+.brow::-webkit-scrollbar{display:none}
+.bchip{flex:none;display:flex;align-items:center;gap:.4rem;border:0;background:#fff;border-radius:999px;padding:.22rem .7rem .22rem .26rem;box-shadow:0 2px 8px rgba(120,80,0,.12);font-weight:800;font-size:.82rem;min-width:0}
+.bchip .av{width:1.95rem;height:1.95rem;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--main),var(--main2));flex:none}
+.bchip .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.bchip .av i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.78rem;color:#fff}
+.bchip .bt{display:flex;flex-direction:column;line-height:1.2;min-width:0;text-align:left}
+.bchip .bt b{font-size:.82rem;max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bchip .bt small{font-size:.66rem;color:var(--mute);font-weight:700;max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bchip .d{font-size:.66rem;color:#8A6A2A;font-weight:900;flex:none}
+.bchip .badge-today{font-size:.62rem;background:#FF5FA2;color:#fff;border-radius:999px;padding:.05rem .32rem;font-weight:900;flex:none}
+.bchip.today{background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff}
+.bchip.today .bt small{color:#FFE3EF}
+.bchip.today .d{color:#fff}
+.bchip.today .badge-today{background:#fff;color:#C2185B}
+.bday-note{margin:.5rem 0 0;font-size:.72rem;color:#8A6A2A;line-height:1.55}
+.bempty{margin:.2rem 0 .3rem;font-size:.82rem;color:#8A6A2A;line-height:1.5}
+@media (max-width:430px){.tab{font-size:.86rem;padding:.58rem .45rem}.gameh h2{font-size:1.15rem}.qcard .qn{font-size:.94rem}.qcard .qr{font-size:.68rem}.dueltop{font-size:.72rem}}
 </style>
 </head>
 <body>
@@ -477,6 +574,7 @@ footer .ft b{color:var(--ink)}
 <nav class="tabs"><div class="wrap">
   <button class="tab on" data-t="rank" type="button">🔥 실시간 인기</button>
   <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
+  <button class="tab" data-t="game" type="button">🎮 놀이</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
 </div>
 <div class="subbar" id="subbar" hidden><div class="wrap">
@@ -484,12 +582,16 @@ footer .ft b{color:var(--ink)}
   <button data-sub="idol" type="button">🎤 아이돌</button>
   <button data-sub="bb" type="button">⚾ 야구</button>
   <button data-sub="cmp" type="button">⚖️ 비교</button>
+</div></div>
+<div class="subbar" id="gsubbar" hidden><div class="wrap">
+  <button data-sub="quiz" type="button" class="on">🎮 나이 맞히기</button>
+  <button data-sub="duel" type="button">⚔️ 동갑 대결</button>
 </div></div></nav>
 <main class="wrap" id="main"></main>
 <section class="guide" id="guide" aria-labelledby="guideTitle">
  <div class="gbox">
   <h2 id="guideTitle">🌟 나이스타 이용 가이드 &amp; 자주 묻는 질문</h2>
-  <p class="gintro">나이스타는 연예인·아이돌·프로야구 선수 1,400여 명의 나이를 한눈에 비교하고, 동갑 스타를 찾아 하트와 한 줄 답글로 응원하는 무료 웹 앱입니다. 회원가입이나 로그인 없이 바로 쓸 수 있고, 휴대폰 홈 화면에 추가하면 앱처럼 열립니다. 처음 오셨다면 아래 세 단계만 따라 해 보세요.</p>
+  <p class="gintro">나이스타는 연예인·아이돌·프로야구 선수 1,700여 명의 나이를 한눈에 비교하고, 동갑 스타를 찾아 하트와 한 줄 답글로 응원하는 무료 웹 앱입니다. 나이 맞히기 퀴즈와 동갑 1:1 대결로 놀고, 오늘·이번 주 생일 스타에게 축하를 남길 수도 있어요. 회원가입이나 로그인 없이 바로 쓸 수 있고, 휴대폰 홈 화면에 추가하면 앱처럼 열립니다. 처음 오셨다면 아래 세 단계만 따라 해 보세요.</p>
   <ol class="steps">
    <li><span class="n">1</span><span><b>내 출생연도를 고르면</b> 같은 해에 태어난 동갑 스타가 표시되고, 카드마다 나와 몇 살 차이인지 바로 보여요.</span></li>
    <li><span class="n">2</span><span>마음에 드는 스타에게 <b>하트(하루 1회)</b>를 보내고, 카드를 눌러 <b>한 줄 답글</b>로 응원을 남겨 보세요.</span></li>
@@ -499,6 +601,10 @@ footer .ft b{color:var(--ink)}
    <details>
     <summary><span class="q">Q.</span>동갑 스타는 어떻게 찾나요?</summary>
     <div class="a"><p>상단의 <b>내 출생연도</b>에서 태어난 해를 고르면 카드마다 '동갑', '2살 위'처럼 나와의 차이가 표시되고, '나이 비교' 탭에서 같은 해에 태어난 스타들을 모아 볼 수 있습니다. 이름이나 초성(예: ㄱㅈㅇ)으로 검색하면 특정 스타를 바로 찾을 수 있고, '비교' 탭에서는 두 사람의 나이를 나란히 놓고 볼 수 있어요.</p><p>같은 해에 태어났어도 생일이 아직 지나지 않았다면 만 나이로 한 살 어리게 표시되니, 동갑 목록과 함께 나이 차이 표시를 보면 정확합니다.</p></div>
+   </details>
+   <details>
+    <summary><span class="q">Q.</span>나이 맞히기 퀴즈와 동갑 대결은 무엇인가요?</summary>
+    <div class="a"><p><b>놀이</b> 탭에서 두 스타 중 <b>먼저 태어난 사람</b>을 고르는 나이 맞히기 퀴즈를 즐길 수 있어요. 정답이면 콤보가 쌓이고, 내 최고 콤보는 이 기기에 저장됩니다. 아이돌·야구 분야를 골라 풀 수 있고, 정답을 고르면 두 사람의 정확한 생년월일과 나이 차이가 공개되며 그 자리에서 하트와 최애 담기도 됩니다.</p><p>같은 해에 태어난 두 스타를 매일 새로 붙여 놓는 <b>동갑 1:1 대결</b>은 한 표를 던지면 실시간 득표 %가 보여요. 표는 브라우저마다 매치당 하루 한 번만 들어가고 한국 시간 0시에 새 매치로 바뀝니다. 첫 화면에서는 <b>오늘과 이번 주 생일인 스타</b>를 모아 보여 주고, 카드를 누르면 바로 축하 하트·한 줄 답글을 남길 수 있어요.</p></div>
    </details>
    <details>
     <summary><span class="q">Q.</span>나이는 어떻게 계산하나요?</summary>
@@ -577,10 +683,18 @@ const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
 let tab=LS.get('tab','rank'),sub=LS.get('sub','year'),rankF=LS.get('rankf','all');
 if(!['all','idol','bb','e','s','b'].includes(rankF))rankF='all';
 if(['year','idol','bb','cmp'].includes(tab)){sub=tab;tab='age';LS.set('tab','age')}
-if(!['rank','age','fav'].includes(tab))tab='rank';
+if(!['rank','age','fav','game'].includes(tab))tab='rank';
 if(!['year','idol','bb','cmp'].includes(sub))sub='year';
+/* 🎮 놀이 탭: 나이 맞히기 퀴즈 / 동갑 대결 */
+let gsub=LS.get('gsub','quiz');
+if(!['quiz','duel'].includes(gsub))gsub='quiz';
+let quizCat=LS.get('qcat','all'),quizBest=+LS.get('quizbest',0)||0,duelIdx=0;
+let QUIZ=null,DUELS=[],DUEL_DATE='',DUEL_TALLY={},DUEL_VOTES={},DUEL_LOADED='',DUEL_BUSY=false;
 /* 첫화면 개편(v2): 한 번은 새 랜딩(실시간 인기)으로 시작 */
 if(!LS.get('v2',false)){tab='rank';sub='year';LS.set('tab','rank');LS.set('v2',true)}
+/* 공유 링크: ?quiz=1 · ?duel=1 로 바로 놀이 화면 진입 */
+if(new URLSearchParams(location.search).get('quiz')==='1'){tab='game';gsub='quiz'};
+if(new URLSearchParams(location.search).get('duel')==='1'){tab='game';gsub='duel'};
 let PEOPLE={},GROUPS=[],myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,gSort=LS.get('gsort','pop'),tray=LS.get('tray',[]);
 /* 첫 화면 인기 순위: 활동(하트·답글)이 있는 스타 + 추천 스타를 한 줄로 세운다 */
 const RECO_HEAD=['kbo51907','Q125865775','Q20145','Q439722','Q56476186','Q101161002','Q113561403','Q55694622','Q16174734','Q113508917','Q132041926','Q101161289'];
@@ -709,7 +823,7 @@ const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · 
 function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
 function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
-document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;tab='age';LS.set('sub',sub);LS.set('tab','age');openGroup=null;render();window.scrollTo({top:0})});
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const v=b.dataset.sub;openGroup=null;if(v==='quiz'||v==='duel'){gsub=v;tab='game';LS.set('gsub',v);LS.set('tab','game');if(v==='duel')loadDuelTally()}else{sub=v;tab='age';LS.set('sub',sub);LS.set('tab','age')}render();window.scrollTo({top:0})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();e.stopPropagation();openPerson(b.dataset.open)});
 
 /* ===== 신규 인물 추가 ===== */
@@ -1004,13 +1118,235 @@ function renderCmp(){
   draw('');drawTray();bindSearchInput($('#cq'),v=>draw(v));
 }
 
+/* ===== 🎂 오늘·이번 주 생일 ===== */
+function kstParts(off){const d=new Date(Date.now()+9*3600*1000+(off||0)*86400000);const m=d.getUTCMonth()+1,dd=d.getUTCDate();return {y:d.getUTCFullYear(),m,dd,md:String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),w:['일','월','화','수','목','금','토'][d.getUTCDay()]}}
+function birthdayList(){
+  const out=[],seen=new Set(),days=[];for(let i=0;i<7;i++)days.push(kstParts(i));
+  for(const p of PMAP.values()){
+    if(!p||!p.n||p.x!==1||p.d)continue;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(p.b||''))continue;
+    const md=p.b.slice(5,10);
+    for(let i=0;i<days.length;i++){if(days[i].md===md){if(seen.has(p.i))break;seen.add(p.i);out.push({p,off:i,md,date:days[i]});break}}
+  }
+  out.sort((a,b)=>a.off-b.off||a.p.n.localeCompare(b.p.n,'ko'));
+  return out;
+}
+function birthdayChip(x,today){
+  const d=x.date;
+  return `<button class="bchip${today?' today':''}" data-open="${esc(x.p.i)}" type="button" title="${esc(x.p.n)} · ${esc(x.md.replace('-','월 '))}일 생일"><span class="av"><i>${initial(x.p.n)}</i>${imgTag(x.p,80)}</span><span class="bt"><b>${esc(x.p.n)}</b><small>${esc(x.p.r||'')}</small></span>${today?'<span class="badge-today">🎂 오늘</span>':`<span class="d">${x.off===1?'내일':d.m+'.'+d.dd+' ('+d.w+')'}</span>`}</button>`;
+}
+function birthdayHtml(){
+  const list=birthdayList();if(!list.length)return '';
+  const t0=kstParts(0),today=list.filter(x=>x.off===0),week=list.filter(x=>x.off>0);
+  let h=`<div class="bday"><div class="bday-h"><h3>🎂 오늘 생일</h3><small>${t0.m}월 ${t0.dd}일 (${t0.w})</small>${today.length?`<span class="cnt">${today.length}명</span>`:''}</div>`;
+  h+=today.length?`<div class="brow">${today.map(x=>birthdayChip(x,true)).join('')}</div>`:`<p class="bempty">오늘 생일인 스타가 없어요. 아래 이번 주 생일 스타를 눌러 축하를 남겨 보세요!</p>`;
+  if(week.length)h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${week.map(x=>birthdayChip(x,false)).join('')}</div>`;
+  h+=`<p class="bday-note">카드를 누르면 바로 상세가 열려요. 하트와 축하 한 줄 답글을 남겨 보세요 💌</p></div>`;
+  return h;
+}
+/* ===== 🎮 누가 더 형·누나? 나이 맞히기 퀴즈 ===== */
+const hasPhoto=p=>!!(p&&(p.wi||p.im||p.ph));
+const quizEligible=p=>!!p&&p.x===1&&!p.d&&/^\d{4}-\d{2}-\d{2}$/.test(p.b||'')&&hasPhoto(p)&&!!p.n;
+const QCATS=[['all','전체'],['idol','🎤 아이돌'],['bb','⚾ 야구']];
+function quizPool(){
+  const out=[];
+  for(const p of PMAP.values()){
+    if(!quizEligible(p))continue;
+    const c=catOf(p);
+    if(quizCat==='idol'&&c!=='idol')continue;
+    if(quizCat==='bb'&&c!=='bb')continue;
+    out.push(p);
+  }
+  return out;
+}
+function makeQuiz(){
+  const pool=quizPool();if(pool.length<4)return null;
+  const last=(QUIZ&&QUIZ.last)||[];
+  for(let t=0;t<80;t++){
+    const a=pool[(Math.random()*pool.length)|0];
+    const near=pool.filter(p=>p.i!==a.i&&p.b!==a.b&&Math.abs(Date.parse(p.b)-Date.parse(a.b))<6.3*365.25*864e5);
+    if(!near.length)continue;
+    const b=near[(Math.random()*near.length)|0];
+    if(t<60&&last.includes(a.i)&&last.includes(b.i))continue;
+    return {a,b};
+  }
+  return null;
+}
+function quizGap(older,younger){
+  const a=Date.parse(older.b),b=Date.parse(younger.b);let days=Math.round((b-a)/864e5);
+  const yrs=Math.floor(days/365.25);days-=Math.round(yrs*365.25);
+  const mo=Math.floor(days/30.44);
+  const parts=[];if(yrs)parts.push(yrs+'년');if(mo)parts.push(mo+'개월');
+  if(!parts.length)parts.push(Math.max(1,Math.round((b-a)/864e5))+'일');
+  return parts.join(' ');
+}
+function quizCard(p,side,q){
+  const on=q.answered,ok=on&&q.ans===side,bad=on&&q.ans!==side;
+  const d=on?`<span class="qd">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></span>`:'';
+  return `<div class="qcard${ok?' ok':''}${bad?' bad':''}" data-pick="${side}" role="button" tabindex="${on?-1:0}" aria-disabled="${on?'true':'false'}" aria-label="${esc(p.n)} 선택"><span class="qp"><i>${initial(p.n)}</i>${imgTag(p,320)}</span><span class="qn">${esc(p.n)}</span><span class="qr">${esc(p.r||'')}</span>${d}${on?`<span class="qb">${fvPair(p.i)}${likeBtn(p.i)}</span>`:'<span class="qvsbtn">이 사람이 형/누나</span>'}</div>`;
+}
+function quizResHtml(q){
+  if(!q||!q.answered)return `<div class="qhint">💡 두 사람 중 <b>먼저 태어난(나이가 많은)</b> 쪽을 고르면 정답이에요. 정답이면 콤보가 이어지고, 틀리면 콤보가 0으로 돌아가요. 정답을 고르면 두 사람의 정확한 생년월일과 나이 차이가 공개되고, 그 자리에서 하트와 최애 담기도 할 수 있어요.</div>`;
+  const o=q.older,y=o.i===q.a.i?q.b:q.a;
+  return `<div class="qres ${q.correct?'ok':'no'}"><b>${q.correct?`✅ 정답! 🔥 ${q.combo}콤보`:'❌ 아쉬워요! 콤보가 0이 됐어요'}</b><p><b>${esc(o.n)}</b> ${esc(birthText(o))} · <b>${esc(y.n)}</b> ${esc(birthText(y))}</p><p>${esc(o.n)} 님이 <b>${esc(quizGap(o,y))} 먼저</b> 태어났어요.</p><div class="qacts"><button class="pri" data-qnext="1" type="button">다음 문제 →</button><button data-qshare="1" type="button">📤 결과 공유</button><button data-qview="${esc(o.i)}" type="button">정답 스타 보기</button></div></div>`;
+}
+function bindQuiz(){
+  const m=$('#main');if(!m)return;
+  m.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{quizCat=b.dataset.qc;LS.set('qcat',quizCat);QUIZ=makeQuiz();if(QUIZ){QUIZ.combo=0;QUIZ.tries=0}paintQuiz()});
+  m.querySelectorAll('[data-pick]').forEach(el=>{
+    const go=()=>answerQuiz(el.dataset.pick);
+    el.addEventListener('click',ev=>{if(ev.target.closest('[data-like],[data-fv],[data-open]'))return;go()});
+    el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}});
+  });
+  m.querySelectorAll('[data-qnext]').forEach(b=>b.onclick=()=>{const nx=makeQuiz();QUIZ=nx?{...nx,combo:QUIZ?QUIZ.combo:0,tries:QUIZ?QUIZ.tries:0,answered:false,ans:'',correct:false,older:null,last:[nx.a.i,nx.b.i]}:null;paintQuiz();const qb=$('.qboard');if(qb)qb.scrollIntoView({behavior:'smooth',block:'center'})});
+  m.querySelectorAll('[data-qshare]').forEach(b=>b.onclick=()=>shareQuiz());
+  m.querySelectorAll('[data-qview]').forEach(b=>b.onclick=()=>openPerson(b.dataset.qview));
+}
+function paintQuiz(){
+  const m=$('#main');if(!m)return;
+  const q=QUIZ;
+  const head=`<div class="gameh"><h2>🎮 누가 더 형·누나일까?</h2><p>두 스타 중 <b>먼저 태어난(나이가 많은)</b> 쪽을 고르세요. 연속으로 맞히면 콤보가 쌓여요!</p><div class="gstats"><span>🔥 콤보 <b>${q?q.combo:0}</b></span><span>🏆 최고 <b>${quizBest}</b></span><span>🎯 도전 <b>${q?q.tries:0}</b>문제</span></div></div>`;
+  const cats=`<div class="bar scrollrow">${QCATS.map(([v,n])=>`<button class="chip ${quizCat===v?'on':''}" data-qc="${v}" type="button">${n}</button>`).join('')}</div>`;
+  if(!q||!q.a){m.innerHTML=head+cats+`<div class="empty">퀴즈를 낼 인물이 부족해요.<br>분야를 '전체'로 바꿔 보세요.</div>`;bindQuiz();return}
+  m.innerHTML=head+cats+`<div class="qboard">${quizCard(q.a,'a',q)}<div class="qvs">VS</div>${quizCard(q.b,'b',q)}</div>`+quizResHtml(q)+`<p class="qnote">생년월일이 같은 날인 인물과 사진이 없는 인물은 퀴즈에서 빼고, 사진이 있는 스타만 출제해요. 정답은 두 사람의 생년월일로 계산합니다.</p>`;
+  bindQuiz();
+}
+function renderQuiz(){if(!QUIZ)QUIZ=makeQuiz();paintQuiz()}
+function answerQuiz(side){
+  if(!QUIZ||QUIZ.answered||!QUIZ.a)return;
+  const a=QUIZ.a,b=QUIZ.b,older=Date.parse(a.b)<=Date.parse(b.b)?a:b;
+  QUIZ.older=older;QUIZ.ans=older.i===a.i?'a':'b';QUIZ.correct=side===QUIZ.ans;QUIZ.answered=true;QUIZ.tries++;
+  if(QUIZ.correct){QUIZ.combo++;if(QUIZ.combo>quizBest){quizBest=QUIZ.combo;LS.set('quizbest',quizBest)}}
+  else QUIZ.combo=0;
+  if(window.gtag)try{gtag('event','quiz_answer',{correct:QUIZ.correct,combo:QUIZ.combo,cat:quizCat})}catch(e){}
+  paintQuiz();
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+  ta.remove();return ok;
+}
+async function shareQuiz(){
+  const text=`나이스타 나이 맞히기 퀴즈 🎮 최고 ${quizBest}콤보 · 지금 ${QUIZ?QUIZ.combo:0}콤보! 두 스타 중 누가 더 형·누나일까? 너도 도전해 봐 👉 https://naistar.kr/?quiz=1`;
+  if(navigator.share){try{await navigator.share({title:'나이스타 나이 맞히기 퀴즈',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const ok=await copyText(text);toast(ok?'퀴즈 결과를 복사했어요 · 붙여넣기로 공유하세요':text);
+}
+/* ===== ⚔️ 동갑 스타 1:1 대결 ===== */
+const duelDateStr=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function seededRand(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+function shuffleSeed(arr,rnd){for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t}return arr}
+function buildDuels(){
+  const date=duelDateStr(),kd=date.replace(/-/g,'');
+  const idols={},bbs={},acts={};
+  for(const p of PMAP.values()){
+    if(!quizEligible(p))continue;
+    const y=p.b.slice(0,4),c=catOf(p);
+    if(c==='bb')(bbs[y]=bbs[y]||[]).push(p);
+    else if(c==='idol')(idols[y]=idols[y]||[]).push(p);
+    else (acts[y]=acts[y]||[]).push(p);
+  }
+  const sortMap=m=>{for(const y in m)m[y].sort((a,b)=>a.b<b.b?-1:a.b>b.b?1:(a.i<b.i?-1:1));return m};
+  sortMap(idols);sortMap(bbs);sortMap(acts);
+  const out=[],used=new Set();
+  const add=(label,a,b)=>{if(!a||!b||a.i===b.i||a.b===b.b)return;out.push({key:kd+':'+a.i+':'+b.i,label,a,b});used.add(a.i);used.add(b.i)};
+  const pick=(m,rnd)=>{
+    const ys=Object.keys(m).filter(y=>m[y].length>=2&&m[y].some((p,i,arr)=>arr.some((q,j)=>j>i&&q.b!==p.b)));
+    if(!ys.length)return null;ys.sort();
+    const y=ys[(rnd()*ys.length)|0],arr=shuffleSeed(m[y].slice(),rnd);
+    for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(arr[i].b!==arr[j].b)return [arr[i],arr[j]];
+    return null;
+  };
+  let p=pick(idols,seededRand(hashStr('idol|'+date)));if(p)add('🎤 아이돌 동갑',p[0],p[1]);
+  p=pick(bbs,seededRand(hashStr('bb|'+date)));if(p)add('⚾ 야구 동갑',p[0],p[1]);
+  const rnd=seededRand(hashStr('mix|'+date));
+  const cats=[['idol',idols],['bb',bbs],['act',acts]];
+  const years=[...new Set(cats.flatMap(([,m])=>Object.keys(m)))].filter(y=>cats.filter(([,m])=>(m[y]||[]).length).length>=2).sort();
+  if(years.length){
+    const y=years[(rnd()*years.length)|0];
+    const present=shuffleSeed(cats.filter(([,m])=>(m[y]||[]).length),rnd);
+    for(const [,ma] of present)for(const [,mb] of present){
+      if(ma===mb)continue;
+      const A=ma[y].filter(x=>!used.has(x.i)),B=mb[y].filter(x=>!used.has(x.i));
+      const aa=A.length?A:ma[y],bb=B.length?B:mb[y];
+      const a=aa[(rnd()*aa.length)|0],b=bb[(rnd()*bb.length)|0];
+      if(a&&b&&a.i!==b.i){add('✨ 이색 동갑',a,b);return out}
+    }
+  }
+  return out;
+}
+function duelSideHtml(p,side,d,mine,total,pa,pb){
+  const base=`<span class="dp"><i>${initial(p.n)}</i>${imgTag(p,320)}</span><b>${esc(p.n)}</b><span class="dr">${esc(p.r||'')}</span><span class="db">${esc(birthText(p))}</span>`;
+  if(!mine)return `<button class="duel" data-dvote="${side}" type="button" aria-label="${esc(p.n)}에게 투표">${base}<span class="dv">이 쪽에 투표</span></button>`;
+  return `<div class="duel${mine===side?' on':''}">${base}<span class="dpct">${side==='a'?pa:pb}%</span><button class="dlink" data-open="${esc(p.i)}" type="button">상세 보기 ›</button></div>`;
+}
+function paintDuel(){
+  const m=$('#main');if(!m)return;
+  const date=duelDateStr();
+  if(!DUELS.length){m.innerHTML=`<div class="gameh"><h2>⚔️ 오늘의 동갑 라이벌 대결</h2><p>오늘은 조건에 맞는 동갑 매치를 만들지 못했어요. 내일 0시에 새 매치가 열려요!</p></div>`;return}
+  if(duelIdx>=DUELS.length)duelIdx=0;
+  const d=DUELS[duelIdx];
+  const t=DUEL_TALLY[d.key]||{a:0,b:0};const total=t.a+t.b;
+  const mine=DUEL_VOTES[d.key]||'';const pa=total?Math.round(t.a*100/total):50,pb=total?100-pa:50;
+  const dayTot=DUELS.reduce((s,x)=>{const q=DUEL_TALLY[x.key]||{a:0,b:0};return s+q.a+q.b},0);
+  let h=`<div class="gameh"><h2>⚔️ 오늘의 동갑 라이벌 대결</h2><p>같은 해에 태어난 두 스타, 오늘의 인기는 누구일까요? 한 표를 던지면 <b>실시간 %</b>가 보여요.</p><div class="gstats"><span>📅 ${date.replace(/-/g,'.')} KST</span><span>🗳️ 오늘 <b>${dayTot}</b>표</span><span>⚔️ 매치 ${duelIdx+1}/${DUELS.length}</span></div></div>`;
+  h+=`<div class="duelcard"><div class="dueltop"><span class="tag">${esc(d.label)}</span><span>${esc(birthText(d.a))} · ${esc(birthText(d.b))}</span><span class="num">${duelIdx+1}/${DUELS.length}</span></div>`;
+  h+=`<div class="duelgrid">${duelSideHtml(d.a,'a',d,mine,total,pa,pb)}<div class="dvs">VS</div>${duelSideHtml(d.b,'b',d,mine,total,pa,pb)}</div>`;
+  if(mine)h+=`<div class="duelbar"><span class="ra" style="width:${pa}%">${pa}%</span><span class="rb" style="width:${pb}%">${pb}%</span></div><div class="duelend"><span>${esc(d.a.n)}</span><span>${esc(d.b.n)}</span></div>`;
+  else h+=`<p class="duelnote">아직 아무도 결과를 보지 못해요. 두 스타 중 한 명을 눌러 첫 표를 던져 보세요!</p>`;
+  h+=`<p class="duelmeta">${mine?`내 선택: <b>${esc(mine==='a'?d.a.n:d.b.n)}</b> · 총 <b>${total}</b>표 · 실시간 반영`:'동갑이지만 생일은 달라요. 더 인기 있다고 생각하는 쪽을 골라 주세요.'}</p>`;
+  h+=`<div class="duelnav"><button data-dnav="-1" type="button" ${DUELS.length<2?'disabled':''}>← 이전</button><span>${duelIdx+1} / ${DUELS.length}</span><button class="next" data-dnav="1" type="button" ${DUELS.length<2?'disabled':''}>다음 매치 →</button></div></div>`;
+  h+=`<p class="duelnote">같은 해에 태어난 스타끼리 붙여요. 표는 로그인 없이 브라우저마다 매치당 하루 한 번만 들어가고, 한국 시간 0시에 새 매치와 함께 초기화돼요. 매일 2~3개 매치가 자동으로 바뀝니다.</p>`;
+  h+=`<div class="dtot">${DUELS.map((x,i)=>{const q=DUEL_TALLY[x.key]||{a:0,b:0};return `<span>${i+1}. ${esc(x.label)} · <b>${q.a+q.b}</b>표</span>`}).join('')}</div>`;
+  m.innerHTML=h;
+  m.querySelectorAll('[data-dvote]').forEach(b=>b.onclick=()=>voteDuel(d.key,b.dataset.dvote));
+  m.querySelectorAll('[data-dnav]').forEach(b=>b.onclick=()=>{const n=DUELS.length;duelIdx=(duelIdx+(+b.dataset.dnav)+n)%n;paintDuel()});
+}
+async function voteDuel(key,side){
+  if(!key||DUEL_VOTES[key]||DUEL_BUSY)return;
+  DUEL_BUSY=true;
+  const before=DUEL_TALLY[key]||{a:0,b:0};
+  DUEL_TALLY[key]={a:before.a+(side==='a'?1:0),b:before.b+(side==='b'?1:0)};
+  DUEL_VOTES[key]=side;paintDuel();
+  try{
+    const j=await sbRpc('age_compare_duel_vote',{p_duel:key,p_side:side,p_client:CID});
+    DUEL_TALLY[key]={a:j.a|0,b:j.b|0};DUEL_VOTES[key]=j.my_side||side;paintDuel();
+    if(window.gtag)try{gtag('event','duel_vote',{duel:key,side})}catch(e){}
+    toast(j.already?'이미 오늘 투표했어요':'🗳️ 투표 완료! 결과가 바로 반영돼요');
+  }catch(e){
+    DUEL_TALLY[key]=before;delete DUEL_VOTES[key];paintDuel();
+    toast('투표를 저장하지 못했어요. 잠시 후 다시 시도해 주세요');
+  }finally{DUEL_BUSY=false}
+}
+async function loadDuelTally(){
+  if(!DUELS.length)return;
+  const day=duelDateStr().replace(/-/g,'');
+  try{
+    const rows=await sbGet('/rest/v1/age_compare_duel_tally?select=duel_key,a_votes,b_votes&duel_key=like.'+day+'*');
+    for(const r of rows||[])DUEL_TALLY[r.duel_key]={a:r.a_votes|0,b:r.b_votes|0};
+  }catch(e){}
+  try{
+    const mine=await sbRpc('age_compare_duel_my_votes',{p_client:CID});
+    for(const k in (mine||{}))if(String(k).slice(0,8)===day)DUEL_VOTES[k]=mine[k];
+  }catch(e){}
+  if(tab==='game'&&gsub==='duel')paintDuel();
+}
+function renderDuel(){
+  const today=duelDateStr();
+  if(DUEL_DATE!==today){DUEL_DATE=today;DUELS=buildDuels();duelIdx=0;DUEL_LOADED=''}
+  paintDuel();
+  if(DUEL_LOADED!==today){DUEL_LOADED=today;loadDuelTally()}
+}
+function renderGame(){if(gsub==='duel')renderDuel();else renderQuiz()}
 function render(){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   const sb=$('#subbar');if(sb)sb.hidden=tab!=='age';
-  document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('on',b.dataset.sub===sub));
+  const gsb=$('#gsubbar');if(gsb)gsb.hidden=tab!=='game';
+  document.querySelectorAll('[data-sub]').forEach(b=>{const v=b.dataset.sub;const on=(tab==='age'&&v===sub)||(tab==='game'&&v===gsub);b.classList.toggle('on',on)});
   requestAnimationFrame(()=>{const n=document.querySelector('.tabs');if(n)document.documentElement.style.setProperty('--nht',n.offsetHeight+'px')});
   if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(tab==='rank')renderRank();else if(tab==='fav')renderFav();
+  else if(tab==='game')renderGame();
   else if(sub==='idol')renderIdol();else if(sub==='bb')renderBB();else if(sub==='cmp')renderCmp();else renderYear();
 }
 /* ===== 실시간 좋아요 · 한줄 답글 (Supabase) ===== */
@@ -1063,13 +1399,14 @@ function renderRank(){
   const hearts=Object.values(LIKES).reduce((a,b)=>a+(b|0),0);
   const total=TOTALCM||Object.values(CM).reduce((a,b)=>a+(b|0),0);
   let h=`<div class="rh"><h2>🔥 실시간 인기</h2><p>하트와 한 줄 답글이 많은 스타가 위로 올라와요 · 실시간 반영</p><div class="rhstats"><span>❤️ <b data-stat="hearts">${hearts.toLocaleString()}</b> 하트</span><span>💬 <b data-stat="replies">${total.toLocaleString()}</b> 답글</span><span>🏆 <b data-stat="ranked">${list.length}</b>명 순위권</span></div></div>`;
+  h+=birthdayHtml();
   h+=`<div class="bar scrollrow" id="rankChips">${RANK_CATS.map(([v,n])=>`<button class="chip ${rankF===v?'on':''}" data-rf="${v}" type="button">${n}</button>`).join('')}</div>`;
   h+=feedHtml();
   h+=`<div class="sec-h">${rankF==='all'?'🏆 실시간 순위':catLabel+' 순위'} <small>하트 + 답글×2 합산</small></div>`;
   h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}${isLove(id)?' love':''}${isStar(id)&&!isLove(id)?' fav':''}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${fvPair(id)}${likeBtn(id)}</div>`}).join(''):`<div class="empty">${rankF==='all'?'아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!':'이 분야엔 아직 하트가 없어요.<br>아래 스타에게 첫 응원을 보내 보세요!'}</div>`;
   if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>${rankF==='all'?'팬들이 많이 찾는 스타':catLabel+' 인기 스타'}</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
   else if(rankF!=='all'&&!list.length)h+='<div class="empty">이 분야에 등록된 스타가 아직 없어요.</div>';
-  h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 <b>오늘의 응원</b> 한 표! 하루가 지나면 다시 줄 수 있어 하트가 계속 쌓여요. 카드를 눌러 한 줄 답글을 남기면 순위가 더 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
+  h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 <b>오늘의 응원</b> 한 표! 하루가 지나면 다시 줄 수 있어 하트가 계속 쌓여요. 카드를 눌러 한 줄 답글을 남기면 순위가 더 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="game" type="button">🎮 나이 퀴즈·동갑 대결</button><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
   h+=`<p class="note">하트는 로그인 없이 인물마다 하루 한 번(한국 시간 0시 초기화) 보낼 수 있어요. 같은 날 다시 누르면 '오늘 이미 응원했어요'라고 알려 주고, 내일 다시 누르면 하트가 하나 더 쌓여요.</p>`;
   main.innerHTML=h;
   main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like],[data-fv]'))return;openPerson(r.dataset.id)}});
@@ -1210,6 +1547,11 @@ async function initSocial(){
         LIKES[r.person_id]=r.likes|0;paintLikes(r.person_id);renderFavStrip();
         if(tab==='rank')scheduleRank();
       }).subscribe();
+      SB.channel('ac-duels').on('postgres_changes',{event:'*',schema:'public',table:'age_compare_duel_tally'},pl=>{
+        const r=pl.new;if(!r||!r.duel_key)return;
+        DUEL_TALLY[r.duel_key]={a:r.a_votes|0,b:r.b_votes|0};
+        if(tab==='game'&&gsub==='duel')paintDuel();
+      }).subscribe();
     }
   }catch(e){console.warn('age-compare social init',e)}
   clearInterval(SOCIAL_T);SOCIAL_T=setInterval(refreshSocial,60000);
@@ -1225,6 +1567,7 @@ async function refreshSocial(){
     if(hh)hh.textContent=Object.values(LIKES).reduce((a,b)=>a+(b|0),0).toLocaleString();
     if(tt)tt.textContent=TOTALCM.toLocaleString();
     if(jj)jj.textContent=rankPool().filter(id=>popScore(id)>0&&(rankF==='all'||catMatch(id,rankF))).length;
+    if(tab==='game'&&gsub==='duel')loadDuelTally();
   }catch(e){}
 }
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
