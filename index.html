@@ -401,6 +401,8 @@ let tab=LS.get('tab','rank'),sub=LS.get('sub','year');
 if(['year','idol','bb','cmp'].includes(tab)){sub=tab;tab='age';LS.set('tab','age')}
 if(!['rank','age','fav'].includes(tab))tab='rank';
 if(!['year','idol','bb','cmp'].includes(sub))sub='year';
+/* 첫화면 개편(v2): 한 번은 새 랜딩(실시간 인기)으로 시작 */
+if(!LS.get('v2',false)){tab='rank';sub='year';LS.set('tab','rank');LS.set('v2',true)}
 let PEOPLE={},GROUPS=[],myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,gSort=LS.get('gsort','pop'),tray=LS.get('tray',[]);
 /* 첫 화면 인기 순위: 활동(하트·답글)이 있는 스타 + 추천 스타를 한 줄로 세운다 */
 const RECO=['kbo51907','Q125865775','Q20145','Q439722','Q56476186','Q101161002','Q113561403','Q55694622','Q16174734','Q113508917','Q132041926','Q101161289','Q125865775'];
@@ -714,8 +716,6 @@ async function toggleLike(id){
   }catch(e){setLike(id,prev,prevN);toast('좋아요를 저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
   finally{likeBusy.delete(id)}
 }
-function rankList(){return Object.keys(LIKES).map(id=>[id,LIKES[id]||0]).filter(([id,n])=>n>0&&PMAP.get(id)).sort((a,b)=>b[1]-a[1])}
-function rankOf(id){return rankList().findIndex(x=>x[0]===id)+1||0}
 let rankT;
 function scheduleRank(){clearTimeout(rankT);rankT=setTimeout(()=>{if(tab==='rank')renderRank()},900)}
 function feedHtml(){
