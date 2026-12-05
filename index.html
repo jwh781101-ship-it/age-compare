@@ -576,7 +576,7 @@ function paintHero(q){
   if(!v){HQ='';box.dataset.q='';box.hidden=true;box.innerHTML='';return}
   if(box.dataset.q===v&&!box.hidden&&box.childElementCount){HQ=v;return}
   HQ=v;box.dataset.q=v;box.innerHTML=heroHtml(v);box.hidden=false;
-  box.querySelectorAll('[data-hid]').forEach(r=>{const go=()=>{closeHero();openPerson(r.dataset.hid)};r.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;if(ev.target.closest('[data-fv],[data-like]'))return;ev.preventDefault();go()});r.onclick=()=>go()});
+  box.querySelectorAll('[data-hid]').forEach(r=>{const go=()=>{closeHero();openPerson(r.dataset.hid)};r.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;if(ev.target.closest('[data-fv],[data-like]'))return;ev.preventDefault();go()});r.onclick=ev=>{if(ev.target.closest('[data-fv],[data-like]'))return;go()}});
   box.querySelectorAll('[data-hg]').forEach(r=>{const go=()=>{const id=r.dataset.hg;closeHero();tab='age';sub='idol';openGroup=id;LS.set('tab','age');LS.set('sub','idol');render();window.scrollTo({top:0})};r.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();go()});r.onclick=()=>go()});
   box.querySelectorAll('[data-fv]').forEach(b=>b.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();FV_STAMP=Date.now();toggleFav(b.dataset.fv,b.dataset.id)}));
   box.querySelectorAll('[data-like]').forEach(b=>b.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();LIKE_STAMP=Date.now();toggleLike(b.dataset.like)}));
