@@ -500,9 +500,13 @@ const gmatch=(g,q)=>nmatch(g.n,q)||(g.a||[]).some(a=>nmatch(a,q));
 const imgQ=p=>p.bb?p.n+' '+tShort(p.t)+' 야구':(p.r&&/ 멤버$/.test(p.r)?p.n+' '+p.r.replace(/ 멤버$/,''):(p.n+' '+((p.r||'').split(' · ')[0]||'')).trim());
 function openImg(q){const u=ENG==='google'?'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q):'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(q);window.open(u,'_blank','noopener')}
 document.addEventListener('click',e=>{if(e.target.closest('a,button,select,input,dialog'))return;const el=e.target.closest('[data-q]');if(!el)return;const c=el.closest('.card[data-id]');if(c){openPerson(c.dataset.id);return}openImg(el.dataset.q)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;e.stopPropagation();toggleLike(b.dataset.like)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;e.stopPropagation();if(Date.now()-LIKE_STAMP<450)return;toggleLike(b.dataset.like)});
 function setFav(kind,id){const a=FAV[kind];const i=a.indexOf(id);const on=i<0;if(on)a.unshift(id);else a.splice(i,1);LS.set('fav',FAV);return on}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();e.preventDefault();const id=b.dataset.id,kind=b.dataset.fv;const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id)});
+function toggleFav(kind,id){const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id);return on}
+const justDone=b=>{if(!b)return false;if(b.__pdJust){delete b.__pdJust;return true}return false};
+let FV_STAMP=0,LIKE_STAMP=0;
+const markDone=b=>{if(!b)return;b.__pdJust=1};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();e.preventDefault();if(Date.now()-FV_STAMP<450)return;toggleFav(b.dataset.fv,b.dataset.id)});
 /* 최애·즐겨찾기 버튼 묶음: 작은 원형(아이콘) 또는 글자 라벨 */
 const fvGlyph=(kind,on)=>kind==='love'?(on?'💖':'🤍'):(on?'⭐':'☆');
 const fvWord=(kind,on)=>kind==='love'?(on?'💖 최애':'🤍 최애'):(on?'⭐ 즐겨찾기':'☆ 즐겨찾기');
@@ -572,8 +576,10 @@ function paintHero(q){
   if(!v){HQ='';box.dataset.q='';box.hidden=true;box.innerHTML='';return}
   if(box.dataset.q===v&&!box.hidden&&box.childElementCount){HQ=v;return}
   HQ=v;box.dataset.q=v;box.innerHTML=heroHtml(v);box.hidden=false;
-  box.querySelectorAll('[data-hid]').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-fv],[data-like]'))return;closeHero();openPerson(r.dataset.hid)}});
-  box.querySelectorAll('[data-hg]').forEach(r=>{r.onclick=()=>{const id=r.dataset.hg;closeHero();tab='age';sub='idol';openGroup=id;LS.set('tab','age');LS.set('sub','idol');render();window.scrollTo({top:0})}});
+  box.querySelectorAll('[data-hid]').forEach(r=>{const go=()=>{closeHero();openPerson(r.dataset.hid)};r.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;if(ev.target.closest('[data-fv],[data-like]'))return;ev.preventDefault();go()});r.onclick=()=>go()});
+  box.querySelectorAll('[data-hg]').forEach(r=>{const go=()=>{const id=r.dataset.hg;closeHero();tab='age';sub='idol';openGroup=id;LS.set('tab','age');LS.set('sub','idol');render();window.scrollTo({top:0})};r.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();go()});r.onclick=()=>go()});
+  box.querySelectorAll('[data-fv]').forEach(b=>b.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();FV_STAMP=Date.now();toggleFav(b.dataset.fv,b.dataset.id)}));
+  box.querySelectorAll('[data-like]').forEach(b=>b.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0)return;ev.preventDefault();LIKE_STAMP=Date.now();toggleLike(b.dataset.like)}));
   const ad=box.querySelector('[data-hadd]');if(ad)ad.onclick=()=>{const q=HQ;closeHero();openAdd(q)};
 }
 function closeHero(){const box=$('#hres');if(box){box.hidden=true;box.innerHTML=''}}
@@ -963,6 +969,7 @@ const imgUrl=(q,e)=>e==='google'?'https://www.google.com/search?tbm=isch&q='+enc
 const srcHref=p=>p.bb?`https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}`:p.im?fileUrl(p.im):'';
 function openPerson(id){
   const p=PMAP.get(id)||INDEX.find(x=>x.i===id);if(!p)return;
+  const dd=$('#ddlg');if(dd.open&&modalPid===id)return;
   modalPid=id;lastCm=0;
   const d=$('#ddlg');const rk=rankOf(id);const href=srcHref(p);
   d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
