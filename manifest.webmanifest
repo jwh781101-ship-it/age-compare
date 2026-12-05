@@ -1,7 +1,7 @@
 {
- "name": "스타 나이 비교",
- "short_name": "스타 나이",
- "description": "연예인·스포츠 스타·아이돌·프로야구 선수의 나이를 연도별로 비교해 보는 재미용 앱",
+ "name": "나이스타 · 스타 나이 비교",
+ "short_name": "나이스타",
+ "description": "나이스타 - 스타 나이 비교와 실시간 인기 순위, 하트와 한 줄 답글 응원",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

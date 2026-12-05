@@ -6,13 +6,27 @@
 <meta name="theme-color" content="#6C4DFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="스타 나이">
+<meta name="apple-mobile-web-app-title" content="나이스타">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="내 나이와 연예인·스포츠 스타·기업인의 나이를 연도별로 비교하고, 아이돌 그룹 멤버 나이를 한눈에 보는 재미용 나이 비교 앱">
-<title>스타 나이 비교 · 동갑 스타 찾기</title>
+<meta name="description" content="나이스타 - 스타 나이 비교 & 실시간 인기 응원. 연예인·아이돌·야구 선수·스포츠 스타의 나이를 비교하고, 하트와 한 줄 답글로 지금 인기 순위를 확인하세요.">
+<link rel="canonical" href="https://naistar.kr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나이스타">
+<meta property="og:title" content="나이스타 · 스타 나이 비교 & 실시간 인기 응원">
+<meta property="og:description" content="내 최애의 나이와 실시간 인기 순위를 한눈에. 스타 나이 비교하고 하트·한 줄 답글로 응원해 보세요.">
+<meta property="og:url" content="https://naistar.kr/">
+<meta property="og:image" content="https://naistar.kr/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="나이스타 · 스타 나이 비교 & 실시간 인기 응원">
+<meta name="twitter:description" content="내 최애의 나이와 실시간 인기 순위를 한눈에. 스타 나이 비교하고 하트·한 줄 답글로 응원해 보세요.">
+<meta name="twitter:image" content="https://naistar.kr/icon-512.png">
+<title>나이스타 · 스타 나이 비교 &amp; 실시간 인기 응원</title>
 <style>
 :root{--bg:#F6F4FF;--card:#fff;--ink:#1F1B3A;--mute:#7A7596;--line:#E6E2FA;--main:#6C4DFF;--main2:#FF5FA2;--sun:#FFC83D;--mint:#18C8A0;--r:1.1rem;--shadow:0 2px 6px rgba(60,40,140,.08),0 10px 24px rgba(60,40,140,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -154,6 +168,7 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .cand .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .cand .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900}
 .cand b{display:block}.cand span{font-size:.78rem;color:var(--mute)}
+.cand .maybe{display:block;font-size:.7rem;color:var(--main);font-weight:800;margin-top:.1rem}
 .mylist{margin-top:.8rem;border-top:1px dashed var(--line);padding-top:.6rem;font-size:.85rem}
 .mylist div{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0}
 .mylist button{border:0;background:#FFE3EE;color:#C2185B;border-radius:.6rem;padding:.1rem .5rem;font-size:.75rem}
@@ -275,12 +290,60 @@ footer a{color:var(--main)}
 footer .ft{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem;margin-bottom:1rem}
 footer .ft p{margin:.25rem 0}
 footer .ft b{color:var(--ink)}
+/* ===== 첫 화면 개편: 실시간 인기 · 답글 요약 · 공용 추가 ===== */
+.subbar{display:flex;gap:.3rem;padding:0 .7rem .5rem;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.subbar::-webkit-scrollbar{display:none}
+.subbar[hidden]{display:none}
+.subbar .wrap{display:flex;gap:.3rem;padding:0}
+.subbar button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.38rem .8rem;font-weight:800;font-size:.85rem;color:var(--mute);white-space:nowrap}
+.subbar button.on{background:#EAE5FF;border-color:#D8CFFF;color:var(--main)}
+.yh{top:calc(var(--nht,3.35rem) + .15rem)}
+.fchip .ft small{display:flex;align-items:center;gap:.2rem;font-variant-numeric:tabular-nums}
+.fchip .rkpill{background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:999px;padding:0 .38rem;font-size:.68rem;font-weight:900;letter-spacing:-.02em}
+.fchip .rkpill.none{background:#E6E2FA;color:var(--mute)}
+.cpv{display:flex;gap:.28rem;margin-top:.32rem;background:#FAF7FF;border:1px solid var(--line);border-radius:.55rem;padding:.26rem .4rem;font-size:.72rem;line-height:1.35;color:#4A4566;max-width:100%}
+.cpv .cpvb{flex:none;font-weight:900;color:var(--main)}
+.cpv .cpvt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card.hot{box-shadow:0 0 0 2px #FFD1E3,0 10px 26px rgba(255,95,162,.22)}
+.card.hot .cpv{background:#FFF3F8;border-color:#FFD1E3}
+.card.hot .cpvb{color:#C2185B}
+.cmflag{position:absolute;right:.4rem;top:1.95rem;z-index:3;background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:999px;padding:.06rem .45rem;font-size:.68rem;font-weight:900}
+.rh .rhstats{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.rh .rhstats span{background:rgba(255,255,255,.92);color:var(--ink);border-radius:.7rem;padding:.28rem .6rem;font-size:.78rem;font-weight:800}
+.rh .rhstats b{color:#C2185B;font-size:.95rem}
+.feed{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.6rem .7rem;margin-bottom:.8rem}
+.feed h3{margin:.1rem 0 .5rem;font-size:.95rem;display:flex;align-items:center;gap:.35rem}
+.feed h3 small{font-weight:700;color:var(--mute);font-size:.74rem}
+.feed .fline{display:flex;align-items:flex-start;gap:.45rem;width:100%;border:0;background:transparent;text-align:left;padding:.32rem .1rem;border-top:1px dashed var(--line);font-size:.82rem;line-height:1.35}
+.feed .fline:first-of-type{border-top:0}
+.feed .fline .av{width:1.7rem;height:1.7rem;border-radius:50%;overflow:hidden;flex:none;position:relative;background:linear-gradient(135deg,var(--main),var(--main2))}
+.feed .fline .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.feed .fline .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.72rem}
+.feed .fline .ftx{flex:1;min-width:0}
+.feed .fline .ftx b{font-size:.8rem}
+.feed .fline .ftx span{color:var(--mute);font-size:.72rem}
+.feed .fline .ftx p{margin:.05rem 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .fempty{color:var(--mute);font-size:.82rem;text-align:center;padding:.8rem .4rem;line-height:1.6}
+.sec-h{margin:.9rem 0 .5rem;font-size:1.05rem;font-weight:900;display:flex;align-items:baseline;gap:.4rem}
+.sec-h small{font-weight:700;color:var(--mute);font-size:.76rem}
+.rk .t span.cmline{color:#8A6A9A}
+.rk .cc{flex:none}
+.cta{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:.85rem 1rem;margin:.4rem 0 .8rem;font-size:.88rem;line-height:1.55}
+.cta b{color:var(--main)}
+.cta .btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem}
+.cta .btns button{border:0;background:#EFEBFF;color:var(--main);border-radius:999px;padding:.45rem .9rem;font-weight:900;font-size:.85rem}
+.cta .btns button.pri{background:var(--main);color:#fff}
+.dacts .share{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff}
+.dacts .report{background:#FFF1F3;color:#C2185B}
+.dbadge{display:inline-block;margin-top:.3rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
+.mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.25rem;font-weight:800}
+@media (max-width:420px){.fchip .ft small{font-size:.7rem}.cpv{font-size:.7rem}}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <h1>🎂 스타 나이 비교</h1>
-  <p>내 동갑은 누구? 연예인·스포츠 스타·아이돌·프로야구 선수 나이를 재미로 비교해 보세요</p>
+  <h1>🎂 나이스타</h1>
+  <p>스타 나이 비교 &amp; 실시간 인기 응원 · 내 동갑은 누구?</p>
   <div class="hg">
     <div class="hg-row">
       <label class="myfield" for="mySel"><span>내 출생연도</span><select id="mySel"></select></label>
@@ -292,13 +355,16 @@ footer .ft b{color:var(--ink)}
   </div>
 </div></header>
 <nav class="tabs"><div class="wrap">
-  <button class="tab on" data-t="year" type="button">📅 연도별</button>
-  <button class="tab" data-t="rank" type="button">🔥 인기</button>
-  <button class="tab" data-t="idol" type="button">🎤 아이돌</button>
-  <button class="tab" data-t="bb" type="button">⚾ 야구</button>
-  <button class="tab" data-t="cmp" type="button">⚖️ 비교</button>
+  <button class="tab on" data-t="rank" type="button">🔥 실시간 인기</button>
+  <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
-</div></nav>
+</div>
+<div class="subbar" id="subbar" hidden><div class="wrap">
+  <button data-sub="year" type="button" class="on">📅 연도별</button>
+  <button data-sub="idol" type="button">🎤 아이돌</button>
+  <button data-sub="bb" type="button">⚾ 야구</button>
+  <button data-sub="cmp" type="button">⚖️ 비교</button>
+</div></div></nav>
 <main class="wrap" id="main"></main>
 <footer>
  <div class="ft">
@@ -327,11 +393,18 @@ const CID=(()=>{let c='';try{c=LS.get('cid','')}catch(e){}if(!c){c=(self.crypto&
 const CAT={e:'🎬',s:'⚽',b:'💼'};
 let FAV=LS.get('fav',null)||{love:[],star:[],seeded:false};
 const isLove=id=>FAV.love.includes(id),isStar=id=>FAV.star.includes(id);
-let CUSTOM=LS.get('custom',[]),ENG=LS.get('eng','naver');
+let CUSTOM=LS.get('custom',[]),MYADD=LS.get('myadd',[]),ENG=LS.get('eng','naver');
 let BB=null,BBN=[],bbTeam=LS.get('team','NC'),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
 const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
 const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
-let PEOPLE={},GROUPS=[],tab=LS.get('tab','year'),myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,gSort=LS.get('gsort','pop'),tray=LS.get('tray',[]);
+let tab=LS.get('tab','rank'),sub=LS.get('sub','year');
+if(['year','idol','bb','cmp'].includes(tab)){sub=tab;tab='age';LS.set('tab','age')}
+if(!['rank','age','fav'].includes(tab))tab='rank';
+if(!['year','idol','bb','cmp'].includes(sub))sub='year';
+let PEOPLE={},GROUPS=[],myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,gSort=LS.get('gsort','pop'),tray=LS.get('tray',[]);
+/* 첫 화면 인기 순위: 활동(하트·답글)이 있는 스타 + 추천 스타를 한 줄로 세운다 */
+const RECO=['kbo51907','Q125865775','Q20145','Q439722','Q56476186','Q101161002','Q113561403','Q55694622','Q16174734','Q113508917','Q132041926','Q101161289','Q125865775'];
+let LAST={},FEED=[],SHARED=[],TOTALCM=0;/* LAST: 인물별 최신 답글, FEED: 최근 답글 */
 const photo=(im,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(im)+'?width='+(w||240);
 const fileUrl=im=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.replace(/ /g,'_'));
 const parse=b=>{const [y,m,d]=b.split('-').map(Number);return {y,m,d}};
@@ -361,6 +434,8 @@ const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · 
 function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
 function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;tab='age';LS.set('sub',sub);LS.set('tab','age');openGroup=null;render();window.scrollTo({top:0})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();e.stopPropagation();openPerson(b.dataset.open)});
 
 /* ===== 신규 인물 추가 ===== */
 let TL={},expanded={},PMAP=new Map();
@@ -373,7 +448,42 @@ function buildTL(){TL={};const idx=new Map();const push=p=>{const y=+p.b.slice(0
   for(const l of Object.values(TL))l.sort((a,b)=>(b.my?1:0)-(a.my?1:0)||((a.bb?2:a.idolOnly?1:0)-(b.bb?2:b.idolOnly?1:0)))}
 function mergeCustom(){for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].my)l.splice(i,1);for(const g of GROUPS)g.m=g.m.filter(m=>!m.my);for(const c of CUSTOM){const y=+c.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...c,my:1});if(c.gid){const g=GROUPS.find(x=>x.id===c.gid);if(g)g.m.push({i:c.i,n:c.n,e:c.e||'',b:c.b,d:c.d||'',im:c.im||'',ph:c.ph||'',p:'',x:c.x,my:1})}}}
 function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildTL();buildIndex();renderFavStrip()}
-function bindDel(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.del;const p=CUSTOM.find(c=>c.i===id);if(p&&confirm(p.n+' 님을 내 목록에서 지울까요?')){CUSTOM=CUSTOM.filter(c=>c.i!==id);saveCustom();render()}})}
+/* ===== 공용 인물 추가 (Supabase) ===== */
+async function loadShared(){
+  const rows=await sbGet('/rest/v1/age_compare_custom_people_public?select=person_id,name,birth,birth_precision,category,role,en_name,group_id,group_name,image,is_kr,created_at&order=created_at.asc&limit=2000');
+  SHARED=(rows||[]).map(r=>({i:r.person_id,n:r.name,b:r.birth,x:(r.birth_precision|0)>=11?1:0,c:r.category||'e',r:r.role||'',e:r.en_name||'',im:r.image||'',k:r.is_kr?1:0,gid:r.group_id||'',gname:r.group_name||'',sh:1,created_at:r.created_at}));
+}
+function mergeShared(){
+  for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].sh)l.splice(i,1);
+  for(const g of GROUPS)g.m=g.m.filter(m=>!m.sh);
+  for(const s of SHARED){
+    if(s.gid){const g=GROUPS.find(x=>x.id===s.gid);if(g){g.m.push({...s,r:s.r||(s.gname+' 멤버')});continue}}
+    const y=+s.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...s});
+  }
+}
+async function refreshShared(){
+  await loadShared();mergeShared();buildTL();buildIndex();renderFavStrip();
+  if(tab==='rank')renderRank();else render();
+}
+let addBusy=false;
+async function addPersonServer(o){
+  if(addBusy)return null;addBusy=true;
+  try{
+    const j=await sbRpc('age_compare_add_person',{p_name:o.n,p_birth:o.b,p_cat:o.c||'e',p_role:o.r||'',p_client:CID,p_gid:o.gid||null,p_gname:o.gname||'',p_image:o.im||'',p_en:o.e||'',p_kr:o.k!==0});
+    if(j&&j.person_id&&!MYADD.includes(j.person_id)){MYADD.push(j.person_id);LS.set('myadd',MYADD)}
+    return j;
+  }catch(err){
+    const m=String(err&&err.message||'');
+    toast(m.indexOf('duplicate_person')>=0?'이미 똑같은 이름·생일의 인물이 있어요':m.indexOf('too_fast')>=0?'너무 빨라요. 30초 뒤에 다시 추가해 주세요':m.indexOf('invalid_birth')>=0?'출생연도를 1900년~올해로 입력해 주세요':m.indexOf('invalid_name')>=0?'이름은 1~30자로 입력해 주세요':'인물을 추가하지 못했어요. 잠시 후 다시 시도해 주세요');
+    return null;
+  }finally{addBusy=false}
+}
+function bindDel(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.del;
+  const p=CUSTOM.find(c=>c.i===id);
+  if(p){if(confirm(p.n+' 님을 이 기기 목록에서 지울까요?')){CUSTOM=CUSTOM.filter(c=>c.i!==id);saveCustom();render()}return}
+  if(MYADD.includes(id)){if(!confirm('내가 추가한 인물을 모두의 목록에서 숨길까요?'))return;
+    try{await sbRpc('age_compare_delete_person',{p_person:id,p_client:CID});MYADD=MYADD.filter(x=>x!==id);LS.set('myadd',MYADD);await refreshShared();toast('목록에서 숨겼어요')}catch(err){toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요')}}
+})}
 const guessCat=t=>/축구|야구|농구|배구|골프|테니스|수영|선수|스포츠|athlete|player|footballer|swimmer|boxer|golfer|coach/i.test(t)?'s':/기업|사업|경영|창업|CEO|founder|entrepreneur|businessp/i.test(t)?'b':'e';
 async function wdFind(name){
   const api='https://www.wikidata.org/w/api.php?format=json&origin=*';
@@ -388,30 +498,46 @@ async function wdFind(name){
    out.push({i:id,n:n,e:(e.labels.en||{}).value||'',b:b,x:pre>=11?1:0,d:dd?dd.replace(/^\+/,'').slice(0,10):'',im:(cl.P18||[])[0]?.mainsnak?.datavalue?.value||'',k:(cl.P27||[]).some(c=>c.mainsnak.datavalue&&c.mainsnak.datavalue.value.id==='Q884')?1:0,r:desc,c:guessCat(desc)})}
   return out.slice(0,8)}
 function openAdd(prefill,ctx){
-  const d=$('#dlg');let mode='wiki',cands=null,busy=false,cat='e',kr=1,photo='',hv={y:'',m:'',d:'',r:''};
+  const d=$('#dlg');let mode='wiki',cands=null,busy=false,cat='e',kr=1,hv={y:'',m:'',d:'',r:''};
   const draw=()=>{
-   d.innerHTML=`<h3>${ctx?'➕ '+esc(ctx.gname)+' 멤버 추가':'➕ 인물 추가'}</h3><p class="d">${ctx?'빠진 멤버를 이 그룹에 넣어요.':'목록에 없는 사람을 직접 넣을 수 있어요.'} 이 기기에만 저장돼요.</p>
+   d.innerHTML=`<h3>${ctx?'➕ '+esc(ctx.gname)+' 멤버 추가':'➕ 인물 추가'}</h3><p class="d">${ctx?'빠진 멤버를 이 그룹에 넣어요.':'목록에 없는 사람을 직접 넣을 수 있어요.'} 추가하면 <b>모든 사용자</b>에게 보이고 하트·한 줄 답글을 받을 수 있어요.</p>
    <div class="tabs2"><button data-m="wiki" class="${mode==='wiki'?'on':''}" type="button">🔎 인터넷에서 찾기</button><button data-m="hand" class="${mode==='hand'?'on':''}" type="button">✍️ 직접 입력</button></div>
    ${mode==='wiki'?`<div class="row"><input type="text" id="wn" placeholder="이름 (예: 김하성, 장원영)" value="${esc(prefill||'')}"><button class="chip on" id="wgo" type="button" style="margin-bottom:.5rem;white-space:nowrap">찾기</button></div>
-     <div id="wres">${cands===null?'<p class="d">이름을 입력하고 찾기를 누르면 위키데이터에서 생년월일과 사진을 가져와요.</p>':busy?'<p class="d">찾는 중…</p>':(cands.length?cands.map((c,i)=>`<button class="cand" data-c="${i}" type="button"><span class="av"><i>${esc(c.n[0])}</i>${c.im?`<img loading="lazy" alt="" src="${photo_(c.im,120)}" onerror="this.remove()">`:''}</span><span><b>${esc(c.n)}</b><span>${esc(birthText(c))}${c.r?' · '+esc(c.r):''}</span></span></button>`).join(''):'<p class="d">위키데이터에서 찾지 못했어요. 위의 <b>직접 입력</b>으로 추가해 보세요.</p>')}</div>`
-   :`<div class="lab">이름 *</div><input type="text" id="hn" placeholder="이름" value="${esc(prefill||'')}">
+     <div id="wres">${cands===null?'<p class="d">이름을 입력하고 찾기를 누르면 위키데이터에서 생년월일과 사진을 가져와요.</p>':busy?'<p class="d">찾는 중…</p>':(cands.length?cands.map((c,i)=>`<button class="cand" data-c="${i}" type="button"><span class="av"><i>${esc(c.n[0])}</i>${c.im?`<img loading="lazy" alt="" src="${photo_(c.im,120)}" onerror="this.remove()">`:''}</span><span><b>${esc(c.n)}</b><span>${esc(birthText(c))}${c.r?' · '+esc(c.r):''}</span><span class="maybe">눌러서 바로 추가</span></span></button>`).join(''):'<p class="d">위키데이터에서 찾지 못했어요. 위의 <b>직접 입력</b>으로 추가해 보세요.</p>')}</div>`
+   :`<div class="lab">이름 *</div><input type="text" id="hn" maxlength="30" placeholder="이름" value="${esc(prefill||'')}">
      <div class="lab">생년월일 * (월·일을 모르면 비워 두세요)</div><div class="row"><input type="number" id="hy" placeholder="연도 (예: 1992)" min="1900" max="${TY}" value="${esc(hv.y)}"><input type="number" id="hm" placeholder="월" min="1" max="12" value="${esc(hv.m)}"><input type="number" id="hd" placeholder="일" min="1" max="31" value="${esc(hv.d)}"></div>
-     <div class="lab">하는 일 (예: 배우, 야구 선수, 기업인)</div><input type="text" id="hr" placeholder="선택 입력" value="${esc(hv.r)}">
+     <div class="lab">하는 일 (예: 배우, 야구 선수, 기업인)</div><input type="text" id="hr" maxlength="40" placeholder="선택 입력" value="${esc(hv.r)}">
      <div class="lab">분야</div><div class="row">${[['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업']].map(([v,n])=>`<button class="chip ${cat===v?'on':''}" data-cat="${v}" type="button">${n}</button>`).join('')}</div>
      <div class="lab" style="margin-top:.5rem">국적</div><div class="row"><button class="chip ${kr?'on':''}" data-kr="1" type="button">🇰🇷 한국</button><button class="chip ${!kr?'on':''}" data-kr="0" type="button">🌏 해외</button></div>
-     <div class="lab" style="margin-top:.5rem">사진 (선택)</div><input type="file" id="hp" accept="image/*">${photo?'<img alt="" src="'+photo+'" style="width:4rem;height:5rem;object-fit:cover;border-radius:.6rem;margin-top:.3rem">':''}
+     <p class="cmnote" style="text-align:left;margin:.45rem 0">사진은 직접 올릴 수 없고, 이름 첫 글자 카드로 보여요. 같은 이름·생일은 중복으로 추가되지 않아요.</p>
      <button class="btn pri" id="hsave" type="button">추가하기</button>`}
    <button class="btn sub" id="hx" type="button">닫기</button>
-   ${CUSTOM.length?`<div class="mylist"><b>내가 추가한 인물 ${CUSTOM.length}명</b>${CUSTOM.map(c=>`<div><span>${esc(c.n)} · ${esc(birthText(c))}</span><button data-rm="${esc(c.i)}" type="button">삭제</button></div>`).join('')}</div>`:''}`;
+   ${MYADD.length?`<div class="mylist"><b>내가 추가한 인물 ${MYADD.length}명</b><span class="newtag">모두에게 공개</span>${MYADD.map(id=>{const p=PMAP.get(id);return p?`<div><span>${esc(p.n)} · ${esc(birthText(p))}</span><button data-rm="${esc(id)}" type="button">숨기기</button></div>`:''}).join('')}</div>`:''}`;
    const keep=()=>{const g=id=>d.querySelector(id);if(g('#hn')){prefill=g('#hn').value;hv={y:g('#hy').value,m:g('#hm').value,d:g('#hd').value,r:g('#hr').value}}if(g('#wn'))prefill=g('#wn').value};
    d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{keep();mode=b.dataset.m;draw()});
    d.querySelector('#hx').onclick=()=>d.close();
-   d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();CUSTOM=CUSTOM.filter(c=>c.i!==b.dataset.rm);saveCustom();render();draw()});
+   d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;
+     try{await sbRpc('age_compare_delete_person',{p_person:b.dataset.rm,p_client:CID});MYADD=MYADD.filter(x=>x!==b.dataset.rm);LS.set('myadd',MYADD);await refreshShared();toast('목록에서 숨겼어요');draw()}catch(e){b.disabled=false;toast('숨기지 못했어요. 잠시 후 다시 시도해 주세요')}});
    if(mode==='wiki'){const go=async()=>{const n=d.querySelector('#wn').value.trim();if(!n)return;prefill=n;busy=true;cands=[];draw();try{cands=await wdFind(n)}catch(e){cands=[]}busy=false;draw()};d.querySelector('#wgo').onclick=go;d.querySelector('#wn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{let c={...cands[+b.dataset.c]};if(ctx){const g=GROUPS.find(x=>x.id===ctx.gid);if(g&&g.m.some(m=>m.i===c.i)){toast('이미 이 그룹에 있는 멤버예요');return}if(INDEX.some(p=>p.i===c.i))c.i=c.i+'@'+ctx.gid;c.gid=ctx.gid;c.r=ctx.gname+' 멤버';c.c='e';c.k=1}else if(INDEX.some(p=>p.i===c.i)){toast('이미 목록에 있는 인물이에요');return}CUSTOM.push(c);saveCustom();d.close();if(!ctx&&tab==='year'){yQ=c.n}render();toast(c.n+' 님을 추가했어요')})}
+    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c={...cands[+b.dataset.c]};
+      if(ctx){const g=GROUPS.find(x=>x.id===ctx.gid);if(g&&g.m.some(m=>m.i===c.i||(m.n===c.n&&m.b===c.b))){toast('이미 이 그룹에 있는 멤버예요');return}}
+      else if(INDEX.some(p=>p.i===c.i)){toast('이미 목록에 있는 인물이에요');return}
+      b.disabled=true;
+      const j=await addPersonServer({n:c.n,b:c.b,c:ctx?'e':c.c,r:ctx?'':(c.r||''),e:c.e,im:c.im,k:c.k!==0,gid:ctx?ctx.gid:'',gname:ctx?ctx.gname:''});
+      b.disabled=false;if(!j)return;
+      d.close();if(!ctx){yQ=''}
+      await refreshShared();toast(c.n+' 님을 추가했어요')})}
    else{d.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{keep();cat=b.dataset.cat;draw()});d.querySelectorAll('[data-kr]').forEach(b=>b.onclick=()=>{keep();kr=+b.dataset.kr;draw()});
-    const hp=d.querySelector('#hp');hp.onchange=async()=>{keep();const f=hp.files[0];if(!f)return;try{const bmp=await createImageBitmap(f);const s=Math.min(1,360/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.82)}catch(e){}draw()};
-    d.querySelector('#hsave').onclick=()=>{keep();const n=prefill.trim(),y=+hv.y,m=+hv.m,dd=+hv.d;if(!n||!(y>=1900&&y<=TY)){toast('이름과 출생연도를 입력해 주세요');return}const full=m>=1&&m<=12&&dd>=1&&dd<=31;const b=full?y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):y+'-01-01';if(ctx){const g0=GROUPS.find(x=>x.id===ctx.gid);if(g0&&g0.m.some(m=>m.n===n&&m.b===b)){toast('이미 이 그룹에 있는 멤버예요');return}}CUSTOM.push({i:'c'+Date.now().toString(36),n:n,e:'',b:b,x:full?1:0,d:'',im:'',ph:photo,k:kr,c:ctx?'e':cat,r:ctx?ctx.gname+' 멤버':hv.r.trim(),...(ctx?{gid:ctx.gid}:{})});saveCustom();d.close();if(!ctx&&tab==='year')yQ=n;render();toast(n+' 님을 추가했어요')}}
+    d.querySelector('#hsave').onclick=async()=>{keep();const n=prefill.trim(),y=+hv.y,m=+hv.m,dd=+hv.d;
+      if(!n||n.length>30||!(y>=1900&&y<=TY)){toast('이름과 출생연도를 입력해 주세요');return}
+      if((m&&(m<1||m>12))||(dd&&(dd<1||dd>31))){toast('월·일을 다시 확인해 주세요');return}
+      const full=m>=1&&m<=12&&dd>=1&&dd<=31;const b=full?y+'-'+String(m).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):String(y);
+      if(ctx){const g0=GROUPS.find(x=>x.id===ctx.gid);if(g0&&g0.m.some(x=>x.n===n&&x.b===b)){toast('이미 이 그룹에 있는 멤버예요');return}}
+      const btn=d.querySelector('#hsave');btn.disabled=true;btn.textContent='추가하는 중…';
+      const j=await addPersonServer({n:n,b:b,c:ctx?'e':cat,r:ctx?'':hv.r.trim(),e:'',im:'',k:kr,gid:ctx?ctx.gid:'',gname:ctx?ctx.gname:''});
+      if(!j){btn.disabled=false;btn.textContent='추가하기';return}
+      d.close();if(!ctx){yQ=''}
+      await refreshShared();toast(n+' 님을 추가했어요')}}
   };
   draw();if(!d.open)d.showModal();setTimeout(()=>{const i=d.querySelector('#wn')||d.querySelector('#hn');if(i&&!i.value)i.focus()},60)}
 const photo_=(im,w)=>photo(im,w);
@@ -420,8 +546,9 @@ let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('
 const srcLink=p=>p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
 const fvHtml=id=>`${isLove(id)?'<span class="stk">💖 최애</span>':''}<span class="fvb"><button data-fv="love" data-id="${esc(id)}" class="${isLove(id)?'on':''}" type="button" aria-label="최애" title="최애">${isLove(id)?'💖':'🤍'}</button><button data-fv="star" data-id="${esc(id)}" class="${isStar(id)?'on':''}" type="button" aria-label="즐겨찾기" title="즐겨찾기">${isStar(id)?'⭐':'☆'}</button></span>`;
 const favCls=id=>(isLove(id)?' love':'')+(isStar(id)?' fav':'');
-function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card${favCls(p.i)}" data-id="${esc(p.i)}" data-q="${esc(imgQ(p))}" title="누르면 상세·한 줄 답글"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${fvHtml(p.i)}${srcLink(p)}${p.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
- <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}${likeRow(p.i)}</div></div>`}
+const cmPreview=id=>{const c=LAST[id];const n=CM[id]||0;if(!c)return '';return `<div class="cpv" title="${esc((c.nickname||'익명')+': '+(c.body||''))}"><span class="cpvb">💬${n>1?' '+n:''}</span><span class="cpvt">${esc(c.nickname||'익명')}: ${esc(c.body||'')}</span></div>`};
+function card(p){const col=p.bb?TCOL[p.t]||'#333':'';const n=CM[p.i]||0;const mine=!!p.my||MYADD.includes(p.i);return `<div class="card${favCls(p.i)}${n>=3?' hot':''}" data-id="${esc(p.i)}" data-q="${esc(imgQ(p))}" title="누르면 상세·한 줄 답글"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${fvHtml(p.i)}${srcLink(p)}${n>=3?`<span class="cmflag">🔥 💬 ${n}</span>`:''}${mine?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
+ <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}${likeRow(p.i)}${cmPreview(p.i)}</div></div>`}
 function bindCmp(root){root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.cmp;if(tray.includes(id)){tray=tray.filter(x=>x!==id)}else if(tray.length<8)tray.push(id);else{b.textContent='최대 8명';return}LS.set('tray',tray);b.classList.toggle('in',tray.includes(id));b.textContent=tray.includes(id)?'✓ 담김':'⚖️ 비교'})}
 function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];const push=p=>{if(seen.has(p.i))return;seen.add(p.i);out.push(p)};
   for(const l of Object.values(PEOPLE))for(const p of l)if(nmatch(p.n,q)||(p.e&&nmatch(p.e,q)))push(p);
@@ -453,7 +580,21 @@ function renderYear(){
 
 function bindYq(){const i=$('#yq');if(!i)return;let t;i.oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{const had=!!yQ;yQ=v;if(v||had){renderYear();const n=$('#yq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},250)};const x=$('#yqx');if(x)x.onclick=()=>{yQ='';renderYear()}}
 function seedFav(){if(FAV.seeded)return;const a=BBN.find(p=>p.n==='김주원'&&p.t==='NC');const g=GROUPS.find(x=>x.n==='TWS');const d=g&&g.m.find(m=>m.n==='도훈');[a&&a.i,d&&d.i].filter(Boolean).forEach(id=>{if(!FAV.love.includes(id))FAV.love.push(id)});FAV.seeded=true;LS.set('fav',FAV)}
-function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);el.innerHTML=l.length?'<div class="fl">💖 내 최애</div>'+l.map(p=>'<span class="fchip" data-q="'+esc(imgQ(p))+'" title="누르면 이미지 검색"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+esc((p.bb?tShort(p.t):(p.g?p.g[0]:(p.r||'')).split(' · ')[0]))+' · '+esc(ageText(p))+'</small></span></span>').join(''):''}
+/* ===== 실시간 순위 (하트 + 답글 합산) ===== */
+const popScore=id=>(LIKES[id]||0)+(CM[id]||0)*2;
+function rankPool(){
+  const out=[],seen=new Set();
+  for(const id in LIKES){if(LIKES[id]>0&&PMAP.get(id)&&!seen.has(id)){seen.add(id);out.push(id)}}
+  for(const id in CM){if(CM[id]>0&&PMAP.get(id)&&!seen.has(id)){seen.add(id);out.push(id)}}
+  for(const id of RECO){if(!seen.has(id)&&PMAP.get(id)){seen.add(id);out.push(id)}}
+  return out.sort((a,b)=>{
+    const d=popScore(b)-popScore(a);if(d)return d;
+    const ra=RECO.indexOf(a),rb=RECO.indexOf(b);if(ra>=0||rb>=0)return (ra<0?9999:ra)-(rb<0?9999:rb);
+    return String(PMAP.get(a).n||'').localeCompare(String(PMAP.get(b).n||''),'ko')});
+}
+function rankOf(id){const i=rankPool().indexOf(id);return i<0?0:i+1}
+function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);
+  el.innerHTML=l.length?'<div class="fl">💖 내 최애 <small>전체 실시간 순위</small></div>'+l.map(p=>{const rk=rankOf(p.i);return '<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>'}).join(''):''}
 function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean),S=FAV.star.map(id=>PMAP.get(id)).filter(Boolean);
   const sorted=L.slice().sort((a,b)=>a.b<b.b?-1:1);
   const gaps=sorted.length>=2?'<div class="stats">'+sorted.map((p,i)=>'<div class="stat">'+esc(p.n)+'<b>'+esc(birthText(p))+'</b>'+(i===0?'최연장':(yearOf(p)-yearOf(sorted[0]))+'살 어려요')+(myY?' · '+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많아요':'나보다 '+(yearOf(p)-myY)+'살 어려요'):'')+'</div>').join('')+'</div>':'';
@@ -537,7 +678,15 @@ function renderCmp(){
   draw('');drawTray();$('#cq').oninput=e=>draw(e.target.value.trim());
 }
 
-function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='rank')renderRank();else if(tab==='idol')renderIdol();else if(tab==='bb')renderBB();else if(tab==='fav')renderFav();else renderCmp()}
+function render(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const sb=$('#subbar');if(sb)sb.hidden=tab!=='age';
+  document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('on',b.dataset.sub===sub));
+  requestAnimationFrame(()=>{const n=document.querySelector('.tabs');if(n)document.documentElement.style.setProperty('--nht',n.offsetHeight+'px')});
+  if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(tab==='rank')renderRank();else if(tab==='fav')renderFav();
+  else if(sub==='idol')renderIdol();else if(sub==='bb')renderBB();else if(sub==='cmp')renderCmp();else renderYear();
+}
 /* ===== 실시간 좋아요 · 한줄 답글 (Supabase) ===== */
 const SBH={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
 async function sbGet(path){const r=await fetch(SB_URL+path,{headers:SBH,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -548,7 +697,10 @@ function ccHtml(id){const n=CM[id]||0;return n?`<span class="cc">💬 ${n}</span
 function likeRow(id){return `<div class="cfoot">${likeBtn(id)}${ccHtml(id)}</div>`}
 function paintLikes(one){document.querySelectorAll('[data-like]').forEach(b=>{const id=b.dataset.like;if(one&&id!==one)return;const on=MYLIKES.has(id);b.classList.toggle('on',on);const s=b.querySelector('span');if(s)s.textContent=on?'❤️':'🤍';const n=b.querySelector('b');if(n)n.textContent=LIKES[id]||0})}
 function setLike(id,on,n){if(on)MYLIKES.add(id);else MYLIKES.delete(id);LIKES[id]=Math.max(0,n|0);paintLikes(id)}
-function paintCount(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;const f=c.querySelector('.cfoot');if(!f)return;let s=f.querySelector('.cc');const n=CM[id]||0;if(n>0){if(!s){s=document.createElement('span');s.className='cc';f.appendChild(s)}s.textContent='💬 '+n}else if(s)s.remove()})}
+function paintCount(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;const f=c.querySelector('.cfoot');if(!f)return;let s=f.querySelector('.cc');const n=CM[id]||0;if(n>0){if(!s){s=document.createElement('span');s.className='cc';f.appendChild(s)}s.textContent='💬 '+n}else if(s)s.remove()});paintCC(id)}
+function paintCC(id){document.querySelectorAll('.rk[data-id]').forEach(r=>{if(r.dataset.id!==id)return;const c=r.querySelector('.cc');if(c)c.textContent='💬 '+(CM[id]||0);const cl=r.querySelector('.cmline');if(cl&&LAST[id])cl.textContent='💬 '+(LAST[id].body||'')})}
+function paintPreviews(){document.querySelectorAll('.card[data-id]').forEach(c=>{const id=c.dataset.id;const info=c.querySelector('.info');if(!info)return;const h=cmPreview(id);let el=info.querySelector('.cpv');if(!h){if(el)el.remove()}else if(!el){info.insertAdjacentHTML('beforeend',h)}else{el.outerHTML=h}c.classList.toggle('hot',(CM[id]||0)>=3)})}
+function setFeed(rows){FEED=[];for(const r of (rows||[])){if(!PMAP.get(r.person_id))continue;FEED.push(r);const old=LAST[r.person_id];if(!old||String(r.created_at)>String(old.created_at))LAST[r.person_id]=r}}
 const likeBusy=new Set();
 async function toggleLike(id){
   if(likeBusy.has(id))return;likeBusy.add(id);
@@ -566,12 +718,26 @@ function rankList(){return Object.keys(LIKES).map(id=>[id,LIKES[id]||0]).filter(
 function rankOf(id){return rankList().findIndex(x=>x[0]===id)+1||0}
 let rankT;
 function scheduleRank(){clearTimeout(rankT);rankT=setTimeout(()=>{if(tab==='rank')renderRank()},900)}
+function feedHtml(){
+  const rows=FEED.slice(0,5);
+  if(!rows.length)return `<div class="feed"><h3>💬 방금 올라온 한 줄 답글</h3><div class="fempty">아직 답글이 없어요.<br>마음에 드는 스타 카드를 눌러 첫 한 줄을 남겨 보세요.</div></div>`;
+  return `<div class="feed"><h3>💬 방금 올라온 한 줄 답글 <small>최근 ${rows.length}개</small></h3>${rows.map(c=>{const p=PMAP.get(c.person_id);if(!p)return '';return `<button class="fline" data-open="${esc(c.person_id)}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,60)}</span><span class="ftx"><b>${esc(p.n)}</b> <span>${esc(c.nickname||'익명')} · ${relTime(c.created_at)}</span><p>${esc(c.body)}</p></span></button>`}).join('')}</div>`
+}
 function renderRank(){
-  const main=$('#main');const list=rankList();const top=list.slice(0,100);const sum=list.reduce((a,x)=>a+x[1],0);
-  main.innerHTML=`<div class="rh"><h2>🔥 인기 스타 랭킹</h2><p>하트를 많이 받은 순서예요 · 지금까지 ${sum.toLocaleString()}개의 하트 · 실시간 반영</p></div>
-  ${top.length?top.map(([id,n],i)=>{const p=PMAP.get(id);return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span></span>${likeBtn(id)}</div>`}).join(''):'<div class="empty">아직 하트가 하나도 없어요<br><br>카드의 🤍를 눌러 첫 하트를 남겨 보세요!</div>'}
-  <p class="note">좋아요는 로그인 없이 이 브라우저에서 한 번만 누를 수 있어요. 다시 누르면 취소되고, 순위는 모두에게 실시간으로 반영돼요. 한 줄 답글이 많은 인물은 카드에 💬 숫자로 표시돼요.</p>`;
+  const main=$('#main');const pool=rankPool();
+  const list=pool.filter(id=>popScore(id)>0).slice(0,100);
+  const reco=pool.filter(id=>popScore(id)<=0).slice(0,12);
+  const hearts=Object.values(LIKES).reduce((a,b)=>a+(b|0),0);
+  const total=TOTALCM||Object.values(CM).reduce((a,b)=>a+(b|0),0);
+  let h=`<div class="rh"><h2>🔥 실시간 인기</h2><p>하트와 한 줄 답글이 많은 스타가 위로 올라와요 · 실시간 반영</p><div class="rhstats"><span>❤️ <b data-stat="hearts">${hearts.toLocaleString()}</b> 하트</span><span>💬 <b data-stat="replies">${total.toLocaleString()}</b> 답글</span><span>🏆 <b data-stat="ranked">${list.length}</b>명 순위권</span></div></div>`;
+  h+=feedHtml();
+  h+=`<div class="sec-h">🏆 실시간 순위 <small>하트 + 답글×2 합산</small></div>`;
+  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span><span class="cc">💬 ${cm}</span>${likeBtn(id)}</div>`}).join(''):`<div class="empty">아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!</div>`;
+  if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>팬들이 많이 찾는 스타</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
+  h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 하트가 쌓이고, 카드를 눌러 한 줄 답글을 남기면 순위가 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
+  main.innerHTML=h;
   main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like]'))return;openPerson(r.dataset.id)}});
+  main.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{tab=b.dataset.t2;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 }
 /* 상세 모달 */
 let modalPid=null,lastCm=0;
@@ -583,8 +749,8 @@ function openPerson(id){
   const d=$('#ddlg');const rk=rankOf(id);const href=srcHref(p);
   d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
-    <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🔥 좋아요 ${rk}위</div>`:''}</div></div>
-   <div class="dacts">${likeBtn(id,'big')}<button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}</div>
+    <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
+   <div class="dacts">${likeBtn(id,'big')}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
     <div class="row"><input id="cmNick" maxlength="12" placeholder="닉네임 (선택)"><input id="cmPw" type="tel" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리"></div>
@@ -593,12 +759,29 @@ function openPerson(id){
     <div class="cmnote">닉네임·내용은 공개되고, 비밀번호는 삭제할 때만 쓰여요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>
    </form></div>`;
   if(!d.open)d.showModal();
+  setStarUrl(id);
   d.querySelector('#dclose').onclick=()=>d.close();
   d.querySelectorAll('[data-dimg]').forEach(b=>b.onclick=()=>window.open(imgUrl(imgQ(p),b.dataset.dimg),'_blank','noopener'));
+  const sh=d.querySelector('[data-share]');if(sh)sh.onclick=()=>shareStar(p);
+  const rp=d.querySelector('[data-report]');if(rp)rp.onclick=()=>reportPerson(p);
   const ta=d.querySelector('#cmBody');
   ta.oninput=()=>{d.querySelector('#cmLeft').textContent=ta.value.length+'/150'};
   d.querySelector('#cmForm').onsubmit=submitComment;
   loadComments(id);
+}
+const starUrl=id=>'https://naistar.kr/?star='+encodeURIComponent(id);
+function setStarUrl(id){try{history.replaceState(null,'','?star='+encodeURIComponent(id))}catch(e){}}
+function clearStarUrl(){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+async function shareStar(p){
+  const url=starUrl(p.i);const text=p.n+' · '+birthText(p)+' · 나이스타';
+  if(navigator.share){try{await navigator.share({title:'나이스타',text:text,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요 · 붙여넣기로 공유하세요')}
+  catch(e){const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('링크를 복사했어요')}catch(_){toast(url)}ta.remove()}
+}
+async function reportPerson(p){
+  if(!confirm(p.n+' 님 정보를 신고할까요? 신고가 5회 쌓이면 자동으로 숨겨져요.'))return;
+  try{const n=await sbRpc('age_compare_report_person',{p_person:p.i});toast('신고를 접수했어요');if(n>=5){$('#ddlg').close();await refreshShared()}}
+  catch(e){toast('신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요')}
 }
 function relTime(iso){const t=new Date(iso).getTime();if(!t)return '';const s=Math.floor((Date.now()-t)/1000);if(s<60)return '방금 전';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';if(s<604800)return Math.floor(s/86400)+'일 전';const dt=new Date(t);return (dt.getFullYear()!==NOW.getFullYear()?dt.getFullYear()+'.':'')+String(dt.getMonth()+1).padStart(2,'0')+'.'+String(dt.getDate()).padStart(2,'0')}
 async function loadComments(pid){
@@ -660,33 +843,61 @@ async function submitComment(e){
     toast(m.indexOf('too_fast')>=0?'너무 빨라요. 잠시 뒤에 다시 남겨 주세요':m.indexOf('invalid_body')>=0?'내용은 1~150자로 남겨 주세요':m.indexOf('invalid_pw')>=0?'비밀번호는 숫자 4자리예요':'답글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요');
   }finally{btn.disabled=false;btn.textContent='남기기'}
 }
-(async function initSocial(){
+let SOCIAL_T=0;
+async function pullSocial(){
+  const [likes,counts,feed]=await Promise.all([
+    sbGet('/rest/v1/age_compare_likes?select=person_id,likes'),
+    sbGet('/rest/v1/age_compare_comment_counts?select=person_id,comments'),
+    sbGet('/rest/v1/age_compare_comments_public?select=id,person_id,nickname,body,created_at&order=created_at.desc&limit=500')
+  ]);
+  (likes||[]).forEach(x=>{LIKES[x.person_id]=x.likes|0});
+  (counts||[]).forEach(x=>{CM[x.person_id]=x.comments|0});
+  TOTALCM=Object.values(CM).reduce((a,b)=>a+(b|0),0);
+  setFeed(feed);
+}
+async function initSocial(){
   try{
-    const [likes,counts]=await Promise.all([
-      sbGet('/rest/v1/age_compare_likes?select=person_id,likes'),
-      sbGet('/rest/v1/age_compare_comment_counts?select=person_id,comments')
-    ]);
-    (likes||[]).forEach(x=>{LIKES[x.person_id]=x.likes|0});
-    (counts||[]).forEach(x=>{CM[x.person_id]=x.comments|0});
-    paintLikes();document.querySelectorAll('.card[data-id]').forEach(c=>paintCount(c.dataset.id));
+    await pullSocial();
+    paintLikes();paintPreviews();renderFavStrip();
     if(tab==='rank')renderRank();
     const mine=await sbRpc('age_compare_my_likes',{p_client:CID});
-    (mine||[]).forEach(id=>MYLIKES.add(id));paintLikes();
+    (mine||[]).forEach(id=>MYLIKES.add(id));paintLikes();renderFavStrip();
     if(window.supabase){
       SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
       SB.channel('ac-likes').on('postgres_changes',{event:'*',schema:'public',table:'age_compare_likes'},pl=>{
         const r=pl.new;if(!r||!r.person_id)return;
-        LIKES[r.person_id]=r.likes|0;paintLikes(r.person_id);
+        LIKES[r.person_id]=r.likes|0;paintLikes(r.person_id);renderFavStrip();
         if(tab==='rank')scheduleRank();
       }).subscribe();
     }
   }catch(e){console.warn('age-compare social init',e)}
-})();
-(function(){const d=$('#ddlg');if(!d)return;d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null})})();
+  clearInterval(SOCIAL_T);SOCIAL_T=setInterval(refreshSocial,60000);
+}
+async function refreshSocial(){
+  if(document.hidden)return;
+  try{
+    await pullSocial();
+    paintLikes();paintPreviews();renderFavStrip();
+    const fb=document.querySelector('.feed');if(fb)fb.outerHTML=feedHtml();
+    const hh=document.querySelector('[data-stat=hearts]'),tt=document.querySelector('[data-stat=replies]'),jj=document.querySelector('[data-stat=ranked]');
+    if(hh)hh.textContent=Object.values(LIKES).reduce((a,b)=>a+(b|0),0).toLocaleString();
+    if(tt)tt.textContent=TOTALCM.toLocaleString();
+    if(jj)jj.textContent=rankPool().filter(id=>popScore(id)>0).length;
+  }catch(e){}
+}
+(function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
   initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(yQ||'');
-  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildTL();seedFav();buildIndex();renderFavStrip();render()}
+  try{
+    const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);
+    PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
+    try{await loadShared()}catch(e){console.warn('shared people',e)}
+    mergeCustom();mergeShared();buildTL();seedFav();buildIndex();renderFavStrip();render();
+    const sid=new URLSearchParams(location.search).get('star');
+    if(sid)setTimeout(()=>{if(PMAP.get(sid))openPerson(sid);else toast('공유된 스타를 찾을 수 없어요')},220);
+    initSocial();
+  }
   catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
 })();
 </script>
