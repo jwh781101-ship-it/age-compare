@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#6C4DFF">
 <title>개인정보 처리방침 · 나이스타</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CG015HK9MG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-CG015HK9MG');
+</script>
 <style>
 :root{--bg:#F6F4FF;--card:#fff;--ink:#1F1B3A;--mute:#7A7596;--line:#E6E2FA;--main:#6C4DFF}
 *{box-sizing:border-box}
@@ -40,7 +48,7 @@ footer{max-width:44rem;margin:0 auto;padding:0 1rem 2.5rem;color:var(--mute);fon
     <tr><td>좋아요</td><td>브라우저에 무작위로 생성해 저장하는 익명 식별자(중복 방지용), 응원(하트)한 인물과 날짜</td><td>같은 인물에게 하루 한 번(한국 시간 0시 초기화)만 응원하도록 하고 인기 순위를 계산</td></tr>
     <tr><td>한 줄 답글</td><td>닉네임(선택, 비우면 "익명"), 닉네임·내용, 4자리 비밀번호의 암호화된 값(복원 불가), 익명 식별자</td><td>답글 게시와 본인이 비밀번호로 직접 삭제</td></tr>
     <tr><td>인물 추가</td><td>이름, 출생연도(월·일 선택), 분야·하는 일, 국적, 위키 사진 파일명, 익명 식별자</td><td>모든 이용자에게 공개되는 인물 목록에 추가하고 검색·순위·답글에 함께 쓰기 위해</td></tr>
-    <tr><td>접속 기록</td><td>호스팅·데이터베이스 사업자가 서비스 제공 과정에서 자동으로 남기는 접속 기록(IP 주소, 접속 시각 등)</td><td>서비스 운영·보안. 서비스는 이 기록을 별도로 수집·저장하지 않습니다.</td></tr>
+    <tr><td>접속 기록·통계</td><td>호스팅·데이터베이스 사업자와 Google Analytics가 서비스 제공·이용 통계 과정에서 자동으로 남기는 접속 기록(IP 주소, 접속 시각, 브라우저·기기 정보, 방문한 페이지 등)</td><td>서비스 운영·보안과 방문 통계(어떤 페이지가 얼마나 보이는지) 확인</td></tr>
   </table>
   <p>내 출생연도, 최애·즐겨찾기, 이미지 검색 설정은 서버로 보내지 않고 이용자의 기기(브라우저 저장소)에만 저장됩니다. 다만 <b>인물 추가</b>로 등록한 이름·출생연도·분야는 모든 이용자에게 보이도록 서버에 저장되며, 등록한 브라우저에서 언제든 숨기기를 요청할 수 있습니다. 이름·생일 같은 개인정보가 담기지 않도록 실제 인물이 아닌 장난성 등록은 운영자가 숨길 수 있습니다.</p>
 </section>
@@ -61,6 +69,7 @@ footer{max-width:44rem;margin:0 auto;padding:0 1rem 2.5rem;color:var(--mute);fon
     <tr><th>받는 곳</th><th>업무</th><th>이전되는 정보</th></tr>
     <tr><td>GitHub, Inc. (미국)</td><td>웹사이트 호스팅(GitHub Pages)</td><td>접속 기록</td></tr>
     <tr><td>Supabase, Inc. (미국)</td><td>좋아요·한 줄 답글·추가 인물 데이터베이스 운영</td><td>익명 식별자, 닉네임, 답글 내용, 암호화된 비밀번호, 추가한 인물의 이름·출생연도·분야</td></tr>
+    <tr><td>Google LLC (미국)</td><td>방문 통계(Google Analytics 4) 및 광고 게재(Google AdSense, 게재하는 경우)</td><td>쿠키로 수집되는 접속·이용 기록(IP 주소, 기기·브라우저 정보, 방문 페이지, 체류 시간 등)</td></tr>
   </table>
   <p>각 사업자의 개인정보 처리방침에 따라 정보가 처리됩니다.</p>
 </section>
@@ -68,6 +77,7 @@ footer{max-width:44rem;margin:0 auto;padding:0 1rem 2.5rem;color:var(--mute);fon
 <section>
   <h2>4. 쿠키와 광고</h2>
   <p>서비스는 로그인·추적 목적의 쿠키를 사용하지 않습니다. 다만 브라우저 저장소(localStorage)에 위 1항의 설정값을 저장합니다.</p>
+  <p>서비스는 방문 통계를 위해 <b>Google Analytics 4</b>를 사용합니다. Google Analytics는 쿠키(<code>_ga</code>, <code>_ga_*</code>)를 사용해 방문 수, 방문 페이지, 대략적인 지역·기기 정보 같은 통계를 수집하며, 이 정보는 개인을 직접 식별하는 데 쓰지 않습니다. 수집을 원하지 않으시면 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics 차단 브라우저 부가기능</a>을 설치하거나 브라우저에서 쿠키를 차단하시면 됩니다.</p>
   <p>서비스는 운영을 위해 Google AdSense 등 제3자 광고를 게재할 수 있습니다. 광고가 게재되는 경우 Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다. 이용자는 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있고, <a href="https://www.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>에서 다른 사업자의 맞춤 광고를 거부할 수 있습니다.</p>
 </section>
 
@@ -79,6 +89,7 @@ footer{max-width:44rem;margin:0 auto;padding:0 1rem 2.5rem;color:var(--mute);fon
 <section>
   <h2>6. 문의처</h2>
   <p>운영: 워니메이커스 (대표 정원희)<br>이메일: <a href="mailto:hello@aitestu.com">hello@aitestu.com</a></p>
+  <p>서비스 이용 방법과 자주 묻는 질문은 <a href="./#guide">나이스타 이용 가이드 &amp; FAQ</a>에서 확인하실 수 있습니다.</p>
   <p>본 방침은 2026년 12월 5일부터 적용됩니다. 내용이 바뀌면 이 페이지에 미리 알립니다.</p>
 </section>
 </main>
