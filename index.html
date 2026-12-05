@@ -90,6 +90,9 @@ main.wrap{padding:.8rem .8rem 4rem}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
 .ph{position:relative;aspect-ratio:4/5;background:linear-gradient(135deg,#E9E4FF,#FFE3F0);overflow:hidden}
 .ph img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.ph img.bbim{image-rendering:-webkit-optimize-contrast;filter:contrast(1.05) saturate(1.04)}
+.card.bbcard .ph::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(31,27,58,.06),inset 0 -26px 30px -22px rgba(31,27,58,.2)}
+.grid.bbgrid{grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:.55rem}
 .ph .ini{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--main),var(--main2))}
 .ph .cat{z-index:2;position:absolute;left:.4rem;top:.4rem;background:rgba(255,255,255,.92);border-radius:999px;padding:.05rem .45rem;font-size:.85rem}
 .ph .kr{z-index:2;position:absolute;right:.4rem;top:.4rem;background:rgba(31,27,58,.78);color:#fff;border-radius:999px;padding:.05rem .45rem;font-size:.68rem;font-weight:800}
@@ -248,7 +251,7 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .scrollrow>*{flex:none;white-space:nowrap}
 footer{max-width:68rem;margin:0 auto;padding:0 1rem 2rem;color:var(--mute);font-size:.76rem;line-height:1.7}
 footer a{color:var(--main)}
-@media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}.hero h1{font-size:1.9rem}}
+@media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}.grid.bbgrid{grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr))}.hero h1{font-size:1.9rem}}
 /* ===== 좋아요 · 한줄 답글 ===== */
 .cfoot{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}
 .lk{display:inline-flex;align-items:center;gap:.2rem;border:0;background:#FFF0F6;color:#C2185B;border-radius:999px;padding:.16rem .55rem;font-weight:900;font-size:.78rem;line-height:1.25;align-self:flex-start}
@@ -533,7 +536,7 @@ footer .ft b{color:var(--ink)}
 <footer>
  <div class="ft">
   <p><b>나이스타</b>는 실시간 최애 인기와 동갑 스타를 찾는 재미용 앱이에요. 연예인·스포츠 스타·아이돌·프로야구 선수의 나이를 비교할 수 있어요.</p>
-  <p>프로야구 선수 정보와 사진은 KBO 공식 홈페이지(koreabaseball.com) 자료이고, 그 밖의 인물 정보는 <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>에서 불러와요. 카드의 ⓘ를 누르면 사진 원본과 이용 조건을 볼 수 있어요.</p>
+  <p>프로야구 선수 정보는 KBO 공식 홈페이지(koreabaseball.com) 자료이고, 사진은 KBO 선수 사진을 먼저 쓰고 위키미디어 공용에 자유 이용 사진이 있는 선수는 그 사진을 함께 보여 줘요. 그 밖의 인물 정보는 <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>에서 불러와요. 카드의 ⓘ를 누르면 사진 원본과 이용 조건을 볼 수 있어요.</p>
   <p>위키 기준이라 일부 인물이나 멤버, 생일이 빠졌거나 틀릴 수 있고, 월·일이 없는 인물은 출생연도로만 나이를 계산해요. 재미로 보는 앱이며 공식 자료가 아니에요.</p>
   <p>인물 정보나 사진의 <b>수정·삭제를 원하시면</b> <a href="mailto:hello@aitestu.com?subject=%5B%EC%8A%A4%ED%83%80%20%EB%82%98%EC%9D%B4%20%EB%B9%84%EA%B5%90%5D%20%EC%A0%95%EB%B3%B4%20%EC%88%98%EC%A0%95%C2%B7%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">hello@aitestu.com</a>으로 알려 주세요. 확인 후 빠르게 반영할게요.</p>
   <p>좋아요와 한 줄 답글은 로그인 없이 익명으로 남길 수 있어요. 닉네임(선택)·내용·암호화된 4자리 비밀번호만 저장하고 IP 주소는 저장하지 않아요. 자세한 내용은 <a href="privacy.html">개인정보 처리방침</a>에서 확인해 주세요.</p>
@@ -693,9 +696,9 @@ function bindHero(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHero()});
 }
 
-const imgTag=(p,w)=>p.ph?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
+const imgTag=(p,w)=>p.wi?`<img class="wim" loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.wi,w)}" onerror="${p.ph?`this.onerror=null;this.src='${p.ph}';this.classList.add('bbim')`:'this.remove()'}">`:p.ph?`<img class="bbim" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
 const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
-const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:p.i?KIMG+'person/middle/2026/'+p.i+'.jpg':'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i});
+const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:p.i?KIMG+'person/middle/2026/'+p.i+'.jpg':'',wi:p.w||'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i});
 function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
 function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
@@ -808,11 +811,11 @@ function openAdd(prefill,ctx){
 const photo_=(im,w)=>photo(im,w);
 let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#1F1B3A;color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;z-index:99;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2300)}
 /* ===== 연도별 ===== */
-const srcLink=p=>p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
+const srcLink=p=>p.wi?`<a class="src" href="${fileUrl(p.wi)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
 const fvHtml=id=>`${isLove(id)?'<span class="stk">💖 최애</span>':''}<span class="fvb"><button data-fv="love" data-id="${esc(id)}" class="${isLove(id)?'on':''}" type="button" aria-label="최애" title="최애">${isLove(id)?'💖':'🤍'}</button><button data-fv="star" data-id="${esc(id)}" class="${isStar(id)?'on':''}" type="button" aria-label="즐겨찾기" title="즐겨찾기">${isStar(id)?'⭐':'☆'}</button></span>`;
 const favCls=id=>(isLove(id)?' love':'')+(isStar(id)?' fav':'');
 const cmPreview=id=>{const c=LAST[id];const n=CM[id]||0;if(!c)return '';return `<div class="cpv" title="${esc((c.nickname||'익명')+': '+(c.body||''))}"><span class="cpvb">💬${n>1?' '+n:''}</span><span class="cpvt">${esc(c.nickname||'익명')}: ${esc(c.body||'')}</span></div>`};
-function card(p){const col=p.bb?TCOL[p.t]||'#333':'';const n=CM[p.i]||0;const mine=!!p.my||MYADD.includes(p.i);return `<div class="card${favCls(p.i)}${n>=3?' hot':''}" data-id="${esc(p.i)}" data-q="${esc(imgQ(p))}" title="누르면 상세·한 줄 답글"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${fvHtml(p.i)}${srcLink(p)}${n>=3?`<span class="cmflag">🔥 💬 ${n}</span>`:''}${mine?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
+function card(p){const col=p.bb?TCOL[p.t]||'#333':'';const n=CM[p.i]||0;const mine=!!p.my||MYADD.includes(p.i);return `<div class="card${favCls(p.i)}${n>=3?' hot':''}${p.bb?' bbcard':''}" data-id="${esc(p.i)}" data-q="${esc(imgQ(p))}" title="누르면 상세·한 줄 답글"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${fvHtml(p.i)}${srcLink(p)}${n>=3?`<span class="cmflag">🔥 💬 ${n}</span>`:''}${mine?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
  <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}${likeRow(p.i)}${cmPreview(p.i)}</div></div>`}
 function bindCmp(root){root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.cmp;if(tray.includes(id)){tray=tray.filter(x=>x!==id)}else if(tray.length<8)tray.push(id);else{b.textContent='최대 8명';return}LS.set('tray',tray);b.classList.toggle('in',tray.includes(id));b.textContent=tray.includes(id)?'✓ 담김':'⚖️ 비교'})}
 function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];const push=p=>{if(seen.has(p.i))return;seen.add(p.i);out.push(p)};
@@ -940,8 +943,8 @@ function paintBBBody(){
   const same=myY?l.filter(p=>yearOf(p)===myY).length:0;
   const meta=$('#bbmeta');if(meta)meta.textContent=`${l.length}명 · ${pcount} · KBO 선수 조회 기준 (2026 시즌 등록 선수, 퓨처스 포함)`;
   const st=$('#bbstats');if(st)st.innerHTML=`${avg?`<div class="stat">평균 나이<b>${avg.toFixed(1)}세</b>출생연도 기준</div>`:''}${old?`<div class="stat">최고참<b>${esc(old.n)}</b>${esc(birthText(old))}</div>`:''}${yg?`<div class="stat">막내<b>${esc(yg.n)}</b>${esc(birthText(yg))}</div>`:''}${myY?`<div class="stat">나와 동갑<b>${same}명</b>${myY}년생</div>`:''}`;
-  box.innerHTML=`<div class="grid">${l.map(card).join('')||`<div class="empty">조건에 맞는 선수가 없어요${bbQ?`<br><br><button class="chip on" id="addMissBB" type="button">➕ '${esc(bbQ)}' 새로 추가하기</button>`:''}</div>`}</div>
-  <p class="note">선수 정보와 사진은 KBO 공식 홈페이지(koreabaseball.com)의 선수 조회 자료예요. 2군(퓨처스)과 육성선수까지 포함되고, 군 복무 중인 선수나 시즌 중 이동·방출은 바로 반영되지 않을 수 있어요. 사진의 저작권은 KBO와 각 구단에 있고 재미용으로만 불러와 보여줘요.</p>`;
+  box.innerHTML=`<div class="grid bbgrid">${l.map(card).join('')||`<div class="empty">조건에 맞는 선수가 없어요${bbQ?`<br><br><button class="chip on" id="addMissBB" type="button">➕ '${esc(bbQ)}' 새로 추가하기</button>`:''}</div>`}</div>
+  <p class="note">선수 정보는 KBO 공식 홈페이지(koreabaseball.com)의 선수 조회 자료이고, 사진은 KBO 선수 사진을 먼저 보여 주고 위키미디어 공용에 자유 이용 사진이 있는 선수는 그 사진을 더 선명하게 보여 줘요. 2군(퓨처스)과 육성선수까지 포함되고, 군 복무 중인 선수나 시즌 중 이동·방출은 바로 반영되지 않을 수 있어요. 사진의 저작권은 KBO·각 구단 또는 사진을 찍은 분에게 있고, 재미용으로만 불러와 보여줘요. 카드의 ⓘ를 누르면 사진 원본과 이용 조건을 볼 수 있어요.</p>`;
   bindCmp(box);const am=box.querySelector('#addMissBB');if(am)am.onclick=()=>openAdd(bbQ);
 }
 /* ===== 아이돌 ===== */
@@ -1076,7 +1079,7 @@ function openPerson(id){
   d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
-   <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
+   <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
    <div class="lhint" id="lhint">${MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}</div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
