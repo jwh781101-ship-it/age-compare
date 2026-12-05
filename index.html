@@ -824,7 +824,7 @@ function bindHero(){
 
 const imgTag=(p,w)=>p.wi?`<img class="wim" loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.wi,w)}" onerror="${p.ph?`this.onerror=null;this.src='${p.ph}';this.classList.add('bbim')`:'this.remove()'}">`:p.ph?`<img class="bbim" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
 const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
-const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:p.i?KIMG+'person/middle/2026/'+p.i+'.jpg':'',wi:p.w||'',lic:p.lic||'',au:p.au||'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i});
+const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:(p.i&&!p.np)?KIMG+'person/middle/2026/'+p.i+'.jpg':'',wi:p.w||'',lic:p.lic||'',au:p.au||'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i,np:p.np||0});
 function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
 function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
@@ -1579,7 +1579,7 @@ async function refreshSocial(){
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
-  const DV='20261206';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
+  const DV='20261206b';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
   initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(yQ||'');
   try{
     const [p,g,b]=await Promise.all([fetch('people.json?v='+DV).then(r=>r.json()),fetch('idols.json?v='+DV).then(r=>r.json()),fetch('baseball.json?v='+DV).then(r=>r.json()).catch(()=>null)]);
