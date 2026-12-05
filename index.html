@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C4DFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="스타 나이">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="내 나이와 연예인·스포츠 스타·기업인의 나이를 연도별로 비교하고, 아이돌 그룹 멤버 나이를 한눈에 보는 재미용 나이 비교 앱">
-<title>동갑내기 · 나이 비교</title>
+<title>스타 나이 비교 · 동갑 스타 찾기</title>
 <style>
 :root{--bg:#F6F4FF;--card:#fff;--ink:#1F1B3A;--mute:#7A7596;--line:#E6E2FA;--main:#6C4DFF;--main2:#FF5FA2;--sun:#FFC83D;--mint:#18C8A0;--r:1.1rem;--shadow:0 2px 6px rgba(60,40,140,.08),0 10px 24px rgba(60,40,140,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -156,8 +163,8 @@ footer a{color:var(--main)}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <h1>🎂 동갑내기 · 나이 비교</h1>
-  <p>그 스타는 몇 살일까? 연도별 유명인과 아이돌 멤버 나이를 재미로 비교해 보세요</p>
+  <h1>🎂 스타 나이 비교</h1>
+  <p>내 동갑은 누구? 연예인·스포츠 스타·아이돌·프로야구 선수 나이를 재미로 비교해 보세요</p>
   <div class="my"><label for="mySel">내 출생연도</label><select id="mySel"></select><span class="tag" id="myTag" hidden></span><button class="clr" id="myClr" type="button" hidden>지우기</button></div>
   <div class="my" style="margin-top:.55rem"><button class="addp" id="addP" type="button">➕ 인물 추가</button><span class="eng"><label for="engSel">카드를 누르면</label><select id="engSel"><option value="naver">네이버 이미지</option><option value="google">구글 이미지</option></select><label for="engSel">검색이 열려요</label></span></div>
 </div></header>
@@ -366,6 +373,7 @@ function renderCmp(){
 }
 
 function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else if(tab==='bb')renderBB();else renderCmp()}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
   initMy();$('#engSel').value=ENG;$('#engSel').onchange=e=>{ENG=e.target.value;LS.set('eng',ENG)};$('#addP').onclick=()=>openAdd(yQ||'');
   try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildIndex();render()}

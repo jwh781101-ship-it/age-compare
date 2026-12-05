@@ -1,0 +1,32 @@
+{
+ "name": "스타 나이 비교",
+ "short_name": "스타 나이",
+ "description": "연예인·스포츠 스타·아이돌·프로야구 선수의 나이를 연도별로 비교해 보는 재미용 앱",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F6F4FF",
+ "theme_color": "#6C4DFF",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
