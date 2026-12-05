@@ -125,7 +125,7 @@ main.wrap{padding:.8rem .8rem 4rem}
 .sbox{position:relative;max-width:26rem;flex:1;min-width:11rem}
 .sbox input{width:100%;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.55rem 2.2rem .55rem 1rem;outline:0}
 .sbox input:focus{border-color:var(--main)}
-.sbox input::-webkit-search-cancel-button,.gs::-webkit-search-cancel-button,.srch input::-webkit-search-cancel-button{display:none}
+.sbox input::-webkit-search-cancel-button,.gs::-webkit-search-cancel-button,.srch input::-webkit-search-cancel-button,.hsearch input::-webkit-search-cancel-button,#bq::-webkit-search-cancel-button,#yq::-webkit-search-cancel-button{display:none}
 .sbox button{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:#EEE9FF;color:var(--mute);width:1.5rem;height:1.5rem;border-radius:50%;font-size:.75rem}
 .tchips{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .5rem;margin-bottom:.2rem;scrollbar-width:none}
 .tchips::-webkit-scrollbar{display:none}
@@ -340,6 +340,63 @@ footer .ft b{color:var(--ink)}
 .dbadge{display:inline-block;margin-top:.3rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
 .mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.4rem;font-weight:800}
 @media (max-width:420px){.fchip .ft small{font-size:.7rem}.cpv{font-size:.7rem}}
+/* ===== 상단 통합 이름 검색 ===== */
+.hsrow{align-items:stretch}
+.hsearch{position:relative;flex:1;min-width:0;width:100%}
+.hsearch input{width:100%;border:0;border-radius:999px;padding:.66rem 2.45rem .66rem 1.05rem;background:#fff;color:var(--ink);font-weight:700;font-size:.95rem;outline:0;box-shadow:0 6px 18px rgba(20,10,60,.18)}
+.hsearch input::placeholder{color:#9C97B8;font-weight:600}
+.hsearch .hx{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);border:0;background:#EFEBFF;color:var(--mute);width:1.65rem;height:1.65rem;border-radius:50%;font-size:.78rem;line-height:1;padding:0}
+.hres{position:absolute;left:0;right:0;top:calc(100% + .4rem);background:#fff;border-radius:1rem;box-shadow:0 18px 48px rgba(30,20,80,.3);padding:.35rem;max-height:min(62vh,27rem);overflow:auto;z-index:60;color:var(--ink);text-align:left}
+.hres[hidden]{display:none}
+.hres-p{display:flex;align-items:center;gap:.5rem;padding:.34rem .4rem;border-radius:.75rem;cursor:pointer}
+.hres-p:hover,.hres-p:focus{background:#F6F3FF}
+.hres-p .av{width:2.2rem;height:2.2rem;border-radius:50%;overflow:hidden;flex:none;position:relative;background:linear-gradient(135deg,var(--main),var(--main2))}
+.hres-p .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.hres-p .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.9rem}
+.hres-p .htx{flex:1;min-width:0;display:block}
+.hres-p .htx b{display:block;font-size:.92rem;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hres-p .htx small{display:block;font-size:.72rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hres-p .hact{display:flex;align-items:center;gap:.22rem;flex:none}
+.hres-p .hact>button{border:0;background:#F2EFFF;color:var(--mute);width:1.75rem;height:1.75rem;border-radius:50%;font-size:.92rem;line-height:1;padding:0}
+.hres-p .hact>button.on{background:#FFE3EF;color:#C2185B}
+.hres-p .hact>button[data-fv=star].on{background:#FFF3CC;color:#8A5B00}
+.hres-p .hact .lk{padding:.14rem .45rem;font-size:.74rem;gap:.1rem}
+.hres-g{display:flex;align-items:center;gap:.55rem;padding:.4rem .45rem;border-radius:.75rem;cursor:pointer}
+.hres-g:hover{background:#F6F3FF}
+.hres-g .gico{width:2.2rem;height:2.2rem;border-radius:.7rem;display:grid;place-items:center;background:#EAE5FF;font-size:1.05rem;flex:none}
+.hres-g .htx{flex:1;min-width:0}
+.hres-g .htx b{display:block;font-size:.92rem}
+.hres-g .htx small{display:block;font-size:.72rem;color:var(--mute)}
+.hres-g .hgo{font-size:.74rem;font-weight:800;color:var(--main);flex:none}
+.hres .hempty{padding:.9rem .6rem;text-align:center;color:var(--mute);font-size:.84rem;line-height:1.6}
+.hres .hadd{display:block;margin:.4rem auto .5rem;border:0;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.45rem .9rem;font-weight:800;font-size:.84rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hres .hfoot{padding:.35rem .55rem .3rem;font-size:.7rem;color:var(--mute);text-align:center;border-top:1px dashed var(--line);margin-top:.3rem}
+.engmini{opacity:.9;font-size:.78rem;gap:.45rem;margin-top:.15rem}
+.engmini .segc{padding:.1rem}
+.engmini .segc button{padding:.26rem .62rem;font-size:.78rem}
+/* 랭킹 행 최애·즐겨찾기 */
+.rk .rkv{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;border:0;background:#F2EFFF;color:var(--mute);font-size:.9rem;line-height:1;padding:0}
+.rk .rkv.on{background:#FFE3EF;color:#C2185B}
+.rk .rkv[data-fv=star].on{background:#FFF3CC;color:#8A5B00}
+.rk.love{box-shadow:0 0 0 2px #FF5FA2,0 10px 26px rgba(255,95,162,.3)}
+.rk.fav:not(.love){box-shadow:0 0 0 2px #FFC83D,var(--shadow)}
+/* 상세 모달 최애·즐겨찾기 */
+.dacts .fvbig{background:#FFF0F6;color:#C2185B}
+.dacts .fvbig.on{background:#FF5FA2;color:#fff}
+.dacts .fvbig.star{background:#FFF7DB;color:#8A5B00}
+.dacts .fvbig.star.on{background:#FFC83D;color:#4A3500}
+/* 우리팀 선택 */
+.bbpick{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem}
+.bbpick h2{margin:0;font-size:1.2rem;letter-spacing:-.03em}
+.bbpick p{margin:.3rem 0 .9rem;color:var(--mute);font-size:.86rem;line-height:1.5}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.5rem;margin-bottom:.8rem}
+.tpick{display:flex;flex-direction:column;align-items:center;gap:.2rem;border:2px solid var(--line);background:#fff;border-radius:.9rem;padding:.6rem .25rem;font-weight:800;text-align:center}
+.tpick img{width:2.6rem;height:2.6rem;object-fit:contain}
+.tpick b{font-size:.95rem;letter-spacing:-.02em}
+.tpick small{font-size:.66rem;color:var(--mute);font-weight:600;line-height:1.15}
+.tpick.on{border-color:var(--main);background:#F6F3FF}
+#yfilters[hidden]{display:none}
+@media (max-width:430px){.rk{gap:.42rem;padding:.45rem .55rem}.rk .rkv{width:1.6rem;height:1.6rem;font-size:.84rem}.hres-p .hact>button{width:1.7rem;height:1.7rem}}
 </style>
 </head>
 <body>
@@ -352,8 +409,9 @@ footer .ft b{color:var(--ink)}
       <button class="addp" id="addP" type="button">➕ 인물 추가</button>
     </div>
     <div class="hg-row mytagrow" id="myRow" hidden><span class="tag" id="myTag"></span><button class="clr" id="myClr" type="button">지우기</button></div>
-    <div class="hg-row engrow"><span class="eglabel">카드를 누르면 상세·한 줄 답글이 열려요 · 이미지 검색 엔진</span><span class="segc"><button data-eng="naver" type="button">네이버</button><button data-eng="google" type="button">구글</button></span></div>
+    <div class="hg-row hsrow"><div class="hsearch"><input id="hq" type="search" placeholder="스타 · 그룹 · 선수 이름 검색 (초성 ㄱㅈㅇ)" autocomplete="off" aria-label="스타 이름 검색" enterkeyhint="search"><button class="hx" id="hqx" type="button" aria-label="검색어 지우기">✕</button><div class="hres" id="hres" hidden></div></div></div>
     <div id="favStrip" class="favstrip"></div>
+    <div class="hg-row engmini"><span>🖼 이미지 검색 엔진</span><span class="segc"><button data-eng="naver" type="button">네이버</button><button data-eng="google" type="button">구글</button></span></div>
   </div>
 </div></header>
 <nav class="tabs"><div class="wrap">
@@ -399,7 +457,7 @@ const CAT={e:'🎬',s:'⚽',b:'💼'};
 let FAV=LS.get('fav',null)||{love:[],star:[],seeded:false};
 const isLove=id=>FAV.love.includes(id),isStar=id=>FAV.star.includes(id);
 let CUSTOM=LS.get('custom',[]),MYADD=LS.get('myadd',[]),ENG=LS.get('eng','naver');
-let BB=null,BBN=[],bbTeam=LS.get('team','NC'),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
+let BB=null,BBN=[],bbTeam=LS.get('team',''),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
 const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
 const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
 let tab=LS.get('tab','rank'),sub=LS.get('sub','year'),rankF=LS.get('rankf','all');
@@ -444,9 +502,81 @@ function openImg(q){const u=ENG==='google'?'https://www.google.com/search?tbm=is
 document.addEventListener('click',e=>{if(e.target.closest('a,button,select,input,dialog'))return;const el=e.target.closest('[data-q]');if(!el)return;const c=el.closest('.card[data-id]');if(c){openPerson(c.dataset.id);return}openImg(el.dataset.q)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;e.stopPropagation();toggleLike(b.dataset.like)});
 function setFav(kind,id){const a=FAV[kind];const i=a.indexOf(id);const on=i<0;if(on)a.unshift(id);else a.splice(i,1);LS.set('fav',FAV);return on}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();const id=b.dataset.id,kind=b.dataset.fv;const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id)});
-function refreshFav(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;c.classList.toggle('love',isLove(id));c.classList.toggle('fav',isStar(id));const ph=c.querySelector('.ph');const stk=ph.querySelector('.stk');if(isLove(id)&&!stk)ph.insertAdjacentHTML('beforeend','<span class="stk">💖 최애</span>');if(!isLove(id)&&stk)stk.remove();const l=ph.querySelector('[data-fv=love]'),s=ph.querySelector('[data-fv=star]');if(l){l.classList.toggle('on',isLove(id));l.textContent=isLove(id)?'💖':'🤍'}if(s){s.classList.toggle('on',isStar(id));s.textContent=isStar(id)?'⭐':'☆'}});renderFavStrip();if(tab==='fav')renderFav()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();e.preventDefault();const id=b.dataset.id,kind=b.dataset.fv;const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id)});
+/* 최애·즐겨찾기 버튼 묶음: 작은 원형(아이콘) 또는 글자 라벨 */
+const fvGlyph=(kind,on)=>kind==='love'?(on?'💖':'🤍'):(on?'⭐':'☆');
+const fvWord=(kind,on)=>kind==='love'?(on?'💖 최애':'🤍 최애'):(on?'⭐ 즐겨찾기':'☆ 즐겨찾기');
+function fvPair(id,opts){opts=opts||{};const lb=opts.labels?' data-lbl="1"':'';const cls=opts.cls||'';
+  return `<button data-fv="love" data-id="${esc(id)}"${lb} class="${cls}${isLove(id)?' on':''}" type="button" aria-label="최애" title="${isLove(id)?'최애 해제':'최애 등록'}">${opts.labels?fvWord('love',isLove(id)):fvGlyph('love',isLove(id))}</button><button data-fv="star" data-id="${esc(id)}"${lb} class="${cls}${isStar(id)?' on':''}" type="button" aria-label="즐겨찾기" title="${isStar(id)?'즐겨찾기 해제':'즐겨찾기 등록'}">${opts.labels?fvWord('star',isStar(id)):fvGlyph('star',isStar(id))}</button>`}
+function refreshFav(id){const love=isLove(id),star=isStar(id);
+  document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;c.classList.toggle('love',love);c.classList.toggle('fav',star);const ph=c.querySelector('.ph');if(!ph)return;const stk=ph.querySelector('.stk');if(love&&!stk)ph.insertAdjacentHTML('beforeend','<span class="stk">💖 최애</span>');if(!love&&stk)stk.remove()});
+  document.querySelectorAll('[data-fv][data-id]').forEach(b=>{if(b.dataset.id!==id)return;const kind=b.dataset.fv;const on=kind==='love'?love:star;b.classList.toggle('on',on);b.textContent=b.dataset.lbl==='1'?fvWord(kind,on):fvGlyph(kind,on);b.title=(kind==='love'?'최애':'즐겨찾기')+(on?' 해제':' 등록')});
+  document.querySelectorAll('.rk[data-id]').forEach(r=>{if(r.dataset.id!==id)return;r.classList.toggle('love',love);r.classList.toggle('fav',star&&!love)});
+  renderFavStrip();if(tab==='fav')renderFav()}
 const initial=n=>esc(String(n).trim()[0]||'?');
+/* ===== 한글 IME 보호: 조합 중에는 리스트를 다시 그리지 않는다 ===== */
+let IME=false;
+document.addEventListener('compositionstart',()=>{IME=true},true);
+document.addEventListener('compositionend',()=>{IME=false},true);
+/* 검색 입력창은 DOM을 다시 만들지 않고, 결과 영역만 갱신한다(apply 콜백) */
+function bindSearchInput(inp,apply,delay){
+  if(!inp)return null;
+  let t=null,comp=false,last=null;
+  const run=()=>{const v=inp.value.trim();if(v===last)return;last=v;apply(v)};
+  const fire=()=>{clearTimeout(t);t=setTimeout(()=>{if(comp||IME)return;run()},delay==null?70:delay)};
+  inp.addEventListener('compositionstart',()=>{comp=true;clearTimeout(t)});
+  inp.addEventListener('compositionupdate',()=>{comp=true});
+  inp.addEventListener('compositionend',()=>{comp=false;IME=false;fire()});
+  inp.addEventListener('input',e=>{if(e.isComposing||comp||IME)return;fire()});
+  inp.addEventListener('blur',()=>{if(t){clearTimeout(t);if(!comp&&!IME)run()}});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();clearTimeout(t);run()}});
+  return fire;
+}
+/* ===== 상단 통합 검색(스타·그룹·선수) ===== */
+function heroSearch(q){
+  const k=String(q||'').toLowerCase().replace(/\s+/g,'');if(!k)return [];
+  const score=n=>{const s=String(n||'').toLowerCase().replace(/\s+/g,'');if(!s)return 99;if(s===k)return 0;if(s.startsWith(k))return 1;if(s.includes(k))return 2;return 99};
+  const out=[];
+  for(const g of GROUPS){const sc=Math.min(score(g.n),...(g.a||[]).map(score));if(sc<99)out.push({t:'g',g,sc:sc+.5})}
+  for(const p of PMAP.values()){
+    let sc=Math.min(score(p.n),score(p.e));
+    if(sc>=99&&nmatch(p.n,q))sc=3;
+    if(sc>=99&&p.g&&p.g.some(gn=>score(gn)<99))sc=6;
+    if(sc<99)out.push({t:'p',p,sc});
+  }
+  out.sort((a,b)=>a.sc-b.sc||((b.p&&b.p.k?1:0)-(a.p&&a.p.k?1:0))||String(a.p?a.p.n:a.g.n).localeCompare(String(b.p?b.p.n:b.g.n),'ko'));
+  const res=[];let gc=0;
+  for(const it of out){if(it.t==='g'){if(gc>=3)continue;gc++}res.push(it);if(res.length>=16)break}
+  return res;
+}
+let HQ='';
+function heroHtml(q){
+  const list=heroSearch(q);
+  if(!list.length)return `<div class="hempty">'${esc(q)}' 결과가 없어요<br><button class="hadd" data-hadd="1" type="button">➕ '${esc(q)}' 새로 추가하기</button></div><div class="hfoot">이름·초성(ㄱㅈㅇ)·영문 이름으로 찾을 수 있어요</div>`;
+  const rows=list.map(it=>{
+    if(it.t==='g'){const g=it.g;return `<div class="hres-g" role="button" tabindex="0" data-hg="${esc(g.id)}"><span class="gico">🎤</span><span class="htx"><b>${esc(g.n)}</b><small>그룹 · 멤버 ${g.m.length}명</small></span><span class="hgo">그룹 보기 ›</span></div>`}
+    const p=it.p;return `<div class="hres-p" role="button" tabindex="0" data-hid="${esc(p.i)}"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,80)}</span><span class="htx"><b>${esc(p.n)}</b><small>${esc(p.r||'')}${p.r?' · ':''}${esc(birthText(p))}</small></span><span class="hact">${fvPair(p.i)}${likeBtn(p.i)}</span></div>`
+  }).join('');
+  return rows+`<div class="hfoot">이름을 누르면 상세·한 줄 답글이 열려요 · ${list.length>=16?'상위 16개만 보여요':list.length+'개'}</div>`;
+}
+function paintHero(q){
+  const box=$('#hres');if(!box)return;HQ=String(q||'').trim();
+  if(!HQ){box.hidden=true;box.innerHTML='';return}
+  box.innerHTML=heroHtml(HQ);box.hidden=false;
+  box.querySelectorAll('[data-hid]').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-fv],[data-like]'))return;closeHero();openPerson(r.dataset.hid)}});
+  box.querySelectorAll('[data-hg]').forEach(r=>{r.onclick=()=>{const id=r.dataset.hg;closeHero();tab='age';sub='idol';openGroup=id;LS.set('tab','age');LS.set('sub','idol');render();window.scrollTo({top:0})}});
+  const ad=box.querySelector('[data-hadd]');if(ad)ad.onclick=()=>{const q=HQ;closeHero();openAdd(q)};
+}
+function closeHero(){const box=$('#hres');if(box){box.hidden=true;box.innerHTML=''}}
+function bindHero(){
+  const hq=$('#hq');if(!hq||hq.dataset.bound)return;hq.dataset.bound='1';
+  bindSearchInput(hq,v=>paintHero(v),90);
+  const x=$('#hqx');if(x)x.onclick=()=>{hq.value='';paintHero('');hq.focus()};
+  hq.addEventListener('focus',()=>{if(hq.value.trim())paintHero(hq.value)});
+  document.addEventListener('click',e=>{if(!e.target.closest('.hsearch'))closeHero()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHero()});
+}
+
 const imgTag=(p,w)=>p.ph?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
 const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
 const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:p.i?KIMG+'person/middle/2026/'+p.i+'.jpg':'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i});
@@ -578,26 +708,44 @@ function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];
   const rank=p=>p.n.toLowerCase()===L?0:nstarts(p.n,q)?1:2;return out.sort((a,b)=>rank(a)-rank(b)||(b.k||0)-(a.k||0)).concat(grp).slice(0,90)}
 function renderYear(){
   const main=$('#main');const startOpts=Array.from({length:56},(_,i)=>1950+i);
-  if(yQ){const res=searchAll(yQ);main.innerHTML=`<div class="bar"><div class="sbox"><input id="yq" type="search" value="${esc(yQ)}" placeholder="이름·초성으로 찾기 (예: 김주원, ㄱㅈㅇ, 투어스)" autocomplete="off"><button id="yqx" type="button" aria-label="지우기">✕</button></div><span class="mini">검색 결과 ${res.length}명${res.length>=90?' (상위 90명만)':''}</span></div><div class="grid">${res.map(card).join('')||`<div class="empty">'${esc(yQ)}' 검색 결과가 없어요<br><br><button class="chip on" id="addMiss" type="button">➕ '${esc(yQ)}' 새로 추가하기</button></div>`}</div>`;bindYq();bindCmp(main);bindDel(main);const am=$('#addMiss');if(am)am.onclick=()=>openAdd(yQ);return}
-  let h=`<div class="bar"><div class="sbox"><input id="yq" type="search" placeholder="이름·초성으로 찾기 (예: 김주원, ㄱㅈㅇ, 투어스)" autocomplete="off"></div></div><div class="bar scrollrow"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
+  main.innerHTML=`<div class="bar"><div class="sbox"><input id="yq" type="search" value="${esc(yQ)}" placeholder="이름·초성으로 찾기 (예: 김주원, ㄱㅈㅇ, 투어스)" autocomplete="off"><button id="yqx" type="button" aria-label="지우기">✕</button></div><span class="mini" id="ymini"></span></div>
+   <div id="yfilters"><div class="bar scrollrow"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
    ${[['all','전체'],['k','🇰🇷 한국'],['g','🌏 해외']].map(([v,n])=>`<button class="chip ${fReg===v?'on':''}" data-r="${v}" type="button">${n}</button>`).join('')}
    </div><div class="bar scrollrow">${[['all','모든 분야'],['e','🎬 연예'],['idol','🎤 아이돌'],['s','⚽ 스포츠'],['bb','⚾ 프로야구'],['b','💼 기업인']].map(([v,n])=>`<button class="chip ${fCat===v?'on':''}" data-c="${v}" type="button">${n}</button>`).join('')}</div>
-   <div class="dec">${[1950,1960,1970,1980,1990,2000,2010].filter(d=>d+9>=startY&&(TL[d]||TL[d+1]||TL[d+2])).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div>`;
-  let shown=0;
+   <div class="dec">${[1950,1960,1970,1980,1990,2000,2010].filter(d=>d+9>=startY&&(TL[d]||TL[d+1]||TL[d+2])).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div></div>
+   <div id="ybody"></div>`;
+  const inp=$('#yq');
+  bindSearchInput(inp,v=>{yQ=v;paintYearBody()});
+  $('#yqx').onclick=()=>{yQ='';inp.value='';paintYearBody();inp.focus()};
+  $('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);paintYearBody()};
+  main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fReg=b.dataset.r;main.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===fReg));paintYearBody()});
+  main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;main.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===fCat));paintYearBody()});
+  main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const el=document.getElementById('y'+b.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  paintYearBody();
+}
+/* 검색 결과·연도 목록을 #ybody 안에만 다시 그린다(검색 입력창은 그대로 둔다) */
+function paintYearBody(){
+  const main=$('#main'),box=$('#ybody');if(!box)return;
+  const f=$('#yfilters');if(f)f.hidden=!!yQ;
+  const mini=$('#ymini');
+  if(yQ){
+    const res=searchAll(yQ);
+    if(mini)mini.textContent=`검색 결과 ${res.length}명${res.length>=90?' (상위 90명만)':''}`;
+    box.innerHTML=`<div class="grid">${res.map(card).join('')||`<div class="empty">'${esc(yQ)}' 검색 결과가 없어요<br><br><button class="chip on" id="addMiss" type="button">➕ '${esc(yQ)}' 새로 추가하기</button></div>`}</div>`;
+    bindCmp(box);bindDel(box);const am=$('#addMiss');if(am)am.onclick=()=>openAdd(yQ);
+    return;
+  }
+  if(mini)mini.textContent='';
+  let h='',shown=0;
   const endY=Math.max(2009,...Object.keys(TL).map(Number));for(let y=startY;y<=endY;y++){
     const all=(TL[y]||[]).filter(p=>(fReg==='all'||(fReg==='k'?p.k:!p.k))&&(fCat==='all'||(fCat==='idol'?!!p.g:fCat==='bb'?!!p.bb:p.c===fCat)));
     if(!all.length)continue;shown+=all.length;const LIM=fCat==='all'?36:200;const list=expanded[y]?all:all.slice(0,LIM);
     h+=`<section class="ysec" id="y${y}"><div class="yh"><b>${y}년생</b><span>올해 만 ${TY-y-1}~${TY-y}세 · ${all.length}명</span>${y===myY?'<em>나와 동갑</em>':myY?`<em style="background:#EAE5FF;color:var(--main)">${y<myY?(myY-y)+'살 위':(y-myY)+'살 아래'}</em>`:''}</div><div class="grid">${list.map(card).join('')}</div>${all.length>list.length?`<button class="chip more" data-more="${y}" type="button" style="margin-top:.6rem">＋ ${all.length-list.length}명 더 보기</button>`:''}</section>`}
   if(!shown)h+='<div class="empty">조건에 맞는 인물이 없어요. 필터를 바꿔 보세요.</div>';
-  main.innerHTML=h;
-  bindYq();bindDel(main);$('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);renderYear()};
-  main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fReg=b.dataset.r;renderYear()});
-  main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;renderYear()});
-  main.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{expanded[b.dataset.more]=true;const sy=window.scrollY;renderYear();window.scrollTo(0,sy)});
-  main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const el=document.getElementById('y'+b.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  box.innerHTML=h;
+  bindDel(box);bindCmp(box);
+  box.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{expanded[b.dataset.more]=true;const sy=window.scrollY;paintYearBody();window.scrollTo(0,sy)});
 }
-
-function bindYq(){const i=$('#yq');if(!i)return;let t;i.oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{const had=!!yQ;yQ=v;if(v||had){renderYear();const n=$('#yq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},250)};const x=$('#yqx');if(x)x.onclick=()=>{yQ='';renderYear()}}
 /* 첫 방문자에게 최애를 자동으로 넣지 않는다(기본값 []). 예전에 자동 등록된 김주원·도훈이 손대지 않은 그대로 남아 있으면 한 번만 비운다. */
 function fixSeedFav(){if(!FAV||typeof FAV!=='object')FAV={love:[],star:[],seeded:false};if(!Array.isArray(FAV.love))FAV.love=[];if(!Array.isArray(FAV.star))FAV.star=[];
   if(!FAV.seeded||FAV.clean)return;
@@ -632,30 +780,51 @@ function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)
 /* ===== 프로야구 ===== */
 function bbList(){let l=BBN.slice();if(bbTeam!=='all')l=l.filter(p=>p.t===bbTeam);if(bbPos!=='all')l=l.filter(p=>p.pos===bbPos);if(bbQ)l=l.filter(p=>nmatch(p.n,bbQ));if(bbSame&&myY)l=l.filter(p=>yearOf(p)===myY);
   l.sort(bbSort==='old'?(a,b)=>a.b<b.b?-1:a.b>b.b?1:0:bbSort==='young'?(a,b)=>a.b<b.b?1:a.b>b.b?-1:0:bbSort==='no'?(a,b)=>(+a.no||999)-(+b.no||999):(a,b)=>a.n.localeCompare(b.n,'ko'));return l}
+const bbEmblem=c=>`<img src="${KIMG}emblem/regular/2026/emblem_${c}.png" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+/* 우리팀을 아직 고르지 않은 방문자: 구단 선택 화면 */
+function renderBBPick(){
+  const main=$('#main');
+  main.innerHTML=`<div class="bbpick"><h2>⚾ 응원하는 우리팀을 선택해 보세요</h2><p>고른 구단이 기본으로 열리고 구단 버튼에 <b>우리 팀</b> 표시가 붙어요. 언제든 바꿀 수 있어요.</p>
+   <div class="tgrid">${BB.teams.map(t=>`<button class="tpick" data-pick="${esc(t.c)}" type="button">${bbEmblem(t.c)}<b>${esc(t.s)}</b><small>${esc(t.n)}</small></button>`).join('')}</div>
+   <button class="chip" data-tm="all" type="button" style="font-weight:800">전체 구단 선수 보기</button>
+   <p class="note" style="margin-top:.8rem">KBO 10개 구단의 2026 시즌 등록 선수(퓨처스 포함)를 볼 수 있어요.</p></div>`;
+  main.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{bbTeam=b.dataset.pick;LS.set('team',bbTeam);renderBB();window.scrollTo({top:0})});
+  const all=main.querySelector('[data-tm=all]');if(all)all.onclick=()=>{bbTeam='all';LS.set('team','all');renderBB();window.scrollTo({top:0})};
+}
 function renderBB(){
   const main=$('#main');if(!BB){main.innerHTML='<div class="empty">프로야구 선수 정보를 불러오지 못했어요.</div>';return}
-  const teams=[{c:'NC',s:'NC'}].concat(BB.teams.filter(t=>t.c!=='NC'));
-  const l=bbList();const tm=bbTeam==='all'?null:BB.teams.find(t=>t.c===bbTeam);const col=tm?TCOL[tm.c]:'#6C4DFF';
+  if(bbTeam!=='all'&&!BB.teams.some(t=>t.c===bbTeam))bbTeam='';
+  if(!bbTeam){renderBBPick();return}
+  const teams=BB.teams.slice();const tm=bbTeam==='all'?null:teams.find(t=>t.c===bbTeam);const col=tm?(TCOL[tm.c]||'#6C4DFF'):'#6C4DFF';
+  let h=`<div class="tchips">${teams.map(t=>`<button class="tchip ${bbTeam===t.c?'on':''}" data-tm="${t.c}" type="button" style="${bbTeam===t.c?'background:'+TCOL[t.c]:''}">${bbEmblem(t.c)}${esc(t.s)}${t.c===bbTeam?'<span class="fav">우리 팀</span>':''}</button>`).join('')}<button class="tchip ${bbTeam==='all'?'on':''}" data-tm="all" type="button" style="${bbTeam==='all'?'background:#6C4DFF':''};padding-left:.8rem">전체 구단</button><button class="tchip" data-chteam="1" type="button" style="padding-left:.8rem">🔄 우리팀 변경</button></div>
+  <div class="bbh" style="background:linear-gradient(135deg,${col},${col}CC)"><h2>${tm?`${bbEmblem(tm.c)}${esc(tm.n)} ⭐`:'⚾ KBO 전체 구단'}</h2><p id="bbmeta"></p><div class="stats" id="bbstats"></div></div>
+  <div class="bar"><div class="sbox"><input id="bq" type="search" value="${esc(bbQ)}" placeholder="선수 이름·초성 검색 (예: ㄱㅈㅇ)" autocomplete="off"><button id="bqx" type="button" aria-label="지우기">✕</button></div>
+   <select id="bsort"><option value="old" ${bbSort==='old'?'selected':''}>나이 많은 순</option><option value="young" ${bbSort==='young'?'selected':''}>나이 어린 순</option><option value="no" ${bbSort==='no'?'selected':''}>등번호 순</option><option value="name" ${bbSort==='name'?'selected':''}>이름 순</option></select>
+   ${['all','투수','포수','내야수','외야수'].map(v=>`<button class="chip ${bbPos===v?'on':''}" data-bp="${v}" type="button">${v==='all'?'모든 포지션':v}</button>`).join('')}${myY?`<button class="chip ${bbSame?'on':''}" data-bsame="1" type="button">⭐ 나와 동갑만</button>`:''}</div>
+  <div id="bbbody"></div>`;
+  main.innerHTML=h;
+  const inp=$('#bq');
+  bindSearchInput(inp,v=>{bbQ=v;paintBBBody()});
+  $('#bqx').onclick=()=>{bbQ='';inp.value='';paintBBBody();inp.focus()};
+  $('#bsort').onchange=e=>{bbSort=e.target.value;paintBBBody()};
+  main.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{bbPos=b.dataset.bp;main.querySelectorAll('[data-bp]').forEach(x=>x.classList.toggle('on',x.dataset.bp===bbPos));paintBBBody()});
+  const bs=main.querySelector('[data-bsame]');if(bs)bs.onclick=()=>{bbSame=!bbSame;bs.classList.toggle('on',bbSame);paintBBBody()};
+  main.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{bbTeam=b.dataset.tm;LS.set('team',bbTeam);renderBB();window.scrollTo({top:0})});
+  const ch=main.querySelector('[data-chteam]');if(ch)ch.onclick=()=>{bbTeam='';LS.set('team','');renderBB();window.scrollTo({top:0})};
+  paintBBBody();
+}
+function paintBBBody(){
+  const box=$('#bbbody');if(!box)return;
+  const l=bbList();const tm=bbTeam==='all'?null:BB.teams.find(t=>t.c===bbTeam);
   const ages=l.map(p=>TY-yearOf(p));const avg=ages.length?ages.reduce((a,b)=>a+b,0)/ages.length:0;
   const pcount=['투수','포수','내야수','외야수'].map(k=>k+' '+l.filter(p=>p.pos===k).length).join(' · ');
   const old=l.slice().sort((a,b)=>a.b<b.b?-1:1)[0],yg=l.slice().sort((a,b)=>a.b<b.b?1:-1)[0];
   const same=myY?l.filter(p=>yearOf(p)===myY).length:0;
-  let h=`<div class="tchips">${teams.map(t=>`<button class="tchip ${bbTeam===t.c?'on':''}" data-tm="${t.c}" type="button" style="${bbTeam===t.c?'background:'+TCOL[t.c]:''}"><img src="${KIMG}emblem/regular/2026/emblem_${t.c}.png" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">${esc(t.s)}${t.c==='NC'?'<span class="fav">우리 팀</span>':''}</button>`).join('')}<button class="tchip ${bbTeam==='all'?'on':''}" data-tm="all" type="button" style="${bbTeam==='all'?'background:#6C4DFF':''};padding-left:.8rem">전체 구단</button></div>
-  <div class="bbh" style="background:linear-gradient(135deg,${col},${col}CC)"><h2>${tm?`<img src="${KIMG}emblem/regular/2026/emblem_${tm.c}.png" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">${esc(tm.n)}${tm.c==='NC'?' ⭐':''}`:'⚾ KBO 전체 구단'}</h2><p>${l.length}명 · ${pcount} · KBO 선수 조회 기준 (2026 시즌 등록 선수, 퓨처스 포함)</p>
-   <div class="stats">${avg?`<div class="stat">평균 나이<b>${avg.toFixed(1)}세</b>출생연도 기준</div>`:''}${old?`<div class="stat">최고참<b>${esc(old.n)}</b>${esc(birthText(old))}</div>`:''}${yg?`<div class="stat">막내<b>${esc(yg.n)}</b>${esc(birthText(yg))}</div>`:''}${myY?`<div class="stat">나와 동갑<b>${same}명</b>${myY}년생</div>`:''}</div></div>
-  <div class="bar"><div class="sbox"><input id="bq" type="search" value="${esc(bbQ)}" placeholder="선수 이름·초성 검색 (예: ㄱㅈㅇ)" autocomplete="off"><button id="bqx" type="button" aria-label="지우기">✕</button></div>
-   <select id="bsort"><option value="old" ${bbSort==='old'?'selected':''}>나이 많은 순</option><option value="young" ${bbSort==='young'?'selected':''}>나이 어린 순</option><option value="no" ${bbSort==='no'?'selected':''}>등번호 순</option><option value="name" ${bbSort==='name'?'selected':''}>이름 순</option></select>
-   ${['all','투수','포수','내야수','외야수'].map(v=>`<button class="chip ${bbPos===v?'on':''}" data-bp="${v}" type="button">${v==='all'?'모든 포지션':v}</button>`).join('')}${myY?`<button class="chip ${bbSame?'on':''}" id="bsame" type="button">⭐ 나와 동갑만</button>`:''}</div>
-  <div class="grid">${l.map(card).join('')||`<div class="empty">조건에 맞는 선수가 없어요${bbQ?`<br><br><button class="chip on" id="addMissBB" type="button">➕ '${esc(bbQ)}' 새로 추가하기</button>`:''}</div>`}</div>
+  const meta=$('#bbmeta');if(meta)meta.textContent=`${l.length}명 · ${pcount} · KBO 선수 조회 기준 (2026 시즌 등록 선수, 퓨처스 포함)`;
+  const st=$('#bbstats');if(st)st.innerHTML=`${avg?`<div class="stat">평균 나이<b>${avg.toFixed(1)}세</b>출생연도 기준</div>`:''}${old?`<div class="stat">최고참<b>${esc(old.n)}</b>${esc(birthText(old))}</div>`:''}${yg?`<div class="stat">막내<b>${esc(yg.n)}</b>${esc(birthText(yg))}</div>`:''}${myY?`<div class="stat">나와 동갑<b>${same}명</b>${myY}년생</div>`:''}`;
+  box.innerHTML=`<div class="grid">${l.map(card).join('')||`<div class="empty">조건에 맞는 선수가 없어요${bbQ?`<br><br><button class="chip on" id="addMissBB" type="button">➕ '${esc(bbQ)}' 새로 추가하기</button>`:''}</div>`}</div>
   <p class="note">선수 정보와 사진은 KBO 공식 홈페이지(koreabaseball.com)의 선수 조회 자료예요. 2군(퓨처스)과 육성선수까지 포함되고, 군 복무 중인 선수나 시즌 중 이동·방출은 바로 반영되지 않을 수 있어요. 사진의 저작권은 KBO와 각 구단에 있고 재미용으로만 불러와 보여줘요.</p>`;
-  main.innerHTML=h;
-  main.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{bbTeam=b.dataset.tm;LS.set('team',bbTeam);renderBB();window.scrollTo({top:0})});
-  main.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{bbPos=b.dataset.bp;renderBB()});
-  const bs=$('#bsame');if(bs)bs.onclick=()=>{bbSame=!bbSame;renderBB()};
-  $('#bsort').onchange=e=>{bbSort=e.target.value;renderBB()};
-  let t;$('#bq').oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{bbQ=v;renderBB();const n=$('#bq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
-  $('#bqx').onclick=()=>{bbQ='';renderBB()};
-  bindCmp(main);const am=main.querySelector('#addMissBB');if(am)am.onclick=()=>openAdd(bbQ);
+  bindCmp(box);const am=box.querySelector('#addMissBB');if(am)am.onclick=()=>openAdd(bbQ);
 }
 /* ===== 아이돌 ===== */
 function memLabel(m){return m.p&&m.p!==m.n&&!/^[A-Za-z\s.\-]+$/.test(m.n)?`${m.n} (${m.p})`:m.n}
@@ -665,7 +834,7 @@ function renderIdol(){
   if(openGroup){const g=GROUPS.find(x=>x.id===openGroup);if(g){renderGroup(g);return}}
   main.innerHTML=`<div class="bar"><select id="gsort"><option value="pop" ${gSort==='pop'?'selected':''}>인기순</option><option value="new" ${gSort==='new'?'selected':''}>최신 데뷔순</option><option value="name" ${gSort==='name'?'selected':''}>이름순</option></select><span class="mini">그룹 ${GROUPS.length}개 · 멤버 ${GROUPS.reduce((a,g)=>a+g.m.length,0)}명</span></div><input class="gs" id="gq" type="search" placeholder="그룹 이름 검색 (예: 방탄, BTS, 투어스, ㅅㅂㅌ)" autocomplete="off"><div class="glist" id="gl"></div><p class="note">위키데이터에 멤버 정보가 있는 K-pop 그룹이에요. 멤버나 생일이 일부 빠졌을 수 있어요.</p>`;
   const draw=q=>{let l=GROUPS.filter(g=>!q||gmatch(g,q));if(gSort==='new')l=l.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0));else if(gSort==='name')l=l.slice().sort((a,b)=>a.n.localeCompare(b.n,'ko'));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>${g.k?esc(g.k)+' · ':''}멤버 ${g.m.length}명${g.N&&g.N>g.m.length?'/'+g.N+'인조 ⚠️':''}${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
-  draw('');$('#gq').oninput=e=>draw(e.target.value.trim());$('#gsort').onchange=e=>{gSort=e.target.value;LS.set('gsort',gSort);draw($('#gq').value.trim())};
+  draw('');bindSearchInput($('#gq'),v=>draw(v));$('#gsort').onchange=e=>{gSort=e.target.value;LS.set('gsort',gSort);draw($('#gq').value.trim())};
 }
 function renderGroup(g){
   const mem=g.m.slice().sort((a,b)=>a.b<b.b?-1:a.b>b.b?1:0);
@@ -702,7 +871,7 @@ function renderCmp(){
     const first=list[0];
     t.innerHTML='<h3>⚖️ 나이순 비교 (위가 연장자)</h3>'+list.map((p,i)=>`<div class="tr" data-q="${esc(imgQ(p))}" style="cursor:pointer"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><div class="t"><b>${esc(p.n)}</b><span>${esc(birthText(p))} · ${esc(ageText(p))}</span></div><div class="df">${i===0?'최연장':esc(diffText(p,first).replace(/\(아래\)\s*/,'')+' 어림')}${myY?'<br><small style="color:var(--mute)">'+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많음':'나보다 '+(yearOf(p)-myY)+'살 어림')+'</small>':''}</div><button data-x="${p.i}" type="button" aria-label="빼기">✕</button></div>`).join('')+`<button class="chip" id="trc" type="button" style="margin-top:.6rem">바구니 비우기</button>`;
     t.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{tray=tray.filter(x=>x!==b.dataset.x);LS.set('tray',tray);drawTray()});$('#trc').onclick=()=>{tray=[];LS.set('tray',tray);drawTray()}};
-  draw('');drawTray();$('#cq').oninput=e=>draw(e.target.value.trim());
+  draw('');drawTray();bindSearchInput($('#cq'),v=>draw(v));
 }
 
 function render(){
@@ -767,13 +936,13 @@ function renderRank(){
   h+=`<div class="bar scrollrow" id="rankChips">${RANK_CATS.map(([v,n])=>`<button class="chip ${rankF===v?'on':''}" data-rf="${v}" type="button">${n}</button>`).join('')}</div>`;
   h+=feedHtml();
   h+=`<div class="sec-h">${rankF==='all'?'🏆 실시간 순위':catLabel+' 순위'} <small>하트 + 답글×2 합산</small></div>`;
-  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${likeBtn(id)}</div>`}).join(''):`<div class="empty">${rankF==='all'?'아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!':'이 분야엔 아직 하트가 없어요.<br>아래 스타에게 첫 응원을 보내 보세요!'}</div>`;
+  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}${isLove(id)?' love':''}${isStar(id)&&!isLove(id)?' fav':''}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${fvPair(id)}${likeBtn(id)}</div>`}).join(''):`<div class="empty">${rankF==='all'?'아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!':'이 분야엔 아직 하트가 없어요.<br>아래 스타에게 첫 응원을 보내 보세요!'}</div>`;
   if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>${rankF==='all'?'팬들이 많이 찾는 스타':catLabel+' 인기 스타'}</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
   else if(rankF!=='all'&&!list.length)h+='<div class="empty">이 분야에 등록된 스타가 아직 없어요.</div>';
   h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 <b>오늘의 응원</b> 한 표! 하루가 지나면 다시 줄 수 있어 하트가 계속 쌓여요. 카드를 눌러 한 줄 답글을 남기면 순위가 더 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
   h+=`<p class="note">하트는 로그인 없이 인물마다 하루 한 번(한국 시간 0시 초기화) 보낼 수 있어요. 같은 날 다시 누르면 '오늘 이미 응원했어요'라고 알려 주고, 내일 다시 누르면 하트가 하나 더 쌓여요.</p>`;
   main.innerHTML=h;
-  main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like]'))return;openPerson(r.dataset.id)}});
+  main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like],[data-fv]'))return;openPerson(r.dataset.id)}});
   main.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{rankF=b.dataset.rf;LS.set('rankf',rankF);renderRank()});
   main.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{tab=b.dataset.t2;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 }
@@ -788,7 +957,7 @@ function openPerson(id){
   d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
-   <div class="dacts">${likeBtn(id,'big')}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
+   <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
    <div class="lhint" id="lhint">${MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}</div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
@@ -934,7 +1103,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);
     PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
     try{await loadShared()}catch(e){console.warn('shared people',e)}
-    mergeCustom();mergeShared();buildTL();fixSeedFav();buildIndex();renderFavStrip();render();
+    mergeCustom();mergeShared();buildTL();fixSeedFav();buildIndex();renderFavStrip();render();bindHero();
     await initSocial();
     const sid=new URLSearchParams(location.search).get('star');
     if(sid){if(PMAP.get(sid))openPerson(sid);else toast('공유된 스타를 찾을 수 없어요')}
