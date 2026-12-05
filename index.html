@@ -366,6 +366,8 @@ footer .ft b{color:var(--ink)}
 .dacts .share{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff}
 .dacts .report{background:#FFF1F3;color:#C2185B}
 .lhint{font-size:.75rem;color:var(--mute);padding:.4rem 1rem 0;text-align:center}
+.dcred{font-size:.72rem;color:var(--mute);padding:.45rem 1rem 0;line-height:1.45}
+.dcred a{color:#6C4DFF;text-decoration:underline}
 .dbadge{display:inline-block;margin-top:.3rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:.1rem .5rem;font-size:.7rem;font-weight:900}
 .mylist .newtag{font-size:.68rem;background:#EAE5FF;color:var(--main);border-radius:999px;padding:0 .35rem;margin-left:.4rem;font-weight:800}
 @media (max-width:420px){.fchip .ft small{font-size:.7rem}.cpv{font-size:.7rem}}
@@ -816,7 +818,9 @@ function openAdd(prefill,ctx){
 const photo_=(im,w)=>photo(im,w);
 let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#1F1B3A;color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;z-index:99;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2300)}
 /* ===== 연도별 ===== */
-const srcLink=p=>p.wi?`<a class="src" href="${fileUrl(p.wi)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
+const creditOf=p=>[p.lic,p.au].filter(Boolean).join(' · ');
+const srcAria=p=>'사진 출처와 이용 조건'+(creditOf(p)?' ('+creditOf(p)+')':'');
+const srcLink=p=>p.wi?`<a class="src" href="${fileUrl(p.wi)}" target="_blank" rel="noopener" title="${esc(srcAria(p))}" aria-label="${esc(srcAria(p))}">ⓘ</a>`:p.bb?(p.ph?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" title="KBO 선수 페이지" aria-label="KBO 선수 페이지">ⓘ</a>`:''):(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" title="${esc(srcAria(p))}" aria-label="${esc(srcAria(p))}">ⓘ</a>`:'');
 const fvHtml=id=>`${isLove(id)?'<span class="stk">💖 최애</span>':''}<span class="fvb"><button data-fv="love" data-id="${esc(id)}" class="${isLove(id)?'on':''}" type="button" aria-label="최애" title="최애">${isLove(id)?'💖':'🤍'}</button><button data-fv="star" data-id="${esc(id)}" class="${isStar(id)?'on':''}" type="button" aria-label="즐겨찾기" title="즐겨찾기">${isStar(id)?'⭐':'☆'}</button></span>`;
 const favCls=id=>(isLove(id)?' love':'')+(isStar(id)?' fav':'');
 const cmPreview=id=>{const c=LAST[id];const n=CM[id]||0;if(!c)return '';return `<div class="cpv" title="${esc((c.nickname||'익명')+': '+(c.body||''))}"><span class="cpvb">💬${n>1?' '+n:''}</span><span class="cpvt">${esc(c.nickname||'익명')}: ${esc(c.body||'')}</span></div>`};
@@ -1084,7 +1088,8 @@ function openPerson(id){
   d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
-   <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
+   <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처${p.lic?' · '+esc(p.lic):''}</a>`:''}${!p.wi&&p.im&&p.lic?`<a href="${fileUrl(p.im)}" target="_blank" rel="noopener">🖼 사진 출처 · ${esc(p.lic)}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
+   ${creditOf(p)?`<div class="dcred">사진: ${esc(p.au||'위키미디어 공용')} · ${esc(p.lic)} · <a href="${fileUrl(p.wi||p.im)}" target="_blank" rel="noopener">원본과 라이선스 전문</a></div>`:''}
    <div class="lhint" id="lhint">${MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}</div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
@@ -1225,7 +1230,7 @@ async function refreshSocial(){
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
-  const DV='20261205';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
+  const DV='20261206';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
   initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(yQ||'');
   try{
     const [p,g,b]=await Promise.all([fetch('people.json?v='+DV).then(r=>r.json()),fetch('idols.json?v='+DV).then(r=>r.json()),fetch('baseball.json?v='+DV).then(r=>r.json()).catch(()=>null)]);
