@@ -1,7 +1,7 @@
 {
- "name": "나이스타 · 스타 나이 비교",
+ "name": "나이스타",
  "short_name": "나이스타",
- "description": "나이스타 - 스타 나이 비교와 실시간 인기 순위, 하트와 한 줄 답글 응원",
+ "description": "나이스타 - 실시간 최애 인기 · 동갑 스타 찾기",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
