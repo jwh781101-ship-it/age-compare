@@ -284,7 +284,7 @@ footer .ft b{color:var(--ink)}
       <button class="addp" id="addP" type="button">➕ 인물 추가</button>
     </div>
     <div class="hg-row mytagrow" id="myRow" hidden><span class="tag" id="myTag"></span><button class="clr" id="myClr" type="button">지우기</button></div>
-    <div class="hg-row engrow"><span class="eglabel">카드를 누르면 열리는 이미지 검색</span><span class="segc"><button data-eng="naver" type="button">네이버</button><button data-eng="google" type="button">구글</button></span></div>
+    <div class="hg-row engrow"><span class="eglabel">카드를 누르면 상세·한 줄 답글이 열려요 · 이미지 검색 엔진</span><span class="segc"><button data-eng="naver" type="button">네이버</button><button data-eng="google" type="button">구글</button></span></div>
     <div id="favStrip" class="favstrip"></div>
   </div>
 </div></header>
@@ -347,6 +347,7 @@ const gmatch=(g,q)=>nmatch(g.n,q)||(g.a||[]).some(a=>nmatch(a,q));
 const imgQ=p=>p.bb?p.n+' '+tShort(p.t)+' 야구':(p.r&&/ 멤버$/.test(p.r)?p.n+' '+p.r.replace(/ 멤버$/,''):(p.n+' '+((p.r||'').split(' · ')[0]||'')).trim());
 function openImg(q){const u=ENG==='google'?'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q):'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(q);window.open(u,'_blank','noopener')}
 document.addEventListener('click',e=>{if(e.target.closest('a,button,select,input,dialog'))return;const el=e.target.closest('[data-q]');if(!el)return;const c=el.closest('.card[data-id]');if(c){openPerson(c.dataset.id);return}openImg(el.dataset.q)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b)return;e.stopPropagation();toggleLike(b.dataset.like)});
 function setFav(kind,id){const a=FAV[kind];const i=a.indexOf(id);const on=i<0;if(on)a.unshift(id);else a.splice(i,1);LS.set('fav',FAV);return on}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();const id=b.dataset.id,kind=b.dataset.fv;const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id)});
 function refreshFav(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;c.classList.toggle('love',isLove(id));c.classList.toggle('fav',isStar(id));const ph=c.querySelector('.ph');const stk=ph.querySelector('.stk');if(isLove(id)&&!stk)ph.insertAdjacentHTML('beforeend','<span class="stk">💖 최애</span>');if(!isLove(id)&&stk)stk.remove();const l=ph.querySelector('[data-fv=love]'),s=ph.querySelector('[data-fv=star]');if(l){l.classList.toggle('on',isLove(id));l.textContent=isLove(id)?'💖':'🤍'}if(s){s.classList.toggle('on',isStar(id));s.textContent=isStar(id)?'⭐':'☆'}});renderFavStrip();if(tab==='fav')renderFav()}
