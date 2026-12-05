@@ -24,7 +24,7 @@ button{cursor:pointer}
 .my .clr{border:0;background:transparent;color:#fff;text-decoration:underline;font-size:.85rem;padding:.2rem}
 .tabs{position:sticky;top:0;z-index:20;background:rgba(246,244,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:.3rem;padding:.5rem .7rem}
-.tab{flex:1;border:0;background:transparent;border-radius:999px;padding:.6rem .4rem;font-weight:800;color:var(--mute);font-size:.95rem}
+.tab{flex:1;border:0;background:transparent;border-radius:999px;padding:.6rem .2rem;font-weight:800;color:var(--mute);font-size:.9rem;white-space:nowrap}
 .tab.on{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(108,77,255,.35)}
 main.wrap{padding:.8rem .8rem 4rem}
 .bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.2rem 0 .7rem}
@@ -101,6 +101,25 @@ main.wrap{padding:.8rem .8rem 4rem}
 .tr .t span{font-size:.78rem;color:var(--mute)}
 .tr .df{font-size:.8rem;font-weight:800;color:var(--main);text-align:right}
 .tr button{border:0;background:#F0EDFB;border-radius:50%;width:1.6rem;height:1.6rem;color:var(--mute)}
+.sbox{position:relative;max-width:26rem;flex:1;min-width:11rem}
+.sbox input{width:100%;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.55rem 2.2rem .55rem 1rem;outline:0}
+.sbox input:focus{border-color:var(--main)}
+.sbox button{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:#EEE9FF;color:var(--mute);width:1.5rem;height:1.5rem;border-radius:50%;font-size:.75rem}
+.tchips{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .5rem;margin-bottom:.2rem;scrollbar-width:none}
+.tchips::-webkit-scrollbar{display:none}
+.tchip{flex:none;display:flex;align-items:center;gap:.35rem;border:2px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .8rem .3rem .35rem;font-weight:800;font-size:.88rem;color:var(--ink)}
+.tchip img{width:1.6rem;height:1.6rem;object-fit:contain}
+.tchip.on{color:#fff;border-color:transparent}
+.tchip .fav{font-size:.7rem;background:var(--sun);color:#4A3500;border-radius:999px;padding:0 .35rem;margin-left:.1rem}
+.bbh{border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin:.2rem 0 .8rem;color:#fff}
+.bbh h2{margin:0;font-size:1.3rem;letter-spacing:-.04em;display:flex;align-items:center;gap:.5rem}
+.bbh h2 img{width:2.2rem;height:2.2rem;object-fit:contain;background:#fff;border-radius:50%;padding:.15rem}
+.bbh p{margin:.2rem 0 .6rem;opacity:.9;font-size:.85rem}
+.bbh .stat{background:rgba(255,255,255,.95);color:var(--ink);border:0}
+.card .tm{position:absolute;right:.4rem;top:.4rem;z-index:2;color:#fff;border-radius:999px;padding:.05rem .5rem;font-size:.68rem;font-weight:800}
+.card .cmp{position:absolute;left:.4rem;bottom:.4rem;z-index:3;border:0;background:rgba(31,27,58,.78);color:#fff;border-radius:999px;font-size:.7rem;padding:.12rem .55rem;font-weight:800}
+.card .cmp.in{background:var(--mint)}
+.mini{font-size:.72rem;color:var(--mute)}
 footer{max-width:68rem;margin:0 auto;padding:0 1rem 2rem;color:var(--mute);font-size:.76rem;line-height:1.7}
 footer a{color:var(--main)}
 @media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}.hero h1{font-size:1.9rem}}
@@ -115,11 +134,12 @@ footer a{color:var(--main)}
 <nav class="tabs"><div class="wrap">
   <button class="tab on" data-t="year" type="button">📅 연도별</button>
   <button class="tab" data-t="idol" type="button">🎤 아이돌</button>
+  <button class="tab" data-t="bb" type="button">⚾ 프로야구</button>
   <button class="tab" data-t="cmp" type="button">⚖️ 나이 비교</button>
 </div></nav>
 <main class="wrap" id="main"></main>
 <footer>
-  인물 정보는 <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>에서 불러와요. 사진 오른쪽 아래 ⓘ를 누르면 원본과 이용 조건을 볼 수 있어요.
+  프로야구 선수 정보와 사진은 KBO 공식 홈페이지 자료예요. 인물 정보는 <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>에서 불러와요. 사진 오른쪽 아래 ⓘ를 누르면 원본과 이용 조건을 볼 수 있어요.
   위키 기준이라 일부 인물이나 멤버, 생일이 빠졌거나 틀릴 수 있고, 월·일이 없는 인물은 출생연도로만 나이를 계산해요. 재미로 보는 앱이며 공식 자료가 아니에요.
 </footer>
 <script>
@@ -129,6 +149,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NOW=new Date(),TY=NOW.getFullYear();
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('sa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sa_'+k,JSON.stringify(v))}catch(e){}}};
 const CAT={e:'🎬',s:'⚽',b:'💼'};
+let BB=null,BBN=[],bbTeam=LS.get('team','NC'),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
+const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
+const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
 let PEOPLE={},GROUPS=[],tab=LS.get('tab','year'),myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,tray=LS.get('tray',[]);
 const photo=(im,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(im)+'?width='+(w||240);
 const fileUrl=im=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.replace(/ /g,'_'));
@@ -139,17 +162,27 @@ const birthText=p=>{const {y,m,d}=parse(p.b);return p.x===0?y+'년생':y+'.'+Str
 const ageText=p=>p.d?'향년 '+ageNow(p)+'세':(p.x===0?'약 ':'만 ')+ageNow(p)+'세';
 const vsMe=p=>{if(!myY)return '';const diff=yearOf(p)-myY;if(diff===0)return '<div class="vs same">나와 동갑!</div>';return diff<0?'<div class="vs old">나보다 '+(-diff)+'살 많아요</div>':'<div class="vs young">나보다 '+diff+'살 어려요</div>'};
 const initial=n=>esc(String(n).trim()[0]||'?');
-const imgTag=(p,w)=>p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
+const imgTag=(p,w)=>p.ph?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
+const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
+const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:p.i?KIMG+'person/middle/2026/'+p.i+'.jpg':'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i});
 function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),c=$('#myClr');if(myY){t.hidden=false;c.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{t.hidden=true;c.hidden=true}$('#mySel').value=myY||'';render()}
 function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 
 /* ===== 연도별 ===== */
-function card(p){return `<div class="card"><div class="ph"><div class="ini">${initial(p.n)}</div>${imgTag(p,260)}<span class="cat" title="${p.c==='e'?'연예':p.c==='s'?'스포츠':'기업'}">${CAT[p.c]}</span>${p.k?'<span class="kr">한국</span>':''}${p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
+const srcLink=p=>p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
+function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':CAT[p.c]}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${srcLink(p)}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
  <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}</div></div>`}
+function bindCmp(root){root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.cmp;if(tray.includes(id)){tray=tray.filter(x=>x!==id)}else if(tray.length<8)tray.push(id);else{b.textContent='최대 8명';return}LS.set('tray',tray);b.classList.toggle('in',tray.includes(id));b.textContent=tray.includes(id)?'✓ 담김':'⚖️ 비교'})}
+function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];const push=p=>{if(seen.has(p.i))return;seen.add(p.i);out.push(p)};
+  for(const l of Object.values(PEOPLE))for(const p of l)if(p.n.toLowerCase().includes(L)||(p.e&&p.e.toLowerCase().includes(L)))push(p);
+  for(const g of GROUPS)for(const m of g.m)if(m.n.toLowerCase().includes(L)||(m.e&&m.e.toLowerCase().includes(L))||(m.p&&m.p.toLowerCase().includes(L)))push({i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,c:'e',k:1,r:g.n+' 멤버'});
+  for(const p of BBN)if(p.n.toLowerCase().includes(L))push(p);
+  const rank=p=>p.n.toLowerCase()===L?0:p.n.toLowerCase().startsWith(L)?1:2;return out.sort((a,b)=>rank(a)-rank(b)).slice(0,90)}
 function renderYear(){
   const main=$('#main');const startOpts=Array.from({length:56},(_,i)=>1950+i);
-  let h=`<div class="bar"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
+  if(yQ){const res=searchAll(yQ);main.innerHTML=`<div class="bar"><div class="sbox"><input id="yq" type="search" value="${esc(yQ)}" placeholder="이름으로 찾기 (인물·아이돌·프로야구 선수)" autocomplete="off"><button id="yqx" type="button" aria-label="지우기">✕</button></div><span class="mini">검색 결과 ${res.length}명${res.length>=90?' (상위 90명만)':''}</span></div><div class="grid">${res.map(card).join('')||'<div class="empty">검색 결과가 없어요</div>'}</div>`;bindYq();bindCmp(main);return}
+  let h=`<div class="bar"><div class="sbox"><input id="yq" type="search" placeholder="이름으로 찾기 (인물·아이돌·프로야구 선수)" autocomplete="off"></div></div><div class="bar"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
    ${[['all','전체'],['k','🇰🇷 한국'],['g','🌏 해외']].map(([v,n])=>`<button class="chip ${fReg===v?'on':''}" data-r="${v}" type="button">${n}</button>`).join('')}
    ${[['all','모든 분야'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']].map(([v,n])=>`<button class="chip ${fCat===v?'on':''}" data-c="${v}" type="button">${n}</button>`).join('')}</div>
    <div class="dec">${[1950,1960,1970,1980,1990,2000].filter(d=>d+9>=startY).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div>`;
@@ -160,12 +193,41 @@ function renderYear(){
     h+=`<section class="ysec" id="y${y}"><div class="yh"><b>${y}년생</b><span>올해 만 ${TY-y-1}~${TY-y}세</span>${y===myY?'<em>나와 동갑</em>':myY?`<em style="background:#EAE5FF;color:var(--main)">${y<myY?(myY-y)+'살 위':(y-myY)+'살 아래'}</em>`:''}</div><div class="grid">${list.map(card).join('')}</div></section>`}
   if(!shown)h+='<div class="empty">조건에 맞는 인물이 없어요. 필터를 바꿔 보세요.</div>';
   main.innerHTML=h;
-  $('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);renderYear()};
+  bindYq();$('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);renderYear()};
   main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fReg=b.dataset.r;renderYear()});
   main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;renderYear()});
   main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const el=document.getElementById('y'+b.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 }
 
+function bindYq(){const i=$('#yq');if(!i)return;let t;i.oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{const had=!!yQ;yQ=v;if(v||had){renderYear();const n=$('#yq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},250)};const x=$('#yqx');if(x)x.onclick=()=>{yQ='';renderYear()}}
+/* ===== 프로야구 ===== */
+function bbList(){let l=BBN.slice();if(bbTeam!=='all')l=l.filter(p=>p.t===bbTeam);if(bbPos!=='all')l=l.filter(p=>p.pos===bbPos);if(bbQ)l=l.filter(p=>p.n.includes(bbQ));if(bbSame&&myY)l=l.filter(p=>yearOf(p)===myY);
+  l.sort(bbSort==='old'?(a,b)=>a.b<b.b?-1:a.b>b.b?1:0:bbSort==='young'?(a,b)=>a.b<b.b?1:a.b>b.b?-1:0:bbSort==='no'?(a,b)=>(+a.no||999)-(+b.no||999):(a,b)=>a.n.localeCompare(b.n,'ko'));return l}
+function renderBB(){
+  const main=$('#main');if(!BB){main.innerHTML='<div class="empty">프로야구 선수 정보를 불러오지 못했어요.</div>';return}
+  const teams=[{c:'NC',s:'NC'}].concat(BB.teams.filter(t=>t.c!=='NC'));
+  const l=bbList();const tm=bbTeam==='all'?null:BB.teams.find(t=>t.c===bbTeam);const col=tm?TCOL[tm.c]:'#6C4DFF';
+  const ages=l.map(p=>TY-yearOf(p));const avg=ages.length?ages.reduce((a,b)=>a+b,0)/ages.length:0;
+  const pcount=['투수','포수','내야수','외야수'].map(k=>k+' '+l.filter(p=>p.pos===k).length).join(' · ');
+  const old=l.slice().sort((a,b)=>a.b<b.b?-1:1)[0],yg=l.slice().sort((a,b)=>a.b<b.b?1:-1)[0];
+  const same=myY?l.filter(p=>yearOf(p)===myY).length:0;
+  let h=`<div class="tchips">${teams.map(t=>`<button class="tchip ${bbTeam===t.c?'on':''}" data-tm="${t.c}" type="button" style="${bbTeam===t.c?'background:'+TCOL[t.c]:''}"><img src="${KIMG}emblem/regular/2026/emblem_${t.c}.png" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">${esc(t.s)}${t.c==='NC'?'<span class="fav">우리 팀</span>':''}</button>`).join('')}<button class="tchip ${bbTeam==='all'?'on':''}" data-tm="all" type="button" style="${bbTeam==='all'?'background:#6C4DFF':''};padding-left:.8rem">전체 구단</button></div>
+  <div class="bbh" style="background:linear-gradient(135deg,${col},${col}CC)"><h2>${tm?`<img src="${KIMG}emblem/regular/2026/emblem_${tm.c}.png" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">${esc(tm.n)}${tm.c==='NC'?' ⭐':''}`:'⚾ KBO 전체 구단'}</h2><p>${l.length}명 · ${pcount} · KBO 선수 조회 기준 (2026 시즌 등록 선수, 퓨처스 포함)</p>
+   <div class="stats">${avg?`<div class="stat">평균 나이<b>${avg.toFixed(1)}세</b>출생연도 기준</div>`:''}${old?`<div class="stat">최고참<b>${esc(old.n)}</b>${esc(birthText(old))}</div>`:''}${yg?`<div class="stat">막내<b>${esc(yg.n)}</b>${esc(birthText(yg))}</div>`:''}${myY?`<div class="stat">나와 동갑<b>${same}명</b>${myY}년생</div>`:''}</div></div>
+  <div class="bar"><div class="sbox"><input id="bq" type="search" value="${esc(bbQ)}" placeholder="선수 이름 검색" autocomplete="off"><button id="bqx" type="button" aria-label="지우기">✕</button></div>
+   <select id="bsort"><option value="old" ${bbSort==='old'?'selected':''}>나이 많은 순</option><option value="young" ${bbSort==='young'?'selected':''}>나이 어린 순</option><option value="no" ${bbSort==='no'?'selected':''}>등번호 순</option><option value="name" ${bbSort==='name'?'selected':''}>이름 순</option></select>
+   ${['all','투수','포수','내야수','외야수'].map(v=>`<button class="chip ${bbPos===v?'on':''}" data-bp="${v}" type="button">${v==='all'?'모든 포지션':v}</button>`).join('')}${myY?`<button class="chip ${bbSame?'on':''}" id="bsame" type="button">⭐ 나와 동갑만</button>`:''}</div>
+  <div class="grid">${l.map(card).join('')||'<div class="empty">조건에 맞는 선수가 없어요</div>'}</div>
+  <p class="note">선수 정보와 사진은 KBO 공식 홈페이지(koreabaseball.com)의 선수 조회 자료예요. 2군(퓨처스)과 육성선수까지 포함되고, 군 복무 중인 선수나 시즌 중 이동·방출은 바로 반영되지 않을 수 있어요. 사진의 저작권은 KBO와 각 구단에 있고 재미용으로만 불러와 보여줘요.</p>`;
+  main.innerHTML=h;
+  main.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{bbTeam=b.dataset.tm;LS.set('team',bbTeam);renderBB();window.scrollTo({top:0})});
+  main.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{bbPos=b.dataset.bp;renderBB()});
+  const bs=$('#bsame');if(bs)bs.onclick=()=>{bbSame=!bbSame;renderBB()};
+  $('#bsort').onchange=e=>{bbSort=e.target.value;renderBB()};
+  let t;$('#bq').oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{bbQ=v;renderBB();const n=$('#bq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+  $('#bqx').onclick=()=>{bbQ='';renderBB()};
+  bindCmp(main);
+}
 /* ===== 아이돌 ===== */
 function memLabel(m){return m.p&&m.p!==m.n&&!/^[A-Za-z\s.\-]+$/.test(m.n)?`${m.n} (${m.p})`:m.n}
 function mAge(m){return ageNow(m)}
@@ -195,7 +257,7 @@ function renderGroup(g){
 
 /* ===== 나이 비교 ===== */
 let INDEX=[];
-function buildIndex(){const seen=new Set();INDEX=[];for(const l of Object.values(PEOPLE))for(const p of l)if(!seen.has(p.i)){seen.add(p.i);INDEX.push({...p,src:'p'})}for(const g of GROUPS)for(const m of g.m)if(!seen.has(m.i)){seen.add(m.i);INDEX.push({i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,r:g.n+' 멤버',c:'e',k:1,src:'i'})}}
+function buildIndex(){const seen=new Set();INDEX=[];for(const l of Object.values(PEOPLE))for(const p of l)if(!seen.has(p.i)){seen.add(p.i);INDEX.push({...p,src:'p'})}for(const g of GROUPS)for(const m of g.m)if(!seen.has(m.i)){seen.add(m.i);INDEX.push({i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,r:g.n+' 멤버',c:'e',k:1,src:'i'})}for(const p of BBN)INDEX.push(p)}
 function diffText(a,b){ // a가 b보다
   const da=parse(a.b),db=parse(b.b);let dy=da.y-db.y;if(a.x===0||b.x===0){return dy===0?'동갑':(dy<0?(-dy)+'살 많음':dy+'살 어림')}
   const ta=new Date(a.b).getTime(),tb=new Date(b.b).getTime();const days=Math.round((tb-ta)/864e5);if(days===0)return '생일이 같아요';
@@ -213,10 +275,10 @@ function renderCmp(){
   draw('');drawTray();$('#cq').oninput=e=>draw(e.target.value.trim());
 }
 
-function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else renderCmp()}
+function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else if(tab==='bb')renderBB();else renderCmp()}
 (async function init(){
   initMy();
-  try{const [p,g]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json())]);PEOPLE=p;GROUPS=g;buildIndex();render()}
+  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];buildIndex();render()}
   catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
 })();
 </script>
