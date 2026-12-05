@@ -156,6 +156,29 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .mylist{margin-top:.8rem;border-top:1px dashed var(--line);padding-top:.6rem;font-size:.85rem}
 .mylist div{display:flex;justify-content:space-between;align-items:center;padding:.2rem 0}
 .mylist button{border:0;background:#FFE3EE;color:#C2185B;border-radius:.6rem;padding:.1rem .5rem;font-size:.75rem}
+.favstrip{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.favstrip:empty{display:none}
+.favstrip b{font-size:.85rem}
+.fchip{display:flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:.2rem .7rem .2rem .25rem;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.fchip .av{width:1.9rem;height:1.9rem;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--main),var(--main2));flex:none;box-shadow:0 0 0 2px #FF5FA2}
+.fchip .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.fchip .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.8rem}
+.fchip small{color:var(--mute);font-weight:600}
+.tabs .wrap{overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:.6rem .7rem}
+.card.love{box-shadow:0 0 0 3px #FF5FA2,0 10px 26px rgba(255,95,162,.38)}
+.card.fav:not(.love){box-shadow:0 0 0 2px #FFC83D,var(--shadow)}
+.stk{position:absolute;left:.4rem;top:1.95rem;z-index:3;background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:999px;padding:.12rem .55rem;font-size:.72rem;font-weight:900;box-shadow:0 3px 8px rgba(255,95,162,.5);transform:rotate(-6deg);animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.fvb{position:absolute;right:.4rem;bottom:1.95rem;display:flex;flex-direction:column;gap:.3rem;z-index:3}
+.fvb button{width:1.9rem;height:1.9rem;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1rem;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.2);padding:0}
+.fvb button.on{background:#FF5FA2;color:#fff}
+.fvb button[data-fv=star].on{background:#FFC83D}
+.mine{top:3.5rem!important}
+.favh{background:linear-gradient(135deg,#fff,#FFE9F3);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
+.favh h2{margin:0 0 .3rem;font-size:1.2rem}
+.favsec{margin:1rem 0 .4rem;font-size:1.05rem;font-weight:900}
 footer{max-width:68rem;margin:0 auto;padding:0 1rem 2rem;color:var(--mute);font-size:.76rem;line-height:1.7}
 footer a{color:var(--main)}
 @media (min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}.hero h1{font-size:1.9rem}}
@@ -167,12 +190,13 @@ footer a{color:var(--main)}
   <p>내 동갑은 누구? 연예인·스포츠 스타·아이돌·프로야구 선수 나이를 재미로 비교해 보세요</p>
   <div class="my"><label for="mySel">내 출생연도</label><select id="mySel"></select><span class="tag" id="myTag" hidden></span><button class="clr" id="myClr" type="button" hidden>지우기</button></div>
   <div class="my" style="margin-top:.55rem"><button class="addp" id="addP" type="button">➕ 인물 추가</button><span class="eng"><label for="engSel">카드를 누르면</label><select id="engSel"><option value="naver">네이버 이미지</option><option value="google">구글 이미지</option></select><label for="engSel">검색이 열려요</label></span></div>
-</div></header>
+<div id="favStrip" class="favstrip"></div></div></header>
 <nav class="tabs"><div class="wrap">
   <button class="tab on" data-t="year" type="button">📅 연도별</button>
   <button class="tab" data-t="idol" type="button">🎤 아이돌</button>
-  <button class="tab" data-t="bb" type="button">⚾ 프로야구</button>
-  <button class="tab" data-t="cmp" type="button">⚖️ 나이 비교</button>
+  <button class="tab" data-t="bb" type="button">⚾ 야구</button>
+  <button class="tab" data-t="cmp" type="button">⚖️ 비교</button>
+  <button class="tab" data-t="fav" type="button">💖 내 목록</button>
 </div></nav>
 <main class="wrap" id="main"></main>
 <footer>
@@ -187,6 +211,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NOW=new Date(),TY=NOW.getFullYear();
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('sa_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sa_'+k,JSON.stringify(v))}catch(e){}}};
 const CAT={e:'🎬',s:'⚽',b:'💼'};
+let FAV=LS.get('fav',null)||{love:[],star:[],seeded:false};
+const isLove=id=>FAV.love.includes(id),isStar=id=>FAV.star.includes(id);
 let CUSTOM=LS.get('custom',[]),ENG=LS.get('eng','naver');
 let BB=null,BBN=[],bbTeam=LS.get('team','NC'),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
 const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
@@ -210,6 +236,9 @@ const gmatch=(g,q)=>nmatch(g.n,q)||(g.a||[]).some(a=>nmatch(a,q));
 const imgQ=p=>p.bb?p.n+' '+tShort(p.t)+' 야구':(p.r&&/ 멤버$/.test(p.r)?p.n+' '+p.r.replace(/ 멤버$/,''):(p.n+' '+((p.r||'').split(' · ')[0]||'')).trim());
 function openImg(q){const u=ENG==='google'?'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q):'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(q);window.open(u,'_blank','noopener')}
 document.addEventListener('click',e=>{if(e.target.closest('a,button,select,input,dialog'))return;const el=e.target.closest('[data-q]');if(el)openImg(el.dataset.q)});
+function setFav(kind,id){const a=FAV[kind];const i=a.indexOf(id);const on=i<0;if(on)a.unshift(id);else a.splice(i,1);LS.set('fav',FAV);return on}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b)return;e.stopPropagation();const id=b.dataset.id,kind=b.dataset.fv;const on=setFav(kind,id);const p=PMAP.get(id);toast((on?(kind==='love'?'💖 최애에 담았어요 ':'⭐ 즐겨찾기에 담았어요 '):(kind==='love'?'최애에서 뺐어요 ':'즐겨찾기에서 뺐어요 '))+(p?p.n:''));refreshFav(id)});
+function refreshFav(id){document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;c.classList.toggle('love',isLove(id));c.classList.toggle('fav',isStar(id));const ph=c.querySelector('.ph');const stk=ph.querySelector('.stk');if(isLove(id)&&!stk)ph.insertAdjacentHTML('beforeend','<span class="stk">💖 최애</span>');if(!isLove(id)&&stk)stk.remove();const l=ph.querySelector('[data-fv=love]'),s=ph.querySelector('[data-fv=star]');if(l){l.classList.toggle('on',isLove(id));l.textContent=isLove(id)?'💖':'🤍'}if(s){s.classList.toggle('on',isStar(id));s.textContent=isStar(id)?'⭐':'☆'}});renderFavStrip();if(tab==='fav')renderFav()}
 const initial=n=>esc(String(n).trim()[0]||'?');
 const imgTag=(p,w)=>p.ph?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
 const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
@@ -219,15 +248,16 @@ function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 �
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 
 /* ===== 신규 인물 추가 ===== */
-let TL={},expanded={};
+let TL={},expanded={},PMAP=new Map();
 function buildTL(){TL={};const idx=new Map();const push=p=>{const y=+p.b.slice(0,4);(TL[y]=TL[y]||[]).push(p);idx.set(p.i,p)};
   for(const [y,l] of Object.entries(PEOPLE))for(const p of l)push({...p});
   const extra=[];for(const g of GROUPS)for(const m of g.m){const ex=idx.get(m.i);if(ex){(ex.g=ex.g||[]).push(g.n);continue}const y=+m.b.slice(0,4);let o=idx.get(m.i+'_idol');if(o){o.g.push(g.n);continue}o={i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,c:'e',k:1,r:g.n+' 멤버',g:[g.n],idolOnly:1};idx.set(m.i+'_idol',o);extra.push(o)}
   for(const o of extra){o.r=o.g.join(', ')+' 멤버';push(o)}
   for(const p of BBN)push(p);
+  PMAP=new Map();for(const l of Object.values(TL))for(const p of l)PMAP.set(p.i,p);
   for(const l of Object.values(TL))l.sort((a,b)=>(b.my?1:0)-(a.my?1:0)||((a.bb?2:a.idolOnly?1:0)-(b.bb?2:b.idolOnly?1:0)))}
 function mergeCustom(){for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].my)l.splice(i,1);for(const c of CUSTOM){const y=+c.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...c,my:1})}}
-function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildTL();buildIndex()}
+function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildTL();buildIndex();renderFavStrip()}
 function bindDel(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.del;const p=CUSTOM.find(c=>c.i===id);if(p&&confirm(p.n+' 님을 내 목록에서 지울까요?')){CUSTOM=CUSTOM.filter(c=>c.i!==id);saveCustom();render()}})}
 const guessCat=t=>/축구|야구|농구|배구|골프|테니스|수영|선수|스포츠|athlete|player|footballer|swimmer|boxer|golfer|coach/i.test(t)?'s':/기업|사업|경영|창업|CEO|founder|entrepreneur|businessp/i.test(t)?'b':'e';
 async function wdFind(name){
@@ -273,7 +303,9 @@ const photo_=(im,w)=>photo(im,w);
 let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#1F1B3A;color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;z-index:99;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2300)}
 /* ===== 연도별 ===== */
 const srcLink=p=>p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
-function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card" data-q="${esc(imgQ(p))}" title="누르면 이미지 검색"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${srcLink(p)}${p.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
+const fvHtml=id=>`${isLove(id)?'<span class="stk">💖 최애</span>':''}<span class="fvb"><button data-fv="love" data-id="${esc(id)}" class="${isLove(id)?'on':''}" type="button" aria-label="최애" title="최애">${isLove(id)?'💖':'🤍'}</button><button data-fv="star" data-id="${esc(id)}" class="${isStar(id)?'on':''}" type="button" aria-label="즐겨찾기" title="즐겨찾기">${isStar(id)?'⭐':'☆'}</button></span>`;
+const favCls=id=>(isLove(id)?' love':'')+(isStar(id)?' fav':'');
+function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card${favCls(p.i)}" data-id="${esc(p.i)}" data-q="${esc(imgQ(p))}" title="누르면 이미지 검색"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${fvHtml(p.i)}${srcLink(p)}${p.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
  <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}</div></div>`}
 function bindCmp(root){root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.cmp;if(tray.includes(id)){tray=tray.filter(x=>x!==id)}else if(tray.length<8)tray.push(id);else{b.textContent='최대 8명';return}LS.set('tray',tray);b.classList.toggle('in',tray.includes(id));b.textContent=tray.includes(id)?'✓ 담김':'⚖️ 비교'})}
 function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];const push=p=>{if(seen.has(p.i))return;seen.add(p.i);out.push(p)};
@@ -305,6 +337,15 @@ function renderYear(){
 }
 
 function bindYq(){const i=$('#yq');if(!i)return;let t;i.oninput=e=>{clearTimeout(t);const v=e.target.value.trim();t=setTimeout(()=>{const had=!!yQ;yQ=v;if(v||had){renderYear();const n=$('#yq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},250)};const x=$('#yqx');if(x)x.onclick=()=>{yQ='';renderYear()}}
+function seedFav(){if(FAV.seeded)return;const a=BBN.find(p=>p.n==='김주원'&&p.t==='NC');const g=GROUPS.find(x=>x.n==='TWS');const d=g&&g.m.find(m=>m.n==='도훈');[a&&a.i,d&&d.i].filter(Boolean).forEach(id=>{if(!FAV.love.includes(id))FAV.love.push(id)});FAV.seeded=true;LS.set('fav',FAV)}
+function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);el.innerHTML=l.length?'<b>💖 내 최애</b>'+l.map(p=>'<span class="fchip" data-q="'+esc(imgQ(p))+'" title="누르면 이미지 검색"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span>'+esc(p.n)+'<small>'+esc((p.bb?tShort(p.t):(p.g?p.g[0]:(p.r||'')).split(' · ')[0]))+' · '+esc(ageText(p))+'</small></span>').join(''):''}
+function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean),S=FAV.star.map(id=>PMAP.get(id)).filter(Boolean);
+  const sorted=L.slice().sort((a,b)=>a.b<b.b?-1:1);
+  const gaps=sorted.length>=2?'<div class="stats">'+sorted.map((p,i)=>'<div class="stat">'+esc(p.n)+'<b>'+esc(birthText(p))+'</b>'+(i===0?'최연장':(yearOf(p)-yearOf(sorted[0]))+'살 어려요')+(myY?' · '+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많아요':'나보다 '+(yearOf(p)-myY)+'살 어려요'):'')+'</div>').join('')+'</div>':'';
+  main.innerHTML=`<div class="favh"><h2>💖 내 최애</h2><p class="mini">카드의 🤍를 누르면 최애, ☆를 누르면 즐겨찾기에 담겨요. 이 기기에 저장돼요.</p>${L.length?gaps:''}</div>
+  ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:'<div class="empty">아직 최애가 없어요. 어느 카드든 🤍를 눌러 보세요</div>'}
+  <div class="favsec">⭐ 즐겨찾기 (${S.length})</div>
+  ${S.length?`<div class="grid">${S.map(card).join('')}</div>`:'<div class="empty" style="padding:1rem">☆를 눌러 담아 두면 여기에 모여요</div>'}`}
 /* ===== 프로야구 ===== */
 function bbList(){let l=BBN.slice();if(bbTeam!=='all')l=l.filter(p=>p.t===bbTeam);if(bbPos!=='all')l=l.filter(p=>p.pos===bbPos);if(bbQ)l=l.filter(p=>nmatch(p.n,bbQ));if(bbSame&&myY)l=l.filter(p=>yearOf(p)===myY);
   l.sort(bbSort==='old'?(a,b)=>a.b<b.b?-1:a.b>b.b?1:0:bbSort==='young'?(a,b)=>a.b<b.b?1:a.b>b.b?-1:0:bbSort==='no'?(a,b)=>(+a.no||999)-(+b.no||999):(a,b)=>a.n.localeCompare(b.n,'ko'));return l}
@@ -354,7 +395,7 @@ function renderGroup(g){
   <div class="gh"><h2>${esc(g.n)}</h2><p>멤버 ${mem.length}명${inc?' · '+inc+'년 데뷔':''} · 나이 순서로 정렬했어요</p>
    <div class="stats"><div class="stat">맏이<b>${esc(oldest.n)}</b>${esc(birthText(oldest))}</div><div class="stat">막내<b>${esc(young.n)}</b>${esc(birthText(young))}</div><div class="stat">맏이와 막내 차이<b>${yearOf(young)-yearOf(oldest)}살</b>${yearOf(young)===yearOf(oldest)?'모두 동갑':''}</div>${avg?`<div class="stat">현재 평균 나이<b>약 ${avg.toFixed(1)}세</b>생존 멤버 기준</div>`:''}${same.length?`<div class="stat">동갑 멤버<b>${same.map(a=>a.length+'명').join(' · ')}</b>${same.map(a=>yearOf(a[0])+'년생').join(', ')}</div>`:''}</div></div>
   <div class="ladder">${Object.keys(byYear).sort().map(y=>`<div class="col"><h4>${y}</h4>${byYear[y].map(m=>`<span class="av" data-q="${esc(m.n+' '+g.n)}" style="cursor:pointer" title="${esc(memLabel(m))} · 누르면 이미지 검색"><i>${initial(m.n)}</i>${imgTag(m,120)}</span>`).join('')}<small>${byYear[y].map(m=>esc(m.n)).join(', ')}</small></div>`).join('')}</div>
-  <div class="grid">${mem.map((m,i)=>{const gap=yearOf(m)-yearOf(oldest);const debut=inc?inc-yearOf(m):null;return `<div class="card" data-q="${esc(m.n+' '+g.n)}" title="누르면 이미지 검색"><div class="ph"><div class="ini">${initial(m.n)}</div>${imgTag(m,260)}<span class="rank">${i+1}</span>${m.im?`<a class="src" href="${fileUrl(m.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
+  <div class="grid">${mem.map((m,i)=>{const gap=yearOf(m)-yearOf(oldest);const debut=inc?inc-yearOf(m):null;return `<div class="card${favCls(m.i)}" data-id="${esc(m.i)}" data-q="${esc(m.n+' '+g.n)}" title="누르면 이미지 검색"><div class="ph"><div class="ini">${initial(m.n)}</div>${imgTag(m,260)}<span class="rank">${i+1}</span>${fvHtml(m.i)}${m.im?`<a class="src" href="${fileUrl(m.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:''}</div>
    <div class="info"><div class="nm">${esc(memLabel(m))}</div><div class="rl">${i===0?'맏이':(i===mem.length-1?'막내':(i+1)+'번째')+(gap?' · 맏이보다 '+gap+'살 어려요':' · 맏이와 동갑')}</div><div class="ag">${esc(birthText(m))}<br><small>${esc(ageText(m))}${debut!=null&&debut>0&&debut<45?' · 데뷔 때 '+debut+'세':''}</small></div>${vsMe(m)}</div></div>`}).join('')}</div>
   <p class="note">순번은 생일이 빠른 순서(맏이=1)예요. 월·일 정보가 없는 멤버는 출생연도로만 순서를 잡아 같은 해생끼리 순서가 틀릴 수 있어요. 나이 차이는 출생연도 기준이에요.</p>`;
   $('#bk').onclick=()=>{openGroup=null;renderIdol()};
@@ -380,11 +421,11 @@ function renderCmp(){
   draw('');drawTray();$('#cq').oninput=e=>draw(e.target.value.trim());
 }
 
-function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else if(tab==='bb')renderBB();else renderCmp()}
+function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}if(tab==='year')renderYear();else if(tab==='idol')renderIdol();else if(tab==='bb')renderBB();else if(tab==='fav')renderFav();else renderCmp()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
   initMy();$('#engSel').value=ENG;$('#engSel').onchange=e=>{ENG=e.target.value;LS.set('eng',ENG)};$('#addP').onclick=()=>openAdd(yQ||'');
-  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildTL();buildIndex();render()}
+  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildTL();seedFav();buildIndex();renderFavStrip();render()}
   catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
 })();
 </script>
