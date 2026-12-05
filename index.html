@@ -191,7 +191,7 @@ let CUSTOM=LS.get('custom',[]),ENG=LS.get('eng','naver');
 let BB=null,BBN=[],bbTeam=LS.get('team','NC'),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
 const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
 const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
-let PEOPLE={},GROUPS=[],tab=LS.get('tab','year'),myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,tray=LS.get('tray',[]);
+let PEOPLE={},GROUPS=[],tab=LS.get('tab','year'),myY=LS.get('my',0),startY=LS.get('start',1970),fReg='all',fCat='all',openGroup=null,gSort=LS.get('gsort','pop'),tray=LS.get('tray',[]);
 const photo=(im,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(im)+'?width='+(w||240);
 const fileUrl=im=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(im.replace(/ /g,'_'));
 const parse=b=>{const [y,m,d]=b.split('-').map(Number);return {y,m,d}};
@@ -219,8 +219,15 @@ function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 �
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 
 /* ===== 신규 인물 추가 ===== */
+let TL={},expanded={};
+function buildTL(){TL={};const idx=new Map();const push=p=>{const y=+p.b.slice(0,4);(TL[y]=TL[y]||[]).push(p);idx.set(p.i,p)};
+  for(const [y,l] of Object.entries(PEOPLE))for(const p of l)push({...p});
+  const extra=[];for(const g of GROUPS)for(const m of g.m){const ex=idx.get(m.i);if(ex){(ex.g=ex.g||[]).push(g.n);continue}const y=+m.b.slice(0,4);let o=idx.get(m.i+'_idol');if(o){o.g.push(g.n);continue}o={i:m.i,n:m.n,e:m.e,b:m.b,d:m.d,im:m.im,x:m.x,c:'e',k:1,r:g.n+' 멤버',g:[g.n],idolOnly:1};idx.set(m.i+'_idol',o);extra.push(o)}
+  for(const o of extra){o.r=o.g.join(', ')+' 멤버';push(o)}
+  for(const p of BBN)push(p);
+  for(const l of Object.values(TL))l.sort((a,b)=>(b.my?1:0)-(a.my?1:0)||((a.bb?2:a.idolOnly?1:0)-(b.bb?2:b.idolOnly?1:0)))}
 function mergeCustom(){for(const l of Object.values(PEOPLE))for(let i=l.length-1;i>=0;i--)if(l[i].my)l.splice(i,1);for(const c of CUSTOM){const y=+c.b.slice(0,4);(PEOPLE[y]=PEOPLE[y]||[]).unshift({...c,my:1})}}
-function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildIndex()}
+function saveCustom(){LS.set('custom',CUSTOM);mergeCustom();buildTL();buildIndex()}
 function bindDel(root){root.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.del;const p=CUSTOM.find(c=>c.i===id);if(p&&confirm(p.n+' 님을 내 목록에서 지울까요?')){CUSTOM=CUSTOM.filter(c=>c.i!==id);saveCustom();render()}})}
 const guessCat=t=>/축구|야구|농구|배구|골프|테니스|수영|선수|스포츠|athlete|player|footballer|swimmer|boxer|golfer|coach/i.test(t)?'s':/기업|사업|경영|창업|CEO|founder|entrepreneur|businessp/i.test(t)?'b':'e';
 async function wdFind(name){
@@ -266,7 +273,7 @@ const photo_=(im,w)=>photo(im,w);
 let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#1F1B3A;color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;z-index:99;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2300)}
 /* ===== 연도별 ===== */
 const srcLink=p=>p.bb?`<a class="src" href="https://www.koreabaseball.com/Record/Player/${p.pos==='투수'?'Pitcher':'Hitter'}Detail/Basic.aspx?playerId=${p.kid}" target="_blank" rel="noopener" aria-label="KBO 선수 페이지">ⓘ</a>`:(p.im?`<a class="src" href="${fileUrl(p.im)}" target="_blank" rel="noopener" aria-label="사진 출처와 이용 조건">ⓘ</a>`:'');
-function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card" data-q="${esc(imgQ(p))}" title="누르면 이미지 검색"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':CAT[p.c]}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${srcLink(p)}${p.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
+function card(p){const col=p.bb?TCOL[p.t]||'#333':'';return `<div class="card" data-q="${esc(imgQ(p))}" title="누르면 이미지 검색"><div class="ph"><div class="ini"${p.bb?` style="background:${col}"`:''}>${initial(p.n)}</div>${imgTag(p,260)}<span class="cat">${p.bb?'⚾':(p.g?'🎤':CAT[p.c])}</span>${p.bb?`<span class="tm" style="background:${col}">${esc(tShort(p.t))}</span>`:(p.k?'<span class="kr">한국</span>':'')}${srcLink(p)}${p.my?`<span class="mine">내가 추가</span><button class="del" data-del="${esc(p.i)}" type="button" aria-label="삭제">✕</button>`:''}${p.bb?`<button class="cmp ${tray.includes(p.i)?'in':''}" data-cmp="${p.i}" type="button">${tray.includes(p.i)?'✓ 담김':'⚖️ 비교'}</button>`:''}</div>
  <div class="info"><div class="nm">${esc(p.n)}</div><div class="rl">${esc(p.r||'')}</div><div class="ag">${esc(birthText(p))}<br><small>${esc(ageText(p))}</small></div>${vsMe(p)}</div></div>`}
 function bindCmp(root){root.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.cmp;if(tray.includes(id)){tray=tray.filter(x=>x!==id)}else if(tray.length<8)tray.push(id);else{b.textContent='최대 8명';return}LS.set('tray',tray);b.classList.toggle('in',tray.includes(id));b.textContent=tray.includes(id)?'✓ 담김':'⚖️ 비교'})}
 function searchAll(q){const L=q.toLowerCase();const seen=new Set();const out=[];const push=p=>{if(seen.has(p.i))return;seen.add(p.i);out.push(p)};
@@ -281,18 +288,19 @@ function renderYear(){
   if(yQ){const res=searchAll(yQ);main.innerHTML=`<div class="bar"><div class="sbox"><input id="yq" type="search" value="${esc(yQ)}" placeholder="이름·초성으로 찾기 (예: 김주원, ㄱㅈㅇ, 투어스)" autocomplete="off"><button id="yqx" type="button" aria-label="지우기">✕</button></div><span class="mini">검색 결과 ${res.length}명${res.length>=90?' (상위 90명만)':''}</span></div><div class="grid">${res.map(card).join('')||`<div class="empty">'${esc(yQ)}' 검색 결과가 없어요<br><br><button class="chip on" id="addMiss" type="button">➕ '${esc(yQ)}' 새로 추가하기</button></div>`}</div>`;bindYq();bindCmp(main);bindDel(main);const am=$('#addMiss');if(am)am.onclick=()=>openAdd(yQ);return}
   let h=`<div class="bar"><div class="sbox"><input id="yq" type="search" placeholder="이름·초성으로 찾기 (예: 김주원, ㄱㅈㅇ, 투어스)" autocomplete="off"></div></div><div class="bar"><label for="stSel"><b>시작 연도</b></label><select id="stSel">${startOpts.map(y=>`<option value="${y}" ${y===startY?'selected':''}>${y}년생부터</option>`).join('')}</select>
    ${[['all','전체'],['k','🇰🇷 한국'],['g','🌏 해외']].map(([v,n])=>`<button class="chip ${fReg===v?'on':''}" data-r="${v}" type="button">${n}</button>`).join('')}
-   ${[['all','모든 분야'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']].map(([v,n])=>`<button class="chip ${fCat===v?'on':''}" data-c="${v}" type="button">${n}</button>`).join('')}</div>
-   <div class="dec">${[1950,1960,1970,1980,1990,2000].filter(d=>d+9>=startY).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div>`;
+   ${[['all','모든 분야'],['e','🎬 연예'],['idol','🎤 아이돌'],['s','⚽ 스포츠'],['bb','⚾ 프로야구'],['b','💼 기업인']].map(([v,n])=>`<button class="chip ${fCat===v?'on':''}" data-c="${v}" type="button">${n}</button>`).join('')}</div>
+   <div class="dec">${[1950,1960,1970,1980,1990,2000,2010].filter(d=>d+9>=startY&&(TL[d]||TL[d+1]||TL[d+2])).map(d=>`<button data-j="${Math.max(d,startY)}" type="button">${d}년대생</button>`).join('')}${myY&&myY>=startY?`<button data-j="${myY}" type="button" style="background:var(--sun);color:#4A3500">⭐ 내 연도(${myY})</button>`:''}</div>`;
   let shown=0;
-  const endY=Math.max(2009,...Object.keys(PEOPLE).map(Number));for(let y=startY;y<=endY;y++){
-    const list=(PEOPLE[y]||[]).filter(p=>(fReg==='all'||(fReg==='k'?p.k:!p.k))&&(fCat==='all'||p.c===fCat));
-    if(!list.length)continue;shown+=list.length;
-    h+=`<section class="ysec" id="y${y}"><div class="yh"><b>${y}년생</b><span>올해 만 ${TY-y-1}~${TY-y}세</span>${y===myY?'<em>나와 동갑</em>':myY?`<em style="background:#EAE5FF;color:var(--main)">${y<myY?(myY-y)+'살 위':(y-myY)+'살 아래'}</em>`:''}</div><div class="grid">${list.map(card).join('')}</div></section>`}
+  const endY=Math.max(2009,...Object.keys(TL).map(Number));for(let y=startY;y<=endY;y++){
+    const all=(TL[y]||[]).filter(p=>(fReg==='all'||(fReg==='k'?p.k:!p.k))&&(fCat==='all'||(fCat==='idol'?!!p.g:fCat==='bb'?!!p.bb:p.c===fCat)));
+    if(!all.length)continue;shown+=all.length;const LIM=fCat==='all'?36:200;const list=expanded[y]?all:all.slice(0,LIM);
+    h+=`<section class="ysec" id="y${y}"><div class="yh"><b>${y}년생</b><span>올해 만 ${TY-y-1}~${TY-y}세 · ${all.length}명</span>${y===myY?'<em>나와 동갑</em>':myY?`<em style="background:#EAE5FF;color:var(--main)">${y<myY?(myY-y)+'살 위':(y-myY)+'살 아래'}</em>`:''}</div><div class="grid">${list.map(card).join('')}</div>${all.length>list.length?`<button class="chip more" data-more="${y}" type="button" style="margin-top:.6rem">＋ ${all.length-list.length}명 더 보기</button>`:''}</section>`}
   if(!shown)h+='<div class="empty">조건에 맞는 인물이 없어요. 필터를 바꿔 보세요.</div>';
   main.innerHTML=h;
   bindYq();bindDel(main);$('#stSel').onchange=e=>{startY=+e.target.value;LS.set('start',startY);renderYear()};
   main.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fReg=b.dataset.r;renderYear()});
   main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;renderYear()});
+  main.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{expanded[b.dataset.more]=true;const sy=window.scrollY;renderYear();window.scrollTo(0,sy)});
   main.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const el=document.getElementById('y'+b.dataset.j);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 }
 
@@ -331,9 +339,9 @@ function mAge(m){return ageNow(m)}
 function renderIdol(){
   const main=$('#main');
   if(openGroup){const g=GROUPS.find(x=>x.id===openGroup);if(g){renderGroup(g);return}}
-  main.innerHTML=`<input class="gs" id="gq" type="search" placeholder="그룹 이름 검색 (예: 방탄, BTS, 투어스, ㅅㅂㅌ)" autocomplete="off"><div class="glist" id="gl"></div><p class="note">위키데이터에 멤버 정보가 있는 K-pop 그룹이에요. 멤버나 생일이 일부 빠졌을 수 있어요.</p>`;
-  const draw=q=>{const l=GROUPS.filter(g=>!q||gmatch(g,q));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>${g.k?esc(g.k)+' · ':''}멤버 ${g.m.length}명${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
-  draw('');$('#gq').oninput=e=>draw(e.target.value.trim());
+  main.innerHTML=`<div class="bar"><select id="gsort"><option value="pop" ${gSort==='pop'?'selected':''}>인기순</option><option value="new" ${gSort==='new'?'selected':''}>최신 데뷔순</option><option value="name" ${gSort==='name'?'selected':''}>이름순</option></select><span class="mini">그룹 ${GROUPS.length}개 · 멤버 ${GROUPS.reduce((a,g)=>a+g.m.length,0)}명</span></div><input class="gs" id="gq" type="search" placeholder="그룹 이름 검색 (예: 방탄, BTS, 투어스, ㅅㅂㅌ)" autocomplete="off"><div class="glist" id="gl"></div><p class="note">위키데이터에 멤버 정보가 있는 K-pop 그룹이에요. 멤버나 생일이 일부 빠졌을 수 있어요.</p>`;
+  const draw=q=>{let l=GROUPS.filter(g=>!q||gmatch(g,q));if(gSort==='new')l=l.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0));else if(gSort==='name')l=l.slice().sort((a,b)=>a.n.localeCompare(b.n,'ko'));$('#gl').innerHTML=l.map(g=>`<button class="gb" data-g="${g.id}" type="button"><b>${esc(g.n)}</b><span>${g.k?esc(g.k)+' · ':''}멤버 ${g.m.length}명${g.inc?' · '+g.inc+' 데뷔':''}</span></button>`).join('')||'<div class="empty">검색 결과가 없어요</div>';document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{openGroup=b.dataset.g;renderIdol();window.scrollTo({top:0})})};
+  draw('');$('#gq').oninput=e=>draw(e.target.value.trim());$('#gsort').onchange=e=>{gSort=e.target.value;LS.set('gsort',gSort);draw($('#gq').value.trim())};
 }
 function renderGroup(g){
   const mem=g.m.slice().sort((a,b)=>a.b<b.b?-1:a.b>b.b?1:0);
@@ -376,7 +384,7 @@ function render(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggl
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
   initMy();$('#engSel').value=ENG;$('#engSel').onchange=e=>{ENG=e.target.value;LS.set('eng',ENG)};$('#addP').onclick=()=>openAdd(yQ||'');
-  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildIndex();render()}
+  try{const [p,g,b]=await Promise.all([fetch('people.json').then(r=>r.json()),fetch('idols.json').then(r=>r.json()),fetch('baseball.json').then(r=>r.json()).catch(()=>null)]);PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];mergeCustom();buildTL();buildIndex();render()}
   catch(e){$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'}
 })();
 </script>
