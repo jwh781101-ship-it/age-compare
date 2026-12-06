@@ -763,7 +763,6 @@ main.wrap{padding:.55rem .7rem 4rem}
 .bbr .bgauge{height:.5rem;border-radius:999px;background:#F0EDFB;overflow:hidden;margin-top:.3rem}
 .bbr .bgauge i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6C4DFF,#A24DFF);transition:width .5s ease;min-width:2px}
 .bbr.mymark .bgauge i{background:linear-gradient(90deg,#FF5FA2,#FF8A5F)}
-.bbr .bmeta{font-size:.68rem;color:var(--mute);font-weight:700;margin-top:.18rem}
 .bbr .bval{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}
 .bbr .bval small{display:block;color:var(--mute);font-size:.66rem;font-weight:700}
 .bbr .bval button{margin-top:.25rem;border:0;background:#EFEBFF;color:var(--main);border-radius:.55rem;padding:.28rem .2rem;font-weight:900;font-size:.72rem;display:block;width:100%}
@@ -2274,7 +2273,7 @@ function renderBattle(){
   h+=`<div class="battlecard"><div class="bhead"><span>${bkind==='bb'?'구단별 응원 점유율':'그룹별 응원 점유율'}</span><span class="crown">${total?`👑 1위 ${esc(top.name)} ${Math.round((T[top.id]||0)*100/total)}%`:'🗳️ 아직 표가 없어요 · 첫 표를 던져 보세요'}</span></div>`;
   rows.forEach(it=>{
     const v=T[it.id]||0;const pct=total?Math.round(v*100/total):0;const mine=my===it.id;
-    h+=`<div class="bbr${mine?' mymark':''}">${battleEmblem(it)}<div><div class="bname"><span>${esc(it.name)}</span>${mine?'<i class="tagin">내 표 ✓</i>':''}</div><div class="bgauge"><i style="width:${Math.max(total?pct:0,0)}%"></i></div><div class="bmeta">${pct}% · ${v.toLocaleString()}표</div></div><div class="bval">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
+    h+=`<div class="bbr${mine?' mymark':''}">${battleEmblem(it)}<div><div class="bname"><span>${esc(it.name)}</span>${mine?'<i class="tagin">내 표 ✓</i>':''}</div><div class="bgauge"><i style="width:${Math.max(total?pct:0,0)}%"></i></div></div><div class="bval">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
   });
   h+=`</div>`;
   h+=`<p class="bnote">표는 로그인 없이 브라우저마다 <b>${bkind==='bb'?'구단':'그룹'} 하나에 하루 한 번</b>만 들어가고, 한국 시간 0시에 다시 투표할 수 있어요. 이번 주 합계는 매주 월요일 0시에 새로 시작합니다. 결과는 실시간으로 모두에게 반영됩니다.</p>`;
