@@ -41,7 +41,7 @@ def rounded(im, px, n=5.0):
 def old_icon():
     try:
         raw = subprocess.check_output(
-            ["git", "-C", ROOT, "show", "HEAD:apple-touch-icon.png"]
+            ["git", "-C", ROOT, "show", "c16584b:apple-touch-icon.png"]
         )
         return Image.open(io.BytesIO(raw))
     except Exception:
@@ -83,7 +83,7 @@ def main():
     for label, px in [("60pt (180px)", 180), ("60pt (120px)", 120), ("40pt (80px)", 80)]:
         ic = rounded(new, px)
         sheet.paste(ic, (x, 214), ic)
-        d.text((x, 214 + px + 8), "나이스타", font=f_label, fill=(255, 255, 255))
+        d.text((x, 214 + px + 8), "나이스타", font=f_label, fill=(52, 44, 92))
         d.text((x, 214 + px + 32), label, font=f_tiny, fill=(70, 62, 105))
         x += px + 46
 
@@ -96,8 +96,8 @@ def main():
         sheet.paste(oi, (px0, y), oi)
         d.text((px0, y + 190), "이전 · 여백 + 둥근 테두리", font=f_cap, fill=(110, 104, 140))
     ni = rounded(new, 180)
-    sheet.paste(ni, (px0 + 250, y), ni)
-    d.text((px0 + 250, y + 190), "새 아이콘 · 풀블리드 + 심볼 확대", font=f_cap, fill=(110, 104, 140))
+    sheet.paste(ni, (px0 + 310, y), ni)
+    d.text((px0 + 310, y + 190), "새 아이콘 · 풀블리드 + 심볼 확대", font=f_cap, fill=(110, 104, 140))
 
     # ── 작은 크기 가독성 (왼쪽 아래)
     d.text((48, 660), "작은 크기 가독성", font=f_h, fill=(30, 24, 60))
@@ -107,6 +107,17 @@ def main():
         sheet.paste(ic, (x, 712), ic)
         d.text((x, 712 + px + 8), f"{px}px", font=f_tiny, fill=(110, 104, 140))
         x += px + 26
+
+    # ── maskable 원형 크롭 확인
+    mk = Image.open(os.path.join(ROOT, "icon-maskable.png")).convert("RGBA")
+    cd = 166
+    mk = mk.resize((cd, cd), Image.LANCZOS)
+    cm = Image.new("L", (cd * 4, cd * 4), 0)
+    ImageDraw.Draw(cm).ellipse([0, 0, cd * 4 - 1, cd * 4 - 1], fill=255)
+    mk.putalpha(cm.resize((cd, cd), Image.LANCZOS))
+    sheet.paste(mk, (1180, 700), mk)
+    d.text((1180, 874), "안드로이드", font=f_tiny, fill=(110, 104, 140))
+    d.text((1180, 892), "maskable(원형)", font=f_tiny, fill=(110, 104, 140))
 
     notes = [
         "· iOS는 아이콘을 스쿼클로 자동 마스킹하므로 자체 둥근 테두리·여백 없이 꽉 채웠습니다.",
