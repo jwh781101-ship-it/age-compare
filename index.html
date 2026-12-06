@@ -2072,9 +2072,10 @@ async function sdImgSrc(p,w){
   if(!p)return '';
   w=w||320;const key=p.i+'|'+w;if(SDURL.has(key))return SDURL.get(key);
   let url='';
-  if(p.wi){
+  const file=p.wi||p.im;
+  if(file){
     try{
-      const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth='+w+'&titles='+encodeURIComponent('File:'+p.wi),{credentials:'omit',cache:'force-cache'});
+      const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth='+w+'&titles='+encodeURIComponent('File:'+file),{credentials:'omit',cache:'force-cache'});
       const j=await r.json();
       const pg=(j&&j.query&&j.query.pages)?Object.values(j.query.pages)[0]:null;
       url=((pg&&pg.imageinfo&&pg.imageinfo[0]&&(pg.imageinfo[0].thumburl||pg.imageinfo[0].url))||'').split('?')[0];
