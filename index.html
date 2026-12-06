@@ -2065,6 +2065,25 @@ function ddayText(p){const i=ddayInfo(p);if(!i)return '';return i.days===0?'오�
 const SDW=1080,SDH=1350;
 const SDF='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif';
 const sdPhoto=(p,w)=>(p&&p.wi)?photo(p.wi,w||320):(p&&p.im)?photo(p.im,w||320):((p&&p.ph)?p.ph:'');
+/* 캔버스용 사진 URL: Commons 특수경로는 302 리다이렉트에 CORS 헤더가 없어 캔버스가 오염되므로,
+   API(origin=*)로 실제 업로드 썸네일 주소를 받아 온다. 실패하면 KBO 사진, 그것도 없으면 이니셜 배지. */
+const SDURL=new Map();
+async function sdImgSrc(p,w){
+  if(!p)return '';
+  w=w||320;const key=p.i+'|'+w;if(SDURL.has(key))return SDURL.get(key);
+  let url='';
+  if(p.wi){
+    try{
+      const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth='+w+'&titles='+encodeURIComponent('File:'+p.wi),{credentials:'omit',cache:'force-cache'});
+      const j=await r.json();
+      const pg=(j&&j.query&&j.query.pages)?Object.values(j.query.pages)[0]:null;
+      url=((pg&&pg.imageinfo&&pg.imageinfo[0]&&(pg.imageinfo[0].thumburl||pg.imageinfo[0].url))||'').split('?')[0];
+    }catch(e){}
+  }
+  if(!url&&p.ph)url=p.ph;
+  SDURL.set(key,url);return url;
+}
+async function sdRows(list,fn){return Promise.all(list.map(async(p,i)=>{const r=fn(p,i);r.img=await sdImgSrc(p,320);return r}))}
 function sdrr(x,a,b,w,h,r){r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function sdfit(x,t,w){t=String(t==null?'':t);if(x.measureText(t).width<=w)return t;let s=t;while(s.length>1&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
 function sdImg(src,ms){return new Promise(res=>{if(!src)return res(null);let done=false,tm=0;const fin=v=>{if(done)return;done=true;clearTimeout(tm);res(v)};const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';tm=setTimeout(()=>fin(null),ms||4500);im.onload=()=>fin(im.naturalWidth>4?im:null);im.onerror=()=>fin(null);im.src=src})}
@@ -2129,8 +2148,8 @@ function sdStars(y){
   const sc=p=>(isLove(p.i)?5:0)+(isStar(p.i)?2:0)+(p.k?2:0)+(p.g?1:0)+(p.bb?1:0)+Math.min(3,(LIKES[p.i]||0)*0.01);
   return out.sort((a,b)=>sc(b)-sc(a)||String(a.n).localeCompare(String(b.n),'ko'));
 }
-function sdPersonRow(p,val,val2){const c1=p.bb?(TCOL[p.t]||'#333'):'#7C5CFF';return {name:p.n,sub:(p.r||(p.g?'아이돌':'')).slice(0,26),val:val||'',val2:val2||'',img:(p.wi||p.im)?sdPhoto(p,320):'',c1,c2:p.bb?'#111':undefined}}
-function buildShare(kind,arg){
+function sdPersonRow(p,val,val2){const c1=p.bb?(TCOL[p.t]||'#333'):'#7C5CFF';return {name:p.n,sub:(p.r||(p.g?'아이돌':'')).slice(0,26),val:val||'',val2:val2||'',img:'',c1,c2:p.bb?'#111':undefined}}
+async function buildShare(kind,arg){
   const dp=kstParts(0);
   if(kind==='person'){
     const p=PMAP.get(aid(arg));if(!p)return null;
@@ -2139,7 +2158,7 @@ function buildShare(kind,arg){
     const pills=[rk?'🏆 '+rk+'위':'🏆 순위권 밖','❤️ '+(LIKES[p.i]||0)];if(ddday)pills.push('🎂 '+ddday);
     return {label:p.n+' 생일·D-day 카드',file:'naistar-'+String(p.e||p.i).replace(/[^A-Za-z0-9]+/g,'')+'-card.png',
       title:['생일 D-day'],sub:birthText(p)+' · '+ageText(p)+(p.r?' · '+p.r:''),kicker:'naistar.kr/star',
-      hero:{name:p.n,sub:(p.r||'')||(p.g?'아이돌':''),img:sdPhoto(p,600),c1:p.bb?(TCOL[p.t]||'#333'):'#7C5CFF',c2:p.bb?'#222':undefined,pills,list:same.map(q=>q.n+' ('+q.b.slice(0,4)+')'),listTitle:y+'년생 동갑 스타'},
+      hero:{name:p.n,sub:(p.r||'')||(p.g?'아이돌':''),img:await sdImgSrc(p,600),c1:p.bb?(TCOL[p.t]||'#333'):'#7C5CFF',c2:p.bb?'#222':undefined,pills,list:same.map(q=>q.n+' ('+q.b.slice(0,4)+')'),listTitle:y+'년생 동갑 스타'},
       share:{title:p.n+' · 나이스타',text:p.n+' · '+birthText(p)+(ddday?' · '+ddday:'')+' · 같은 '+y+'년생 스타 '+same.length+'명을 나이스타에서 확인해 보세요',url:starUrl(p.i)}};
   }
   if(kind==='same'){
@@ -2147,7 +2166,7 @@ function buildShare(kind,arg){
     const y=myY,list=sdStars(y).slice(0,5);if(!list.length)return null;
     return {label:y+'년생 나랑 동갑 스타 TOP5',file:'naistar-sameage-'+y+'.png',
       title:['나랑 동갑인 스타','TOP '+list.length],sub:y+'년생 · 올해 만 '+(TY-y-1)+'~'+(TY-y)+'세 · '+dp.m+'월 기준',kicker:'naistar.kr/year/'+y,
-      rows:list.map(p=>sdPersonRow(p,'만 '+ageNow(p)+'세','❤️ '+(LIKES[p.i]||0))),
+      rows:await sdRows(list,p=>sdPersonRow(p,'만 '+ageNow(p)+'세','❤️ '+(LIKES[p.i]||0))),
       share:{title:y+'년생 나랑 동갑인 스타 TOP '+list.length,text:y+'년생인 나! 동갑인 스타는 '+list.map(p=>p.n).join(', ')+' 이래요. 너도 나이스타에서 동갑 스타를 찾아보세요',url:'https://naistar.kr/?year='+y}};
   }
   if(kind==='group'){
@@ -2156,7 +2175,7 @@ function buildShare(kind,arg){
     const oldest=mem[0],young=mem[mem.length-1];
     return {label:g.n+' 나이 사다리 카드',file:'naistar-group-'+String(g.e||g.id).replace(/[^A-Za-z0-9]+/g,'')+'.png',
       title:[g.n,'나이 사다리'],sub:'맏이 '+oldest.n+' · 막내 '+young.n+' · 멤버 '+g.m.length+'명',kicker:'naistar.kr/group',
-      rows:mem.map((m,i)=>sdPersonRow(m,'만 '+ageNow(m)+'세',(i===0?'맏이':(i===mem.length-1?'막내':(i+1)+'번째'))+' · '+m.b.slice(0,4))),
+      rows:await sdRows(mem,(m,i)=>sdPersonRow(m,'만 '+ageNow(m)+'세',(i===0?'맏이':(i===mem.length-1?'막내':(i+1)+'번째'))+' · '+m.b.slice(0,4))),
       share:{title:g.n+' 나이 사다리',text:g.n+' 맏이 '+oldest.n+'부터 막내 '+young.n+'까지 나이 순서! 나이스타에서 그룹 나이 사다리를 확인해 보세요',url:'https://naistar.kr/?group='+g.id}};
   }
   if(kind==='team'){
@@ -2164,8 +2183,9 @@ function buildShare(kind,arg){
     let list=(code&&code!=='all')?BBN.filter(p=>p.t===code):BBN.slice();
     if(!list.length)return null;
     const same=myY?list.filter(p=>yearOf(p)===myY):[];
-    let rows,pick;if(same.length){pick=same.slice().sort((a,b)=>a.b<b.b?-1:1).slice(0,6);rows=pick.map(p=>sdPersonRow(p,'만 '+ageNow(p)+'세',(p.pos||'')+(p.no?' No.'+p.no:'')))}
-    else{const asc=list.slice().sort((a,b)=>a.b<b.b?-1:1);pick=[...asc.slice(0,3),...asc.slice(-3)];rows=pick.map(p=>sdPersonRow(p,'만 '+ageNow(p)+'세',(p.pos||'')+(p.no?' No.'+p.no:'')))}
+    let pick;if(same.length){pick=same.slice().sort((a,b)=>a.b<b.b?-1:1).slice(0,6)}
+    else{const asc=list.slice().sort((a,b)=>a.b<b.b?-1:1);pick=[...asc.slice(0,3),...asc.slice(-3)]}
+    const rows=await sdRows(pick,p=>sdPersonRow(p,'만 '+ageNow(p)+'세',(p.pos||'')+(p.no?' No.'+p.no:'')));
     const nm=tm?tm.n:'KBO 10개 구단';
     const avg=Math.round(list.reduce((s,p)=>s+ageNow(p),0)/list.length);
     return {label:nm+' 동갑·나이 카드',file:'naistar-team-'+String(code||'kbo')+'.png',
@@ -2178,7 +2198,7 @@ function buildShare(kind,arg){
     const ranked=L.map(p=>({p,rk:rankOf(p.i)})).sort((a,b)=>(a.rk||9999)-(b.rk||9999));
     return {label:'내 최애 실시간 순위 카드',file:'naistar-myfavorites.png',
       title:['내 최애','실시간 순위'],sub:L.length+'명 · 하트와 답글로 매기는 나이스타 순위',kicker:'naistar.kr',
-      rows:ranked.map(({p,rk})=>sdPersonRow(p,rk?'🏆 '+rk+'위':'순위권 밖','❤️ '+(LIKES[p.i]||0)+' · 💬 '+(CM[p.i]||0))),
+      rows:await Promise.all(ranked.map(async({p,rk})=>{const r=sdPersonRow(p,rk?'🏆 '+rk+'위':'순위권 밖','❤️ '+(LIKES[p.i]||0)+' · 💬 '+(CM[p.i]||0));r.img=await sdImgSrc(p,320);return r})),
       share:{title:'내 최애 실시간 순위',text:'내 최애 '+L.length+'명의 나이스타 실시간 순위! '+ranked.map(({p,rk})=>p.n+(rk?' '+rk+'위':'')).join(', '),url:'https://naistar.kr/'}};
   }
   return null;
@@ -2186,7 +2206,7 @@ function buildShare(kind,arg){
 let SD_CANVAS=null,SD_SPEC=null;
 async function openShareCard(kind,arg){
   const d=$('#shdlg');if(!d)return;
-  const spec=buildShare(kind,arg);
+  const spec=await buildShare(kind,arg);
   if(!spec){toast('공유 카드를 만들 정보가 부족해요');return}
   if(spec.need==='year'){toast('먼저 위에서 내 출생연도를 골라 주세요');d.close();const s=$('#mySel');if(s){s.focus();try{s.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}return}
   SD_SPEC=spec;SD_CANVAS=null;
