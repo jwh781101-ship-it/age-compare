@@ -105,7 +105,7 @@ main.wrap{padding:.8rem .8rem 4rem}
 .vs{margin-top:.25rem;font-size:.74rem;font-weight:800;border-radius:.5rem;padding:.12rem .45rem;align-self:flex-start}
 .vs.old{background:#FFE3EE;color:#C2185B}.vs.same{background:#DFF8EF;color:#0A7D5E}.vs.young{background:#E4E8FF;color:#3949AB}
 .card .src{z-index:3;position:absolute;right:.3rem;bottom:.3rem;font-size:.66rem;background:rgba(255,255,255,.85);border-radius:999px;padding:0 .35rem;text-decoration:none;color:var(--mute)}
-.add{position:absolute;right:.35rem;top:.35rem;display:none}
+.card .add{position:absolute;right:.35rem;top:.35rem;display:none}
 .empty{text-align:center;color:var(--mute);padding:2rem 1rem}
 /* 아이돌 */
 .gs{width:100%;max-width:22rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.6rem 1rem;margin-bottom:.7rem;outline:0}
@@ -572,7 +572,7 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwfav .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.72rem}
 .nwfav.on .av{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
 .nwfav.on{background:linear-gradient(135deg,#6C4DFF,#9B7BFF);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(108,77,255,.32)}
-.nwfav.add{padding:.35rem .75rem;color:var(--main);border-style:dashed}
+.nwfav.nwfav-add{padding:.35rem .75rem;color:var(--main);border-style:dashed}
 .nwfilters{display:flex;gap:.4rem;margin:.1rem 0 .75rem;flex-wrap:wrap}
 .nwfilters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .85rem;font-weight:800;font-size:.86rem;color:var(--mute)}
 .nwfilters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -1327,7 +1327,7 @@ function renderNews(){
   if(!newsFav||!L.some(p=>p.i===newsFav))newsFav=L[0].i;
   const cur=PMAP.get(newsFav)||L[0];
   main.innerHTML=`<div class="nwhead"><h2>📰 최애 뉴스</h2><p><b>${esc(cur.n)}</b> 님의 최신 기사를 모았어요. 기사를 누르면 원문이 새 창에서 열려요.</p></div>
-   <div class="nwfavs">${L.map(p=>`<button class="nwfav${p.i===newsFav?' on':''}" data-nwsel="${esc(p.i)}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,60)}</span>${esc(p.n)}</button>`).join('')}<button class="nwfav add" data-nwadd="1" type="button">➕ 최애 추가</button></div>
+   <div class="nwfavs">${L.map(p=>`<button class="nwfav${p.i===newsFav?' on':''}" data-nwsel="${esc(p.i)}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,60)}</span>${esc(p.n)}</button>`).join('')}<button class="nwfav nwfav-add" data-nwadd="1" type="button">➕ 최애 추가</button></div>
    ${newsAddOpen?`<div class="hsearch" style="margin:.1rem 0 .7rem"><input id="nwq" type="search" placeholder="이름 검색 (예: 김주원, 도훈)" autocomplete="off" aria-label="최애 뉴스에 담을 스타 검색"><button class="hx" type="button" id="nwqx" aria-label="검색어 지우기">✕</button></div><div id="nwres"></div>`:''}
    <div class="nwfilters">${[['all','전체'],['day','오늘(24시간)'],['week','1주일']].map(([v,n])=>`<button data-nwrange="${v}" class="${newsRange===v?'on':''}" type="button">${n}<span class="nwcnt" data-nwcnt="${v}"></span></button>`).join('')}</div>
    <div id="nwList"></div>`;
