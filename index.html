@@ -307,6 +307,8 @@ footer a{color:var(--main)}
 #ddlg{padding:0;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;border-radius:0;background:transparent;overflow:hidden;position:fixed;inset:0;box-sizing:border-box}
 #ddlg[open]{display:flex;align-items:center;justify-content:center;padding:max(16px,calc(env(safe-area-inset-top,0px) + 12px)) 8px max(16px,calc(env(safe-area-inset-bottom,0px) + 12px)) 8px;box-sizing:border-box}
 #ddlg::backdrop{background:rgba(20,10,60,.55)}
+/* 인물 추가(#dlg): 기본 대화상자도 노치·홈바 안전영역 안에서만 뜨게 */
+#dlg{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);overscroll-behavior:contain}
 /* 카드: 남은 높이 안에서만 커지고, 안쪽 .dwrap이 스크롤된다 */
 .dcard{position:relative;display:flex;flex-direction:column;width:min(96vw,32rem);max-width:100%;max-height:100%;min-height:0;background:#fff;border-radius:1.2rem;overflow:hidden;box-shadow:0 18px 60px rgba(20,10,60,.35)}
 /* 모달 카드 전체가 하나의 스크롤 영역: 프로필→기사→답글→입력폼이 끊김 없이 이어진다 */
@@ -762,10 +764,11 @@ main.wrap{padding:.55rem .7rem 4rem}
 .sharectl button{border:0;background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff;border-radius:999px;padding:.52rem .95rem;font-weight:900;font-size:.86rem;box-shadow:0 6px 16px rgba(108,77,255,.28);letter-spacing:-.02em}
 .sharectl button.alt{background:#fff;color:var(--main);border:1px solid #D8CFFF;box-shadow:none}
 .sharectl.inbar{margin:.1rem 0 .3rem}
-#shdlg{padding:0;width:min(96vw,33rem);max-height:94vh;border-radius:1.2rem;overflow:hidden}
+#shdlg{padding:0;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;border-radius:0;background:transparent;overflow:hidden;position:fixed;inset:0;box-sizing:border-box}
+#shdlg[open]{display:flex;align-items:center;justify-content:center;padding:max(16px,calc(env(safe-area-inset-top,0px) + 12px)) 8px max(16px,calc(env(safe-area-inset-bottom,0px) + 12px)) 8px;box-sizing:border-box}
 #shdlg::backdrop{background:rgba(20,10,60,.62)}
-.sdw{padding:.85rem;display:flex;flex-direction:column;gap:.55rem;max-height:92vh;overflow:auto;position:relative}
-.sdh{display:flex;align-items:baseline;gap:.4rem;padding-right:2rem}
+.sdw{padding:.85rem;display:flex;flex-direction:column;gap:.55rem;width:min(94vw,33rem);max-width:100%;max-height:100%;min-height:0;box-sizing:border-box;background:#fff;border-radius:1.2rem;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
+.sdh{display:flex;align-items:baseline;gap:.4rem;padding-right:2.9rem}
 .sdh b{font-size:1rem;letter-spacing:-.03em}
 .sdh small{color:var(--mute);font-size:.74rem;font-weight:700}
 .sdcv{width:100%;height:auto;border-radius:.85rem;box-shadow:0 12px 30px rgba(30,20,80,.22);display:block;background:#6C4DFF}
