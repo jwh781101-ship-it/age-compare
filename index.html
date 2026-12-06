@@ -567,7 +567,10 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwfavs{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .6rem;scrollbar-width:none}
 .nwfavs::-webkit-scrollbar{display:none}
 .nwfav{flex:none;display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.25rem .75rem .25rem .3rem;font-weight:800;font-size:.86rem;color:var(--ink)}
-.nwfav .av{width:1.7rem;height:1.7rem;font-size:.8rem}
+.nwfav .av{width:1.75rem;height:1.75rem;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--main),var(--main2));flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.nwfav .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.nwfav .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.72rem}
+.nwfav.on .av{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
 .nwfav.on{background:linear-gradient(135deg,#6C4DFF,#9B7BFF);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(108,77,255,.32)}
 .nwfav.add{padding:.35rem .75rem;color:var(--main);border-style:dashed}
 .nwfilters{display:flex;gap:.4rem;margin:.1rem 0 .75rem;flex-wrap:wrap}
@@ -586,7 +589,9 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwempty b{display:block;margin:.5rem 0 .3rem;font-size:1.02rem}
 .nwempty p{margin:0 auto .8rem;font-size:.86rem;color:var(--mute);line-height:1.5;max-width:22rem}
 .nwrow{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:.55rem .7rem;margin-bottom:.4rem}
-.nwrow .av{width:2.2rem;height:2.2rem}
+.nwrow .av{width:2.2rem;height:2.2rem;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--main),var(--main2));flex:none}
+.nwrow .av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.nwrow .av i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:.8rem}
 .nwrow .tx{flex:1;min-width:0}
 .nwrow b{display:block;font-size:.95rem}
 .nwrow small{color:var(--mute);font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -601,7 +606,11 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwsec{margin-top:.9rem}
 .nwskel{height:4.6rem;background:linear-gradient(90deg,#F3F1FA,#EAE6F8,#F3F1FA);background-size:200% 100%;animation:nwsh 1.2s linear infinite}
 @keyframes nwsh{0%{background-position:0 0}100%{background-position:-200% 0}}
-@media (max-width:430px){.tab{font-size:.8rem;padding:.55rem .38rem}.nwt{font-size:.94rem}}
+@media (max-width:430px){.tabs .wrap{gap:.15rem;padding:.45rem .4rem}.tab{font-size:.78rem;padding:.55rem .28rem}.tfull{display:none}.tmin{display:inline}.nwt{font-size:.94rem}}
+.tmin{display:none}
+/* 최애 뉴스 탭에서도 상단 히어로를 줄여 기사 목록이 빨리 보이게 */
+body.newson .hero p,body.newson .hero .hsrow,body.newson .hero .engmini{display:none}
+body.newson .hero{padding-bottom:.75rem}
 /* 놀이 탭에서는 상단 히어로를 줄여 게임이 바로 보이게 */
 body.gameon .hero p,body.gameon .hero .hsrow,body.gameon .hero .favstrip,body.gameon .hero .engmini{display:none}
 body.gameon .hero{padding-bottom:.75rem}
@@ -630,7 +639,7 @@ body.gameon main.wrap{padding-top:.5rem}
   <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
   <button class="tab" data-t="game" type="button">🎮 놀이</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
-  <button class="tab" data-t="news" type="button">📰 최애 뉴스</button>
+  <button class="tab" data-t="news" type="button"><span class="tfull">📰 최애 뉴스</span><span class="tmin">📰 뉴스</span></button>
 </div>
 <div class="subbar" id="subbar" hidden><div class="wrap">
   <button data-sub="year" type="button" class="on">📅 연도별</button>
@@ -1555,6 +1564,7 @@ function render(){
   const sb=$('#subbar');if(sb)sb.hidden=tab!=='age';
   const gsb=$('#gsubbar');if(gsb)gsb.hidden=tab!=='game';
   document.body.classList.toggle('gameon',tab==='game');
+  document.body.classList.toggle('newson',tab==='news');
   document.querySelectorAll('[data-sub]').forEach(b=>{const v=b.dataset.sub;const on=(tab==='age'&&v===sub)||(tab==='game'&&v===gsub);b.classList.toggle('on',on)});
   requestAnimationFrame(()=>{const n=document.querySelector('.tabs');if(n)document.documentElement.style.setProperty('--nht',n.offsetHeight+'px')});
   if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}
