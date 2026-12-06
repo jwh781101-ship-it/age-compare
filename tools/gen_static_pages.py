@@ -242,7 +242,7 @@ footer a{color:var(--mute);text-decoration:underline}
 """
 
 
-def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld):
+def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim=''):
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -256,8 +256,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld):
 <meta property="og:title" content="{esc(ogtitle)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{esc(ogimage)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+{ogdim}
 <meta property="og:url" content="{esc(canonical)}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
@@ -402,22 +401,23 @@ def build(mode='all'):
         if age is None:
             continue
         y = int(e['birth'][:4])
-        same = [s for s in by_year.get(y, []) if s['id'] != e['id'] and s['name'] != e['name']]
-        same.sort(key=rank_key)
-        same = same[:8]
+        same_all = [s for s in by_year.get(y, []) if s['id'] != e['id'] and s['name'] != e['name']]
+        same_all.sort(key=rank_key)
+        same = s_same = same_all[:8]
+        same_count = len(same_all)
         role = e['role'] or (e['group'][0] if e.get('group') else '')
         kind_txt = ('프로야구 선수' if e['kind'] == 'bb' else
                     (f'{e["group"][0]} 멤버' if e['kind'] == 'idol' and e.get('group') else '스타'))
         title = f'{e["name"]} 나이·생일 ({y}년생) | 나이스타'
         desc = (f'{e["name"]}({role})은 {birth_text(e["birth"])}생, 만 {age}세입니다. '
-                f'{y}년생 동갑 스타 {len(same)}명과 나이·생일을 비교하고 나이스타에서 응원해 보세요.')
+                f'{y}년생 동갑 스타 {same_count}명과 나이·생일을 비교하고 나이스타에서 응원해 보세요.')
         if len(desc) > 155:
             desc = desc[:152] + '…'
         og = photo_url(e, 1200) if e.get('img') else f'{SITE}/og/star-default.png'
         faqs = [
             (f'{e["name"]} 나이는?', f'만 {age}세입니다({TODAY.year}년 {TODAY.month}월 기준). {birth_text(e["birth"])}생입니다.'),
             (f'{e["name"]} 생일은?', f'{mmdd(e["birth"])}입니다.'),
-            (f'{e["name"]}{josa(e["name"], ("과", "와"))} 동갑인 스타는?', (', '.join(s['name'] for s in same[:5]) or '아직 없습니다.') +
+            (f'{e["name"]}{josa(e["name"], ("과", "와"))} 동갑인 스타는?', (', '.join(s['name'] for s in same_all[:5]) or '아직 없습니다.') +
              f' 등 {y}년생 스타를 나이스타에서 볼 수 있습니다.'),
         ]
         if e['kind'] == 'bb':
@@ -442,10 +442,11 @@ def build(mode='all'):
 </section>
 <div class="cta"><b>{esc(e['name'])}의 실시간 인기 순위는?</b><p>나이스타에서 하트·한 줄 답글로 응원하고 동갑 스타와 나이를 비교해 보세요.</p><a href="https://naistar.kr/?star={quote(e['id'])}">나이스타에서 열기 →</a></div>
 """
+        ogdim = '' if e.get('img') else '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
         write(f'star/{slug_of(e["id"])}/index.html',
               page(title, desc, f'{SITE}/star/{slug_of(e["id"])}/',
                    f'{e["name"]} · {birth_text(e["birth"])} · 만 {age}세', og, 'profile', body,
-                   json.dumps(jsonld_faq(faqs), ensure_ascii=False)))
+                   json.dumps(jsonld_faq(faqs), ensure_ascii=False), ogdim))
         urls.append((f'/star/{slug_of(e["id"])}/', '0.6', 'weekly'))
 
     # --- year pages
@@ -478,7 +479,7 @@ def build(mode='all'):
 """
         write(f'year/{y}/index.html',
               page(title, desc, f'{SITE}/year/{y}/', f'{y}년생 스타 {len(lst)}명 · 나이·생일', og, 'website', body,
-                   json.dumps(jsonld_faq(faqs), ensure_ascii=False)))
+                   json.dumps(jsonld_faq(faqs), ensure_ascii=False), '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'))
         urls.append((f'/year/{y}/', '0.7', 'weekly'))
 
     # --- team pages
@@ -515,7 +516,7 @@ def build(mode='all'):
 """
         write(f'team/{code}/index.html',
               page(title, desc, f'{SITE}/team/{code}/', f'{name} 선수 나이 순위', og, 'website', body,
-                   json.dumps(jsonld_faq(faqs), ensure_ascii=False)))
+                   json.dumps(jsonld_faq(faqs), ensure_ascii=False), '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'))
         urls.append((f'/team/{code}/', '0.7', 'weekly'))
 
     # --- group pages
@@ -552,7 +553,7 @@ def build(mode='all'):
 """
         write(f'group/{slug_of(gid)}/index.html',
               page(title, desc, f'{SITE}/group/{slug_of(gid)}/', f'{g["name"]} 멤버 나이 순서', og, 'website', body,
-                   json.dumps(jsonld_faq(faqs), ensure_ascii=False)))
+                   json.dumps(jsonld_faq(faqs), ensure_ascii=False), '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'))
         urls.append((f'/group/{slug_of(gid)}/', '0.6', 'weekly'))
 
     if mode == 'pages':
