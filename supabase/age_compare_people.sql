@@ -31,12 +31,25 @@ create index if not exists age_compare_comments_recent_idx
 alter table public.age_compare_custom_people enable row level security;
 revoke all on public.age_compare_custom_people from anon, authenticated;
 
--- 공개 뷰: 숨김 제외, client_id 미노출
+-- 공개 읽기 정책 (숨김 제외) — 뷰가 security_invoker이므로 anon에도 RLS가 적용된다.
+drop policy if exists age_compare_custom_people_read_public on public.age_compare_custom_people;
+create policy age_compare_custom_people_read_public on public.age_compare_custom_people
+  for select to anon, authenticated using (is_hidden = false);
+
+-- 공개 컬럼만 SELECT 허용 (client_id·reports는 노출하지 않는다)
+revoke all on public.age_compare_custom_people from anon, authenticated;
+grant select (person_id, name, birth, birth_precision, category, role, en_name,
+              group_id, group_name, image, is_kr, is_hidden, created_at)
+  on public.age_compare_custom_people to anon, authenticated;
+
+-- 공개 뷰: 숨김 제외, client_id 미노출 (security_invoker → Security Definer View 경고 없음)
 create or replace view public.age_compare_custom_people_public as
   select person_id, name, birth, birth_precision, category, role, en_name,
          group_id, group_name, image, is_kr, created_at
     from public.age_compare_custom_people
    where is_hidden = false;
+alter view public.age_compare_custom_people_public set (security_invoker = true);
+revoke all on public.age_compare_custom_people_public from anon, authenticated;
 grant select on public.age_compare_custom_people_public to anon, authenticated;
 
 -- ── 인물 추가

@@ -47,11 +47,26 @@ drop policy if exists age_compare_likes_read on public.age_compare_likes;
 create policy age_compare_likes_read on public.age_compare_likes
   for select using (true);
 
+-- ── 공개 읽기 정책 (숨김 글 제외) — 뷰를 security_invoker로 두므로 anon에도 RLS가 적용된다
+--    anon이 기반 테이블을 직접 읽어도 숨김 글은 보이지 않는다.
+drop policy if exists age_compare_comments_read_public on public.age_compare_comments;
+create policy age_compare_comments_read_public on public.age_compare_comments
+  for select to anon, authenticated using (hidden = false);
+
+-- ── 공개 컬럼만 SELECT 허용 (pw_hash·client_id는 anon에 노출하지 않는다)
+--    뷰 정의가 참조하는 컬럼(hidden 포함)까지 권한이 있어야 security_invoker 뷰가 동작한다.
+revoke all on public.age_compare_comments from anon, authenticated;
+grant select (id, person_id, nickname, body, hidden, created_at)
+  on public.age_compare_comments to anon, authenticated;
+
 -- ── 공개 뷰: 숨김 글 제외, 비밀번호 해시·client_id 미노출
+--    security_invoker = true → Security Advisor 'Security Definer View' 오류 0건, RLS 그대로 적용
 create or replace view public.age_compare_comments_public as
   select id, person_id, nickname, body, created_at
     from public.age_compare_comments
    where hidden = false;
+alter view public.age_compare_comments_public set (security_invoker = true);
+revoke all on public.age_compare_comments_public from anon, authenticated;
 grant select on public.age_compare_comments_public to anon, authenticated;
 
 create or replace view public.age_compare_comment_counts as
@@ -59,6 +74,8 @@ create or replace view public.age_compare_comment_counts as
     from public.age_compare_comments
    where hidden = false
    group by person_id;
+alter view public.age_compare_comment_counts set (security_invoker = true);
+revoke all on public.age_compare_comment_counts from anon, authenticated;
 grant select on public.age_compare_comment_counts to anon, authenticated;
 
 -- ── 표 수 집계 트리거
