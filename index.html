@@ -810,7 +810,8 @@ function refreshFav(id){const love=isLove(id),star=isStar(id);
   document.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.id!==id)return;c.classList.toggle('love',love);c.classList.toggle('fav',star);const ph=c.querySelector('.ph');if(!ph)return;const stk=ph.querySelector('.stk');if(love&&!stk)ph.insertAdjacentHTML('beforeend','<span class="stk">💖 최애</span>');if(!love&&stk)stk.remove()});
   document.querySelectorAll('[data-fv][data-id]').forEach(b=>{if(b.dataset.id!==id)return;const kind=b.dataset.fv;const on=kind==='love'?love:star;b.classList.toggle('on',on);b.textContent=b.dataset.lbl==='1'?fvWord(kind,on):fvGlyph(kind,on);b.title=(kind==='love'?'최애':'즐겨찾기')+(on?' 해제':' 등록')});
   document.querySelectorAll('.rk[data-id]').forEach(r=>{if(r.dataset.id!==id)return;r.classList.toggle('love',love);r.classList.toggle('fav',star&&!love)});
-  renderFavStrip();if(tab==='fav')renderFav()}
+  renderFavStrip();if(tab==='fav')renderFav();
+  if(tab==='news'){if(!FAV.love.length){renderNewsEmpty()}else{if(!FAV.love.includes(newsFav)){newsFav=FAV.love[0];newsItems=[]}renderNews()}}}
 const initial=n=>esc(String(n).trim()[0]||'?');
 /* ===== 한글 IME 보호: 조합 중에는 리스트를 다시 그리지 않는다 ===== */
 let IME=false;
@@ -1168,7 +1169,7 @@ function paintNewsList(){
     const label=newsRange==='day'?'오늘(24시간)':newsRange==='week'?'1주일':'전체';
     box.innerHTML=list.length?list.map(newsCard).join('')
       :`<div class="nwempty"><div class="em">📭</div><b>${esc(label)} 새 기사가 없어요</b><p>${newsRange==='all'?'아직 관련 기사가 모이지 않았어요. 잠시 후 다시 확인해 주세요.':'다른 기간을 골라 보세요.'}</p></div>`;
-    const nq=encodeURIComponent(cur.n+' '+(newsTeam(cur)?newsTeam(cur).s:''));
+    const nq=encodeURIComponent(cur.n+(newsTeam(cur)?' '+newsTeam(cur).s:(cur.g&&cur.g.length?' '+cur.g[0]:'')));
     box.insertAdjacentHTML('beforeend',`<p class="nwfoot">${esc(cur.n)} 뉴스를 더 찾아보세요 · <a href="https://search.naver.com/search.naver?where=news&sort=1&query=${nq}" target="_blank" rel="noopener noreferrer">네이버 뉴스</a> · <a href="https://news.google.com/search?q=${encodeURIComponent(newsQuery(cur))}&hl=ko&gl=KR&ceid=KR:ko" target="_blank" rel="noopener noreferrer">Google 뉴스</a></p>`);
   };
   if(newsItems.length){paint();return}
