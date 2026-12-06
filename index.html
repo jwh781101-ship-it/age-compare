@@ -302,17 +302,26 @@ footer a{color:var(--main)}
 .rk .t b{display:block;font-size:.95rem;letter-spacing:-.02em}
 .rk .t span{font-size:.75rem;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk .lk{flex:none}
-/* 상세 모달 */
-#ddlg{padding:0;width:min(96vw,32rem);max-height:92vh;max-height:92dvh;border-radius:1.2rem;overflow:hidden;position:relative;margin:auto}
+/* 상세 모달: dialog 자체가 화면 전체 오버레이(노치·홈바 안전영역 여백 포함)이고, 그 안의 카드가 스크롤된다.
+   iOS PWA(viewport-fit=cover)에서 카드 상단이 상태바 뒤로 올라가지 않도록 padding-top/bottom에 env(safe-area-inset-*)를 반영한다. */
+#ddlg{padding:0;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;border-radius:0;background:transparent;overflow:hidden;position:fixed;inset:0;box-sizing:border-box}
+#ddlg[open]{display:flex;align-items:center;justify-content:center;padding:max(16px,calc(env(safe-area-inset-top,0px) + 12px)) 8px max(16px,calc(env(safe-area-inset-bottom,0px) + 12px)) 8px;box-sizing:border-box}
 #ddlg::backdrop{background:rgba(20,10,60,.55)}
+/* 카드: 남은 높이 안에서만 커지고, 안쪽 .dwrap이 스크롤된다 */
+.dcard{position:relative;display:flex;flex-direction:column;width:min(96vw,32rem);max-width:100%;max-height:100%;min-height:0;background:#fff;border-radius:1.2rem;overflow:hidden;box-shadow:0 18px 60px rgba(20,10,60,.35)}
 /* 모달 카드 전체가 하나의 스크롤 영역: 프로필→기사→답글→입력폼이 끊김 없이 이어진다 */
-.dwrap{display:block;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
-.dx{position:absolute;right:.55rem;top:.55rem;z-index:9;border:0;background:rgba(31,27,58,.55);color:#fff;width:2.2rem;height:2.2rem;border-radius:50%;font-size:1rem;line-height:1;box-shadow:0 2px 8px rgba(20,10,60,.25)}
+.dwrap{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+/* 닫기 ×버튼: 카드 우상단 고정(스크롤해도 계속 보임), 고대비·44px 터치 영역 */
+.dx{position:absolute;right:.5rem;top:.5rem;z-index:20;border:0;background:rgba(15,23,42,.72);color:#fff;width:2.6rem;height:2.6rem;min-width:36px;min-height:36px;border-radius:50%;font-size:1.05rem;line-height:1;display:grid;place-items:center;box-shadow:0 2px 10px rgba(15,23,42,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dx:active{background:rgba(15,23,42,.92)}
+/* 하단 보조 닫기 버튼 */
+.dfoot{flex:none;display:flex;justify-content:center;padding:.55rem 1rem .75rem;background:#fff;border-top:1px solid var(--line)}
+.dfoot button{border:0;background:#F0EDFB;color:var(--ink);font-weight:900;font-size:.9rem;border-radius:999px;padding:.55rem 1.8rem;cursor:pointer}
 .dtop{display:flex;gap:.8rem;padding:1rem 1rem .7rem;align-items:center;background:linear-gradient(135deg,#F4EFFF,#FFE9F3)}
 .dtop .pav{width:4.6rem;height:5.2rem;border-radius:.9rem;overflow:hidden;flex:none;position:relative;background:linear-gradient(135deg,var(--main),var(--main2))}
 .dtop .pav img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .dtop .pav i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:1.8rem}
-.dtop h3{margin:0;font-size:1.15rem;letter-spacing:-.03em;line-height:1.25;padding-right:2.3rem}
+.dtop h3{margin:0;font-size:1.15rem;letter-spacing:-.03em;line-height:1.25;padding-right:2.9rem}
 .dtop .pr{font-size:.78rem;color:var(--mute);margin-top:.1rem}
 .dtop .pb{font-size:.85rem;font-weight:800;margin-top:.25rem}
 .dtop .rkbadge{display:inline-block;margin-top:.3rem;background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:999px;padding:.12rem .55rem;font-size:.72rem;font-weight:900}
@@ -334,7 +343,7 @@ footer a{color:var(--main)}
 .cm .delrow button{border:0;border-radius:.6rem;padding:.35rem .6rem;font-weight:800;font-size:.8rem;background:#EFEBFF;color:var(--main)}
 .cm .delrow button.ok{background:var(--main);color:#fff}
 .cmempty{color:var(--mute);font-size:.85rem;text-align:center;padding:1rem .5rem;line-height:1.6}
-.cmform{border-top:1px solid var(--line);padding:.6rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:#fff}
+.cmform{border-top:1px solid var(--line);padding:.6rem 1rem .7rem;background:#fff}
 .cmform .row{display:flex;gap:.4rem;margin-bottom:.4rem}
 .cmform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.5rem .6rem;background:#fff;font-size:.85rem;margin:0;outline:0}
 .cmform input#cmPw{flex:none;width:8.6rem;letter-spacing:.12em}
@@ -2005,7 +2014,7 @@ function openPerson(id){
   const dd=$('#ddlg');if(dd.open&&modalPid===id)return;
   modalPid=id;lastCm=0;
   const d=$('#ddlg');const rk=rankOf(id);const href=srcHref(p);
-  d.innerHTML=`<button class="dx" id="dclose" type="button" aria-label="닫기">✕</button><div class="dwrap">
+  d.innerHTML=`<div class="dcard"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button><div class="dwrap">
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${ddayHtml(p)}${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
    <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-scard="person" data-arg="${esc(id)}" type="button">🎂 생일 D-day 카드</button><button class="share" data-share="1" type="button">🔗 링크 공유</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처${p.lic?' · '+esc(p.lic):''}</a>`:''}${!p.wi&&p.im&&p.lic?`<a href="${fileUrl(p.im)}" target="_blank" rel="noopener">🖼 사진 출처 · ${esc(p.lic)}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
@@ -2018,10 +2027,14 @@ function openPerson(id){
     <textarea id="cmBody" maxlength="150" rows="2" placeholder="한 줄 남겨 주세요 (최대 150자 · 비우면 익명)"></textarea>
     <div class="foot"><span id="cmLeft">0/150</span><button id="cmSend" type="submit">남기기</button></div>
     <div class="cmnote">닉네임·내용은 공개돼요. 비밀번호를 비워 두면 이 기기에서만 바로 삭제할 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>
-   </form></div>`;
+   </form>
+   </div>
+   <div class="dfoot"><button type="button" id="dclose2">닫기</button></div></div>`;
   if(!d.open)d.showModal();
+  const dw=d.querySelector('.dwrap');if(dw)dw.scrollTop=0;
   setStarUrl(id);
   d.querySelector('#dclose').onclick=()=>d.close();
+  const dc2=d.querySelector('#dclose2');if(dc2)dc2.onclick=()=>d.close();
   d.querySelectorAll('[data-dimg]').forEach(b=>b.onclick=()=>window.open(imgUrl(imgQ(p),b.dataset.dimg),'_blank','noopener'));
   const sh=d.querySelector('[data-share]');if(sh)sh.onclick=()=>shareStar(p);
   const rp=d.querySelector('[data-report]');if(rp)rp.onclick=()=>reportPerson(p);
