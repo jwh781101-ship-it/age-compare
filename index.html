@@ -560,6 +560,48 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .bday-more{margin-top:.45rem;border:0;background:#fff;color:#8A5B00;border-radius:999px;padding:.32rem .85rem;font-weight:900;font-size:.76rem;box-shadow:0 2px 8px rgba(120,80,0,.12)}
 .bempty{margin:.2rem 0 .3rem;font-size:.82rem;color:#8A6A2A;line-height:1.5}
 @media (max-width:430px){.tab{font-size:.86rem;padding:.58rem .45rem}.gameh h2{font-size:1.15rem}.qcard .qn{font-size:.94rem}.qcard .qr{font-size:.68rem}.dueltop{font-size:.72rem}}
+/* 📰 내 최애 뉴스 */
+.nwhead{background:linear-gradient(135deg,#fff,#EEF2FF);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
+.nwhead h2{margin:0 0 .3rem;font-size:1.15rem}
+.nwhead p{margin:0;color:var(--mute);font-size:.86rem;line-height:1.5}
+.nwfavs{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .6rem;scrollbar-width:none}
+.nwfavs::-webkit-scrollbar{display:none}
+.nwfav{flex:none;display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.25rem .75rem .25rem .3rem;font-weight:800;font-size:.86rem;color:var(--ink)}
+.nwfav .av{width:1.7rem;height:1.7rem;font-size:.8rem}
+.nwfav.on{background:linear-gradient(135deg,#6C4DFF,#9B7BFF);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(108,77,255,.32)}
+.nwfav.add{padding:.35rem .75rem;color:var(--main);border-style:dashed}
+.nwfilters{display:flex;gap:.4rem;margin:.1rem 0 .75rem;flex-wrap:wrap}
+.nwfilters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .85rem;font-weight:800;font-size:.86rem;color:var(--mute)}
+.nwfilters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nwcnt{opacity:.75;margin-left:.25rem;font-size:.78rem}
+.nwcard{display:block;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:.8rem .9rem;margin-bottom:.55rem;color:inherit;text-decoration:none;transition:transform .12s}
+.nwcard:active{transform:scale(.994)}
+.nwsrc{display:flex;align-items:center;gap:.35rem;font-size:.75rem;color:var(--mute);font-weight:700;margin-bottom:.3rem}
+.nwsrc b{color:var(--main);font-weight:900}
+.nwnew{margin-left:auto;background:#FFE9F3;color:#D6246E;border-radius:999px;padding:.05rem .45rem;font-size:.66rem;font-weight:900}
+.nwt{font-size:.98rem;font-weight:800;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nws{margin:.32rem 0 0;font-size:.84rem;line-height:1.48;color:#5B5570;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwempty{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:1.4rem 1rem;text-align:center;margin-bottom:.8rem}
+.nwempty .em{font-size:2rem;line-height:1}
+.nwempty b{display:block;margin:.5rem 0 .3rem;font-size:1.02rem}
+.nwempty p{margin:0 auto .8rem;font-size:.86rem;color:var(--mute);line-height:1.5;max-width:22rem}
+.nwrow{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:.55rem .7rem;margin-bottom:.4rem}
+.nwrow .av{width:2.2rem;height:2.2rem}
+.nwrow .tx{flex:1;min-width:0}
+.nwrow b{display:block;font-size:.95rem}
+.nwrow small{color:var(--mute);font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwrow .pick{flex:none;font-size:.78rem;font-weight:900;color:var(--main);background:#EFEBFF;border-radius:999px;padding:.25rem .6rem}
+.nwfoot{margin:.6rem 0 0;text-align:center;font-size:.8rem;color:var(--mute)}
+.nwfoot a{color:var(--main);font-weight:800}
+.nwmore{border:0;background:none;color:var(--main);font-weight:900;font-size:.78rem;padding:0}
+.nwmini{display:block;padding:.55rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.nwmini:last-child{border-bottom:0}
+.nwmini b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.4}
+.nwmini span{display:block;margin-top:.2rem;font-size:.74rem;color:var(--mute)}
+.nwsec{margin-top:.9rem}
+.nwskel{height:4.6rem;background:linear-gradient(90deg,#F3F1FA,#EAE6F8,#F3F1FA);background-size:200% 100%;animation:nwsh 1.2s linear infinite}
+@keyframes nwsh{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media (max-width:430px){.tab{font-size:.8rem;padding:.55rem .38rem}.nwt{font-size:.94rem}}
 /* 놀이 탭에서는 상단 히어로를 줄여 게임이 바로 보이게 */
 body.gameon .hero p,body.gameon .hero .hsrow,body.gameon .hero .favstrip,body.gameon .hero .engmini{display:none}
 body.gameon .hero{padding-bottom:.75rem}
@@ -588,6 +630,7 @@ body.gameon main.wrap{padding-top:.5rem}
   <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
   <button class="tab" data-t="game" type="button">🎮 놀이</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
+  <button class="tab" data-t="news" type="button">📰 최애 뉴스</button>
 </div>
 <div class="subbar" id="subbar" hidden><div class="wrap">
   <button data-sub="year" type="button" class="on">📅 연도별</button>
@@ -617,6 +660,10 @@ body.gameon main.wrap{padding-top:.5rem}
    <details>
     <summary><span class="q">Q.</span>나이 맞히기 퀴즈와 동갑 대결은 무엇인가요?</summary>
     <div class="a"><p><b>놀이</b> 탭에서 두 스타 중 <b>먼저 태어난 사람</b>을 고르는 나이 맞히기 퀴즈를 즐길 수 있어요. 정답이면 콤보가 쌓이고, 내 최고 콤보는 이 기기에 저장됩니다. 아이돌·야구 분야를 골라 풀 수 있고, 정답을 고르면 두 사람의 정확한 생년월일과 나이 차이가 공개되며 그 자리에서 하트와 최애 담기도 됩니다.</p><p>같은 해에 태어난 두 스타를 매일 새로 붙여 놓는 <b>동갑 1:1 대결</b>은 한 표를 던지면 실시간 득표 %가 보여요. 표는 브라우저마다 매치당 하루 한 번만 들어가고 한국 시간 0시에 새 매치로 바뀝니다. 첫 화면에서는 <b>오늘과 이번 주 생일인 스타</b>를 모아 보여 주고, 카드를 누르면 바로 축하 하트·한 줄 답글을 남길 수 있어요.</p></div>
+   </details>
+   <details>
+    <summary><span class="q">Q.</span>내 최애 뉴스는 어떻게 보나요?</summary>
+    <div class="a"><p><b>📰 최애 뉴스</b> 탭에서 내가 담은 최애의 최신 기사를 모아 볼 수 있어요. 최애가 여러 명이면 이름 칩으로 바꿔 가며 보고, <b>전체 / 오늘(24시간) / 1주일</b>로 기간을 골라 볼 수 있습니다. 기사를 누르면 해당 언론사 원문이 새 창에서 열리고, 인물 상세 화면에도 최근 관련 기사 3건이 함께 나옵니다.</p><p>기사는 Google 뉴스 검색 결과를 나이스타 서버를 거쳐 불러오며, 야구 선수는 소속 구단, 아이돌은 그룹명을 함께 검색해 같은 이름의 다른 사람 기사가 섮이지 않도록 했습니다. 언론사 사정에 따라 최근 기사가 많지 않을 수 있어요.</p></div>
    </details>
    <details>
     <summary><span class="q">Q.</span>나이는 어떻게 계산하나요?</summary>
@@ -695,7 +742,7 @@ const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
 let tab=LS.get('tab','rank'),sub=LS.get('sub','year'),rankF=LS.get('rankf','all');
 if(!['all','idol','bb','e','s','b'].includes(rankF))rankF='all';
 if(['year','idol','bb','cmp'].includes(tab)){sub=tab;tab='age';LS.set('tab','age')}
-if(!['rank','age','fav','game'].includes(tab))tab='rank';
+if(!['rank','age','fav','game','news'].includes(tab))tab='rank';
 if(!['year','idol','bb','cmp'].includes(sub))sub='year';
 /* 🎮 놀이 탭: 나이 맞히기 퀴즈 / 동갑 대결 */
 let gsub=LS.get('gsub','quiz');
@@ -1032,6 +1079,151 @@ function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)
   ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:'<div class="empty">아직 최애가 없어요. 어느 카드든 🤍를 눌러 보세요</div>'}
   <div class="favsec">⭐ 즐겨찾기 (${S.length})</div>
   ${S.length?`<div class="grid">${S.map(card).join('')}</div>`:'<div class="empty" style="padding:1rem">☆를 눌러 담아 두면 여기에 모여요</div>'}`}
+/* ===== 📰 내 최애 뉴스 (Google News RSS 중계: Supabase Edge Function) ===== */
+const NEWS_API=SB_URL+'/functions/v1/naistar-news';
+const NEWS_TTL=10*60*1000;/* 같은 검색식은 10분 캐시 */
+const newsMem=new Map();
+let newsFav=LS.get('newsfav',''),newsRange=LS.get('newsrange','all'),newsAddOpen=false,newsToken=0,newsItems=[];
+if(!['all','day','week'].includes(newsRange))newsRange='all';
+/* 동명이인 방지: 소속팀(야구)·그룹(아이돌)을 붙여 검색식을 만든다 */
+function newsTeam(p){const ts=(BB&&BB.teams)||[];return p&&p.bb?ts.find(t=>t.c===p.t):null}
+function newsQuery(p){
+  if(!p)return '';
+  const q=s=>'"'+String(s||'').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim()+'"';
+  const parts=[q(p.n)];
+  const team=newsTeam(p);
+  if(team){const alts=[...new Set([team.n,team.s,p.t].filter(Boolean))];parts.push('('+alts.map(q).join(' OR ')+')')}
+  else if(p.g&&p.g.length){const g=GROUPS.find(x=>x.n===p.g[0]);const alts=[...new Set([p.g[0],...((g&&g.a)||[])].filter(Boolean))];parts.push('('+alts.map(q).join(' OR ')+')')}
+  else if(String(p.n).length<=2&&p.r){const role=String(p.r).split(/[ ·,\/]/)[0];if(role&&role.length<=6)parts.push(q(role))}
+  return parts.join(' ');
+}
+function newsRel(iso){
+  const t=Date.parse(iso);if(!t)return '';
+  const d=Date.now()-t;
+  if(d<0)return '방금';
+  if(d<60e3)return '방금';
+  if(d<3600e3)return Math.floor(d/60e3)+'분 전';
+  if(d<24*3600e3)return Math.floor(d/3600e3)+'시간 전';
+  if(d<7*24*3600e3)return Math.floor(d/86400e3)+'일 전';
+  const k=new Date(t+9*3600e3);/* KST */
+  return (k.getUTCMonth()+1)+'.'+String(k.getUTCDate()).padStart(2,'0')+' '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0');
+}
+function loadNews(q){
+  const hit=newsMem.get(q);
+  if(hit&&Date.now()-hit.at<NEWS_TTL)return hit.p;
+  const pr=fetch(NEWS_API+'?q='+encodeURIComponent(q)+'&limit=40',{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(j=>{if(!j||!Array.isArray(j.items))throw new Error('bad_payload');return j.items})
+    .catch(e=>{newsMem.delete(q);throw e});
+  newsMem.set(q,{at:Date.now(),p:pr});
+  return pr;
+}
+function newsFiltered(items){
+  const now=Date.now();
+  return items.filter(it=>{
+    const t=Date.parse(it.publishedAt)||0;
+    if(!t)return newsRange==='all';
+    const age=now-t;
+    if(newsRange==='day')return age<24*3600e3;
+    if(newsRange==='week')return age<7*24*3600e3;
+    return true;
+  }).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));
+}
+function newsCard(it){
+  const fresh=Date.now()-(Date.parse(it.publishedAt)||0)<12*3600e3;
+  return `<a class="nwcard" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+   <div class="nwsrc"><b>${esc(it.source||'뉴스')}</b><span>·</span><span>${esc(newsRel(it.publishedAt))}</span>${fresh?'<span class="nwnew">NEW</span>':''}</div>
+   <div class="nwt">${esc(it.title)}</div>
+   ${it.snippet?`<p class="nws">${esc(it.snippet)}</p>`:''}
+  </a>`;
+}
+function paintNewsCounts(items){
+  const now=Date.now();
+  const day=items.filter(it=>{const t=Date.parse(it.publishedAt);return t&&now-t<24*3600e3}).length;
+  const week=items.filter(it=>{const t=Date.parse(it.publishedAt);return t&&now-t<7*24*3600e3}).length;
+  const set=(k,v)=>{const el=document.querySelector('[data-nwcnt="'+k+'"]');if(el)el.textContent=v?' '+v:''};
+  set('all',items.length);set('day',day);set('week',week);
+}
+function paintNewsList(){
+  const box=$('#nwList');if(!box)return;
+  const cur=PMAP.get(newsFav);if(!cur)return;
+  const token=++newsToken;
+  document.querySelectorAll('[data-nwrange]').forEach(b=>b.classList.toggle('on',b.dataset.nwrange===newsRange));
+  const paint=()=>{
+    if(token!==newsToken)return;
+    paintNewsCounts(newsItems);
+    const list=newsFiltered(newsItems);
+    const label=newsRange==='day'?'오늘(24시간)':newsRange==='week'?'1주일':'전체';
+    box.innerHTML=list.length?list.map(newsCard).join('')
+      :`<div class="nwempty"><div class="em">📭</div><b>${esc(label)} 새 기사가 없어요</b><p>${newsRange==='all'?'아직 관련 기사가 모이지 않았어요. 잠시 후 다시 확인해 주세요.':'다른 기간을 골라 보세요.'}</p></div>`;
+    const nq=encodeURIComponent(cur.n+' '+(newsTeam(cur)?newsTeam(cur).s:''));
+    box.insertAdjacentHTML('beforeend',`<p class="nwfoot">${esc(cur.n)} 뉴스를 더 찾아보세요 · <a href="https://search.naver.com/search.naver?where=news&sort=1&query=${nq}" target="_blank" rel="noopener noreferrer">네이버 뉴스</a> · <a href="https://news.google.com/search?q=${encodeURIComponent(newsQuery(cur))}&hl=ko&gl=KR&ceid=KR:ko" target="_blank" rel="noopener noreferrer">Google 뉴스</a></p>`);
+  };
+  if(newsItems.length){paint();return}
+  box.innerHTML='<div class="nwcard nwskel"></div><div class="nwcard nwskel"></div><div class="nwcard nwskel"></div>';
+  loadNews(newsQuery(cur)).then(items=>{
+    if(token!==newsToken)return;
+    newsItems=items;paint();
+  }).catch(()=>{
+    if(token!==newsToken)return;
+    box.innerHTML='<div class="nwempty"><div class="em">📰</div><b>뉴스를 불러오지 못했어요</b><p>잠시 후 다시 시도해 주세요.</p><button class="btn pri" id="nwRetry" type="button">다시 시도</button></div>';
+    const r=$('#nwRetry');if(r)r.onclick=()=>{newsItems=[];paintNewsList()};
+  });
+}
+function paintNewsSearch(q){
+  const box=$('#nwres');if(!box)return;
+  const v=String(q||'').trim();
+  if(!v){box.innerHTML='';return}
+  const list=heroSearch(v).filter(it=>it.t==='p').slice(0,8);
+  if(!list.length){box.innerHTML=`<div class="nwempty"><b>'${esc(v)}' 결과가 없어요</b><p>이름이나 초성(ㄱㅈㅇ)으로 다시 찾아보세요. 목록에 없다면 상단의 <b>➕ 인물 추가</b>를 써 주세요.</p></div>`;return}
+  box.innerHTML=list.map(it=>{const p=it.p;return `<button class="nwrow" data-nwpick="${esc(p.i)}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,60)}</span><span class="tx"><b>${esc(p.n)}</b><small>${esc(p.r||'')}${p.r?' · ':''}${esc(birthText(p))}</small></span><span class="pick">${isLove(p.i)?'💖 담김':'➕ 최애'}</span></button>`}).join('');
+  box.querySelectorAll('[data-nwpick]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.nwpick;
+    if(!isLove(id))toggleFav('love',id);
+    newsFav=id;LS.set('newsfav',id);newsAddOpen=false;newsItems=[];renderNews();window.scrollTo({top:0});
+  });
+}
+function bindNewsSearch(){
+  const inp=$('#nwq');
+  if(inp)bindSearchInput(inp,v=>paintNewsSearch(v),80);
+}
+function renderNewsEmpty(){
+  $('#main').innerHTML=`<div class="nwhead"><h2>📰 최애 뉴스</h2><p>내 최애의 최신 기사를 한곳에서 모아 봐요. 기사를 누르면 원문이 새 창에서 열려요.</p></div>
+   <div class="nwempty"><div class="em">🤍</div><b>아직 최애가 없어요</b><p>이름으로 찾아 바로 담으면 그 사람의 최신 기사가 여기에 모여요.</p></div>
+   <div class="hsearch" style="margin:.1rem 0 .7rem"><input id="nwq" type="search" placeholder="이름 검색 (예: 김주원, 도훈)" autocomplete="off" aria-label="최애 뉴스에 담을 스타 검색"><button class="hx" type="button" id="nwqx" aria-label="검색어 지우기">✕</button></div>
+   <div id="nwres"></div>
+   <button class="btn sub" data-t2="rank" type="button" style="margin-top:.6rem">🔥 실시간 인기에서 최애 찾기</button>`;
+  bindNewsSearch();
+  const x=$('#nwqx');if(x)x.onclick=()=>{const i=$('#nwq');if(i){i.value='';paintNewsSearch('');i.focus()}};
+  const t2=$('#main [data-t2]');if(t2)t2.onclick=()=>{tab='rank';LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})};
+}
+function renderNews(){
+  const main=$('#main');
+  const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);
+  if(!L.length){renderNewsEmpty();return}
+  if(!newsFav||!L.some(p=>p.i===newsFav))newsFav=L[0].i;
+  const cur=PMAP.get(newsFav)||L[0];
+  main.innerHTML=`<div class="nwhead"><h2>📰 최애 뉴스</h2><p><b>${esc(cur.n)}</b> 님의 최신 기사를 모았어요. 기사를 누르면 원문이 새 창에서 열려요.</p></div>
+   <div class="nwfavs">${L.map(p=>`<button class="nwfav${p.i===newsFav?' on':''}" data-nwsel="${esc(p.i)}" type="button"><span class="av"><i>${initial(p.n)}</i>${imgTag(p,60)}</span>${esc(p.n)}</button>`).join('')}<button class="nwfav add" data-nwadd="1" type="button">➕ 최애 추가</button></div>
+   ${newsAddOpen?`<div class="hsearch" style="margin:.1rem 0 .7rem"><input id="nwq" type="search" placeholder="이름 검색 (예: 김주원, 도훈)" autocomplete="off" aria-label="최애 뉴스에 담을 스타 검색"><button class="hx" type="button" id="nwqx" aria-label="검색어 지우기">✕</button></div><div id="nwres"></div>`:''}
+   <div class="nwfilters">${[['all','전체'],['day','오늘(24시간)'],['week','1주일']].map(([v,n])=>`<button data-nwrange="${v}" class="${newsRange===v?'on':''}" type="button">${n}<span class="nwcnt" data-nwcnt="${v}"></span></button>`).join('')}</div>
+   <div id="nwList"></div>`;
+  main.querySelectorAll('[data-nwsel]').forEach(b=>b.onclick=()=>{const id=b.dataset.nwsel;if(id===newsFav)return;newsFav=id;LS.set('newsfav',id);newsItems=[];newsAddOpen=false;renderNews()});
+  main.querySelectorAll('[data-nwrange]').forEach(b=>b.onclick=()=>{newsRange=b.dataset.nwrange;LS.set('newsrange',newsRange);main.querySelectorAll('[data-nwrange]').forEach(x=>x.classList.toggle('on',x.dataset.nwrange===newsRange));paintNewsList()});
+  const add=main.querySelector('[data-nwadd]');if(add)add.onclick=()=>{newsAddOpen=!newsAddOpen;renderNews()};
+  if(newsAddOpen){bindNewsSearch();const x=$('#nwqx');if(x)x.onclick=()=>{const i=$('#nwq');if(i){i.value='';paintNewsSearch('');i.focus()}};const i=$('#nwq');if(i)setTimeout(()=>i.focus(),50)}
+  paintNewsList();
+}
+/* 상세 모달: 최근 관련 기사 3건 (같은 API 재사용) */
+async function loadPersonNews(p,pid){
+  const box=$('#nwSecList');if(!box)return;
+  try{
+    const items=await loadNews(newsQuery(p));
+    if(modalPid!==pid)return;
+    const list=items.slice(0,3);
+    box.innerHTML=list.length?list.map(it=>`<a class="nwmini" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><b>${esc(it.title)}</b><span>${esc(it.source||'뉴스')} · ${esc(newsRel(it.publishedAt))}</span></a>`).join(''):'<div class="cmempty">최근 관련 기사가 없어요</div>';
+  }catch(e){if(modalPid===pid)box.innerHTML='<div class="cmempty">기사를 불러오지 못했어요</div>'}
+}
 /* ===== 프로야구 ===== */
 function bbList(){let l=BBN.slice();if(bbTeam!=='all')l=l.filter(p=>p.t===bbTeam);if(bbPos!=='all')l=l.filter(p=>p.pos===bbPos);if(bbQ)l=l.filter(p=>nmatch(p.n,bbQ));if(bbSame&&myY)l=l.filter(p=>yearOf(p)===myY);
   l.sort(bbSort==='old'?(a,b)=>a.b<b.b?-1:a.b>b.b?1:0:bbSort==='young'?(a,b)=>a.b<b.b?1:a.b>b.b?-1:0:bbSort==='no'?(a,b)=>(+a.no||999)-(+b.no||999):(a,b)=>a.n.localeCompare(b.n,'ko'));return l}
@@ -1363,7 +1555,7 @@ function render(){
   document.querySelectorAll('[data-sub]').forEach(b=>{const v=b.dataset.sub;const on=(tab==='age'&&v===sub)||(tab==='game'&&v===gsub);b.classList.toggle('on',on)});
   requestAnimationFrame(()=>{const n=document.querySelector('.tabs');if(n)document.documentElement.style.setProperty('--nht',n.offsetHeight+'px')});
   if(!Object.keys(PEOPLE).length){$('#main').innerHTML='<div class="empty">불러오는 중…</div>';return}
-  if(tab==='rank')renderRank();else if(tab==='fav')renderFav();
+  if(tab==='rank')renderRank();else if(tab==='fav')renderFav();else if(tab==='news')renderNews();
   else if(tab==='game')renderGame();
   else if(sub==='idol')renderIdol();else if(sub==='bb')renderBB();else if(sub==='cmp')renderCmp();else renderYear();
 }
@@ -1447,6 +1639,7 @@ function openPerson(id){
    <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-share="1" type="button">🔗 공유하기</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처${p.lic?' · '+esc(p.lic):''}</a>`:''}${!p.wi&&p.im&&p.lic?`<a href="${fileUrl(p.im)}" target="_blank" rel="noopener">🖼 사진 출처 · ${esc(p.lic)}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
    ${creditOf(p)?`<div class="dcred">사진: ${esc(p.au||'위키미디어 공용')} · ${esc(p.lic)} · <a href="${fileUrl(p.wi||p.im)}" target="_blank" rel="noopener">원본과 라이선스 전문</a></div>`:''}
    <div class="lhint" id="lhint">${MYLIKES.has(id)?'오늘 응원 완료 ❤️ · 내일 0시 이후 다시 줄 수 있어요':'하루 한 번, 하트로 응원할 수 있어요'}</div>
+   <div class="nwsec"><div class="cmh">📰 최근 관련 기사 <small><button class="nwmore" data-nwgo="1" type="button">전체 보기 ›</button></small></div><div id="nwSecList"><div class="cmempty">불러오는 중…</div></div></div>
    <div class="cmsec"><div class="cmh">💬 한 줄 답글 <small id="cmCount"></small></div><div id="cmList"><div class="cmempty">불러오는 중…</div></div></div>
    <form class="cmform" id="cmForm" autocomplete="off">
     <div class="row"><input id="cmNick" maxlength="12" placeholder="닉네임 (선택)"><input id="cmPw" type="tel" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리"></div>
@@ -1464,6 +1657,9 @@ function openPerson(id){
   ta.oninput=()=>{d.querySelector('#cmLeft').textContent=ta.value.length+'/150'};
   d.querySelector('#cmForm').onsubmit=submitComment;
   loadComments(id);
+  const nwgo=d.querySelector('[data-nwgo]');
+  if(nwgo)nwgo.onclick=()=>{newsFav=id;LS.set('newsfav',id);newsItems=[];newsRange='all';LS.set('newsrange','all');d.close();tab='news';LS.set('tab',tab);render();window.scrollTo({top:0})};
+  loadPersonNews(p,id);
 }
 const starUrl=id=>'https://naistar.kr/?star='+encodeURIComponent(id);
 function setStarUrl(id){try{history.replaceState(null,'','?star='+encodeURIComponent(id))}catch(e){}}
