@@ -617,29 +617,116 @@ body.gameon .hero{padding-bottom:.75rem}
 body.gameon .hero .hg{gap:.35rem}
 body.gameon main.wrap{padding-top:.5rem}
 @media (min-width:700px){.brow{flex-wrap:wrap;overflow:visible;row-gap:.35rem}}
+/* ===== 첫 화면 흥미 요소 중심 개편 (2026-12-06) ===== */
+.hero{padding:calc(.5rem + env(safe-area-inset-top)) .75rem .6rem}
+.htop{display:flex;align-items:center;gap:.45rem;min-width:0}
+.htop h1{font-size:1.12rem;line-height:1.2;white-space:nowrap;letter-spacing:-.045em;margin:0;flex:none}
+.htop .sub{margin:0;font-size:.72rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.hright{display:flex;align-items:center;gap:.3rem;margin-left:auto;flex:none;min-width:0}
+.hright .myfield{flex:none;max-width:none;gap:.35rem;background:rgba(255,255,255,.18);padding:.14rem .16rem .14rem .55rem;font-size:.74rem;white-space:nowrap}
+.hright .myfield select{padding:.32rem .5rem;font-size:.82rem;font-weight:800;min-width:5.2rem;max-width:6.6rem}
+.hright .addp{padding:.4rem .6rem;font-size:.79rem;box-shadow:0 .12rem .4rem rgba(0,0,0,.14);border-radius:999px}
+.mytagrow{margin-top:.28rem;justify-content:flex-end;gap:.35rem}
+.hg .mytagrow .tag{padding:.12rem .5rem;font-size:.73rem;font-weight:800;background:rgba(255,255,255,.22)}
+.hg .mytagrow .clr{font-size:.72rem;opacity:.92;padding:.1rem}
+.hsrow{margin-top:.38rem;align-items:stretch}
+.hsearch input{padding:.54rem 2.3rem .54rem .95rem;font-size:.9rem;box-shadow:0 .18rem .55rem rgba(20,10,60,.16)}
+.hg{gap:.3rem;margin-top:0}
+/* 내 최애 접기/펼치기 */
+.hg .favstrip,.favstrip{display:block;margin:.36rem 0 0;flex-wrap:nowrap}
+.favsummary{display:flex;align-items:center;gap:.4rem;width:100%;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:.26rem .7rem;font-weight:800;font-size:.8rem;text-align:left;min-width:0}
+.favsummary .cnt{flex:none;white-space:nowrap}
+.favsummary .fsum{font-weight:700;opacity:.9;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.favsummary .cr{margin-left:auto;flex:none;font-size:.72rem;background:rgba(255,255,255,.22);border-radius:999px;padding:.04rem .48rem}
+.favstrip .fbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.2rem,1fr));gap:.4rem;margin-top:.4rem}
+.favstrip .fbody[hidden]{display:none}
+.hg .favstrip .favempty{grid-column:auto;padding:.3rem .7rem;font-size:.75rem;border-radius:999px;line-height:1.3;align-items:center}
+/* 탭바 */
+.tabs{top:0}
+.tabs .wrap{gap:.1rem;padding:.32rem .4rem;flex-wrap:nowrap;overflow-x:auto}
+.tab{flex:1 1 auto;font-size:.74rem;padding:.44rem .22rem;letter-spacing:-.04em;border-radius:.7rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tab.on{box-shadow:0 .2rem .6rem rgba(108,77,255,.3)}
+.tabs .tfull{display:inline}
+.tabs .tmin{display:none}
+/* 첫 화면 간격 */
+main.wrap{padding:.55rem .7rem 4rem}
+/* 실시간 인기 요약 바 */
+.rankbar{display:flex;align-items:center;gap:.28rem;flex-wrap:wrap;background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:.85rem;box-shadow:var(--shadow);padding:.4rem .65rem;margin-bottom:.6rem;font-size:.78rem;font-weight:800;line-height:1.3}
+.rankbar h2{margin:0;font-size:.86rem;letter-spacing:-.03em;white-space:nowrap}
+.rankbar .st{background:rgba(255,255,255,.94);color:var(--ink);border-radius:999px;padding:.02rem .45rem;font-size:.71rem;font-weight:800;white-space:nowrap}
+.rankbar .st b{color:#C2185B}
+/* 생일 영역 컴팩트 */
+.bday{padding:.5rem .6rem .45rem;margin-bottom:.55rem;border-radius:.9rem}
+.bday-h{margin-bottom:.32rem;gap:.3rem}
+.bday-h h3{font-size:.92rem}
+.bday-h small{font-size:.69rem}
+.bday-h .cnt{font-size:.68rem;padding:.05rem .42rem}
+.brow{gap:.32rem}
+.bchip{padding:.18rem .58rem .18rem .22rem;font-size:.8rem}
+.bchip .av{width:1.72rem;height:1.72rem}
+.bchip .bt b{font-size:.8rem}
+.bday-note{display:none}
+.bday-sub{margin:.5rem 0 .3rem;font-size:.76rem}
+.bday-more{margin-top:.4rem;padding:.24rem .7rem;font-size:.72rem}
+/* TOP 3 카드 */
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:.38rem;margin:0 0 .7rem}
+.pcard{position:relative;display:block;border:0;padding:0;background:var(--card);border-radius:.85rem;overflow:hidden;box-shadow:var(--shadow);text-align:left;cursor:pointer;min-width:0}
+.pcard .ph{display:block;position:relative;aspect-ratio:1/1.12;background:linear-gradient(135deg,#E9E4FF,#FFE3F0);overflow:hidden}
+.pcard.love{box-shadow:0 0 0 2px #FF5FA2,var(--shadow)}
+.pcard .medal{position:absolute;left:.25rem;top:.25rem;z-index:3;background:#FFC83D;color:#4A3500;border-radius:999px;padding:.02rem .4rem;font-size:.66rem;font-weight:900;box-shadow:0 .1rem .3rem rgba(0,0,0,.22)}
+.pcard.p1{box-shadow:0 0 0 2px #FFD1E3,var(--shadow)}
+.pcard.p2 .medal{background:#E6EBF5;color:#3A4A6B}
+.pcard.p3 .medal{background:#FFDCC2;color:#7A3B00}
+.pcard .pi{display:block;padding:.3rem .4rem .38rem}
+.pcard .pi b{display:block;font-size:.82rem;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .pi small{display:block;font-size:.65rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.pcard .cfoot{margin-top:.22rem;gap:.2rem}
+.pcard .lk{font-size:.7rem;padding:.08rem .38rem}
+.pcard .cc{font-size:.66rem;padding:.08rem .36rem}
+.sec-h.top3{margin:.1rem 0 .45rem;font-size:1rem}
+@media (max-width:430px){
+  .tab{font-size:.7rem;padding:.42rem .13rem;letter-spacing:-.045em}
+  .htop h1{font-size:1.02rem}
+  .htop .sub{display:none}
+  .hright .mycap{display:none}
+  .hright .myfield{padding-left:.16rem}
+  .hright .myfield select{min-width:4.6rem;padding:.3rem .42rem;font-size:.8rem}
+  .hright .addp{padding:.38rem .5rem;font-size:.75rem}
+  .rankbar{font-size:.74rem;padding:.36rem .55rem;gap:.24rem}
+  .rankbar h2{font-size:.82rem}
+  .rankbar .st{font-size:.68rem;padding:.02rem .4rem}
+  .pcard .pi{padding:.26rem .32rem .34rem}
+  .pcard .pi b{font-size:.78rem}
+  .pcard .pi small{font-size:.62rem}
+}
+@media (min-width:700px){
+  .htop h1{font-size:1.4rem}
+  .htop .sub{font-size:.82rem}
+  .tab{font-size:.9rem;padding:.5rem .5rem;letter-spacing:-.02em}
+  .podium{max-width:34rem}
+}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <h1>🌟 나이스타</h1>
-  <p>실시간 최애 인기 · 동갑 스타 찾기</p>
-  <div class="hg">
-    <div class="hg-row">
-      <label class="myfield" for="mySel"><span>내 출생연도</span><select id="mySel"></select></label>
+  <div class="htop">
+    <h1>🌟 나이스타</h1>
+    <p class="sub">실시간 최애 인기 · 동갑 스타 찾기</p>
+    <div class="hright">
+      <label class="myfield" for="mySel"><span class="mycap">내 출생연도</span><select id="mySel" aria-label="내 출생연도"></select></label>
       <button class="addp" id="addP" type="button">➕ 인물 추가</button>
     </div>
-    <div class="hg-row mytagrow" id="myRow" hidden><span class="tag" id="myTag"></span><button class="clr" id="myClr" type="button">지우기</button></div>
-    <div class="hg-row hsrow"><div class="hsearch"><input id="hq" type="search" placeholder="스타 · 그룹 · 선수 이름 검색 (초성 ㄱㅈㅇ)" autocomplete="off" aria-label="스타 이름 검색" enterkeyhint="search"><button class="hx" id="hqx" type="button" aria-label="검색어 지우기">✕</button><div class="hres" id="hres" hidden></div></div></div>
-    <div id="favStrip" class="favstrip"></div>
-    <div class="hg-row engmini"><span>🖼 이미지 검색 엔진</span><span class="segc"><button data-eng="naver" type="button">네이버</button><button data-eng="google" type="button">구글</button></span></div>
   </div>
+  <div class="hg-row mytagrow" id="myRow" hidden><span class="tag" id="myTag"></span><button class="clr" id="myClr" type="button">지우기</button></div>
+  <div class="hg-row hsrow"><div class="hsearch"><input id="hq" type="search" placeholder="스타 · 그룹 · 선수 이름 검색 (초성 ㄱㅈㅇ)" autocomplete="off" aria-label="스타 이름 검색" enterkeyhint="search"><button class="hx" id="hqx" type="button" aria-label="검색어 지우기">✕</button><div class="hres" id="hres" hidden></div></div></div>
+  <div id="favStrip" class="favstrip"></div>
 </div></header>
 <nav class="tabs"><div class="wrap">
   <button class="tab on" data-t="rank" type="button">🔥 실시간 인기</button>
-  <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
+  <button class="tab" data-t="news" type="button" aria-label="최애 뉴스">📰 최애 뉴스</button>
   <button class="tab" data-t="game" type="button">🎮 놀이</button>
+  <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
-  <button class="tab" data-t="news" type="button" aria-label="최애 뉴스"><span class="tfull">📰 최애 뉴스</span><span class="tmin">📰 뉴스</span></button>
 </div>
 <div class="subbar" id="subbar" hidden><div class="wrap">
   <button data-sub="year" type="button" class="on">📅 연도별</button>
@@ -889,8 +976,8 @@ function bindHero(){
 const imgTag=(p,w)=>p.wi?`<img class="wim" loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.wi,w)}" onerror="${p.ph?`this.onerror=null;this.src='${p.ph}';this.classList.add('bbim')`:'this.remove()'}">`:p.ph?`<img class="bbim" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(p.n)}" src="${p.ph}" onerror="this.remove()">`:p.im?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${photo(p.im,w)}" onerror="this.remove()">`:'';
 const tShort=c=>(BB&&BB.teams.find(t=>t.c===c)||{s:c}).s;
 const bbNorm=p=>({i:'kbo'+p.i,n:p.n,b:p.b,d:'',x:1,c:'s',k:1,r:tShort(p.t)+' · '+p.p+(p.no?' · No.'+p.no:''),ph:(p.i&&!p.np)?KIMG+'person/middle/2026/'+p.i+'.jpg':'',wi:p.w||'',lic:p.lic||'',au:p.au||'',bb:1,t:p.t,pos:p.p,no:p.no,h:p.h,s:p.s,kid:p.i,np:p.np||0});
-function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent=myY+'년생 · 만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
-function initMy(){const s=$('#mySel');s.innerHTML='<option value="">선택 안 함</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
+function setMy(y){myY=y||0;LS.set('my',myY);const t=$('#myTag'),r=$('#myRow');if(myY){r.hidden=false;t.textContent='만 '+(TY-myY-1)+'~'+(TY-myY)+'세'}else{r.hidden=true}$('#mySel').value=myY||'';render()}
+function initMy(){const s=$('#mySel');s.innerHTML='<option value="">출생연도</option>'+Array.from({length:70},(_,i)=>TY-5-i).map(y=>`<option value="${y}">${y}년</option>`).join('');s.onchange=()=>setMy(+s.value);$('#myClr').onclick=()=>setMy(0);setMy(myY)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{const v=b.dataset.sub;openGroup=null;if(v==='quiz'||v==='duel'){gsub=v;tab='game';LS.set('gsub',v);LS.set('tab','game');if(v==='duel')loadDuelTally()}else{sub=v;tab='age';LS.set('sub',sub);LS.set('tab','age')}render();window.scrollTo({top:0})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();e.stopPropagation();openPerson(b.dataset.open)});
@@ -1079,9 +1166,16 @@ function rankPool(){
     return String(PMAP.get(a).n||'').localeCompare(String(PMAP.get(b).n||''),'ko')});
 }
 function rankOf(id){const i=rankPool().indexOf(id);return i<0?0:i+1}
+let favOpen=LS.get('favopen',false)===true;
 function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love.map(id=>PMAP.get(id)).filter(Boolean);
-  if(!l.length){el.innerHTML='<div class="favempty">🤍 하트를 눌러 내 최애를 등록하면 여기서 실시간 순위를 바로 볼 수 있어요</div>';return}
-  el.innerHTML='<div class="fl">💖 내 최애 <small>전체 실시간 순위</small></div>'+l.map(p=>{const rk=rankOf(p.i);return '<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>'}).join('')}
+  if(!l.length){el.className='favstrip';el.innerHTML='<div class="favempty">🤍 하트를 눌러 내 최애를 등록해 보세요</div>';return}
+  const ranked=l.map(p=>({p,rk:rankOf(p.i)})).sort((a,b)=>(a.rk||9999)-(b.rk||9999));
+  const f=ranked[0];
+  const sum=esc(f.p.n)+' '+(f.rk?f.rk+'위':'순위권 밖')+(l.length>1?' 외 '+(l.length-1)+'명':'');
+  el.className='favstrip'+(favOpen?' open':'');
+  el.innerHTML='<button class="favsummary" id="favTgl" type="button" aria-expanded="'+favOpen+'"><span class="cnt">💖 내 최애 '+l.length+'명</span><span class="fsum">'+sum+'</span><span class="cr">'+(favOpen?'접기 ▴':'펼치기 ▾')+'</span></button>'
+    +'<div class="fbody"'+(favOpen?'':' hidden')+'>'+ranked.map(({p,rk})=>'<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>').join('')+'</div>';
+  const t=$('#favTgl');if(t)t.onclick=()=>{favOpen=!favOpen;LS.set('favopen',favOpen);renderFavStrip()}}
 function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean),S=FAV.star.map(id=>PMAP.get(id)).filter(Boolean);
   const sorted=L.slice().sort((a,b)=>a.b<b.b?-1:1);
   const gaps=sorted.length>=2?'<div class="stats">'+sorted.map((p,i)=>'<div class="stat">'+esc(p.n)+'<b>'+esc(birthText(p))+'</b>'+(i===0?'최연장':(yearOf(p)-yearOf(sorted[0]))+'살 어려요')+(myY?' · '+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많아요':'나보다 '+(yearOf(p)-myY)+'살 어려요'):'')+'</div>').join('')+'</div>':'';
@@ -1356,13 +1450,12 @@ function birthdayHtml(){
   const list=birthdayList();if(!list.length)return '';
   const t0=kstParts(0),today=list.filter(x=>x.off===0),week=list.filter(x=>x.off>0);
   let h=`<div class="bday"><div class="bday-h"><h3>🎂 오늘 생일</h3><small>${t0.m}월 ${t0.dd}일 (${t0.w})</small>${today.length?`<span class="cnt">${today.length}명</span>`:''}</div>`;
-  h+=today.length?`<div class="brow">${today.map(x=>birthdayChip(x,true)).join('')}</div>`:`<p class="bempty">오늘 생일인 스타가 없어요. 아래 이번 주 생일 스타를 눌러 축하를 남겨 보세요!</p>`;
+  h+=today.length?`<div class="brow">${today.map(x=>birthdayChip(x,true)).join('')}</div>`:`<p class="bempty">오늘 생일인 스타가 없어요. 아래 이번 주 생일 스타에게 축하를 남겨 보세요!</p>`;
   if(week.length){
-    const shown=bdayMore?week:week.slice(0,14);
-    h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${shown.map(x=>birthdayChip(x,false)).join('')}</div>`;
-    if(week.length>14)h+=`<button class="bday-more" data-bmore="1" type="button">${bdayMore?'접기':'이번 주 생일 '+week.length+'명 모두 보기'}</button>`;
+    if(bdayMore)h+=`<div class="bday-sub">이번 주 생일 <small>오늘부터 6일 안 · ${week.length}명</small></div><div class="brow">${week.map(x=>birthdayChip(x,false)).join('')}</div>`;
+    h+=`<button class="bday-more" data-bmore="1" type="button">${bdayMore?'이번 주 생일 접기 ▴':'이번 주 생일 '+week.length+'명 보기 ▾'}</button>`;
   }
-  h+=`<p class="bday-note">카드를 누르면 바로 상세가 열려요. 하트와 축하 한 줄 답글을 남겨 보세요 💌${week.length?' · 휴대폰에서는 옆으로 넘기면 이번 주 생일 스타를 모두 볼 수 있어요.':''}</p></div>`;
+  h+=`</div>`;
   return h;
 }
 /* ===== 🎮 누가 더 형·누나? 나이 맞히기 퀴즈 ===== */
@@ -1622,18 +1715,24 @@ function renderRank(){
   const catLabel=(RANK_CATS.find(c=>c[0]===rankF)||[,'순위'])[1];
   const hearts=Object.values(LIKES).reduce((a,b)=>a+(b|0),0);
   const total=TOTALCM||Object.values(CM).reduce((a,b)=>a+(b|0),0);
-  let h=`<div class="rh"><h2>🔥 실시간 인기</h2><p>하트와 한 줄 답글이 많은 스타가 위로 올라와요 · 실시간 반영</p><div class="rhstats"><span>❤️ <b data-stat="hearts">${hearts.toLocaleString()}</b> 하트</span><span>💬 <b data-stat="replies">${total.toLocaleString()}</b> 답글</span><span>🏆 <b data-stat="ranked">${list.length}</b>명 순위권</span></div></div>`;
+  let h=`<div class="rankbar"><h2>🔥 실시간 인기</h2><span class="st">❤️ <b data-stat="hearts">${hearts.toLocaleString()}</b> 하트</span><span class="st">💬 <b data-stat="replies">${total.toLocaleString()}</b> 답글</span><span class="st">🏆 <b data-stat="ranked">${list.length}</b>명 순위권</span></div>`;
   h+=birthdayHtml();
   h+=`<div class="bar scrollrow" id="rankChips">${RANK_CATS.map(([v,n])=>`<button class="chip ${rankF===v?'on':''}" data-rf="${v}" type="button">${n}</button>`).join('')}</div>`;
+  const top=list.slice(0,3),rest=list.slice(3);
+  if(top.length){
+    h+=`<div class="sec-h top3">🏆 실시간 TOP ${top.length} <small>하트 + 답글×2 · 누르면 상세</small></div>`;
+    h+=`<div class="podium">${top.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="pcard p${i+1}${isLove(id)?' love':''}" role="button" tabindex="0" data-pid="${esc(id)}"><span class="ph"><span class="ini"${p.bb?` style="background:${TCOL[p.t]||'#333'}"`:''}>${initial(p.n)}</span>${imgTag(p,240)}<span class="medal">${['🥇 1위','🥈 2위','🥉 3위'][i]}</span></span><span class="pi"><b>${esc(p.n)}</b><small>${esc(p.r||birthText(p))}</small><span class="cfoot">${likeBtn(id)}${cm?`<span class="cc">💬 ${cm}</span>`:''}</span></span></div>`}).join('')}</div>`;
+  }
+  h+=`<div class="sec-h">${rankF==='all'?'🏆 전체 순위':catLabel+' 순위'} <small>하트 + 답글×2 합산</small></div>`;
+  h+=rest.length?rest.map((id,i)=>{const n=i+4;const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${n}${isLove(id)?' love':''}${isStar(id)&&!isLove(id)?' fav':''}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${n}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${fvPair(id)}${likeBtn(id)}</div>`}).join(''):(list.length?'':`<div class="empty">${rankF==='all'?'아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!':'이 분야엔 아직 하트가 없어요.<br>아래 스타에게 첫 응원을 보내 보세요!'}</div>`);
   h+=feedHtml();
-  h+=`<div class="sec-h">${rankF==='all'?'🏆 실시간 순위':catLabel+' 순위'} <small>하트 + 답글×2 합산</small></div>`;
-  h+=list.length?list.map((id,i)=>{const p=PMAP.get(id);const cm=CM[id]||0;return `<div class="rk r${i+1}${isLove(id)?' love':''}${isStar(id)&&!isLove(id)?' fav':''}" data-id="${esc(id)}" role="button" tabindex="0"><span class="no">${i+1}</span><span class="av"><i>${initial(p.n)}</i>${imgTag(p,100)}</span><span class="t"><b>${esc(p.n)}</b><span>${esc(p.r||'')} · ${esc(birthText(p))}</span>${LAST[id]?`<span class="cmline">💬 ${esc(LAST[id].body||'')}</span>`:''}</span>${cm?`<span class="cc">💬 ${cm}</span>`:''}${fvPair(id)}${likeBtn(id)}</div>`}).join(''):`<div class="empty">${rankF==='all'?'아직 순위가 비어 있어요.<br>아래 <b>지금 뜨는 스타</b>에서 하트를 눌러 첫 순위를 만들어 보세요!':'이 분야엔 아직 하트가 없어요.<br>아래 스타에게 첫 응원을 보내 보세요!'}</div>`;
   if(reco.length)h+=`<div class="sec-h">🌟 지금 뜨는 스타 <small>${rankF==='all'?'팬들이 많이 찾는 스타':catLabel+' 인기 스타'}</small></div><div class="grid">${reco.map(id=>card(PMAP.get(id))).join('')}</div>`;
   else if(rankF!=='all'&&!list.length)h+='<div class="empty">이 분야에 등록된 스타가 아직 없어요.</div>';
   h+=`<div class="cta"><b>내 최애를 1위로!</b> 카드의 🤍를 누르면 <b>오늘의 응원</b> 한 표! 하루가 지나면 다시 줄 수 있어 하트가 계속 쌓여요. 카드를 눌러 한 줄 답글을 남기면 순위가 더 올라가요. 내 최애의 전체 순위는 맨 위 <b>💖 내 최애</b> 칩에서 바로 볼 수 있어요.<div class="btns"><button data-t2="game" type="button">🎮 나이 퀴즈·동갑 대결</button><button data-t2="age" type="button">🎂 나이 비교</button><button data-t2="fav" class="pri" type="button">💖 내 목록</button></div></div>`;
   h+=`<p class="note">하트는 로그인 없이 인물마다 하루 한 번(한국 시간 0시 초기화) 보낼 수 있어요. 같은 날 다시 누르면 '오늘 이미 응원했어요'라고 알려 주고, 내일 다시 누르면 하트가 하나 더 쌓여요.</p>`;
   main.innerHTML=h;
   main.querySelectorAll('.rk').forEach(r=>{r.onclick=e=>{if(e.target.closest('[data-like],[data-fv]'))return;openPerson(r.dataset.id)}});
+  main.querySelectorAll('.pcard').forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-like],[data-fv]'))return;openPerson(c.dataset.pid)}});
   main.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{rankF=b.dataset.rf;LS.set('rankf',rankF);renderRank()});
   main.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{tab=b.dataset.t2;LS.set('tab',tab);openGroup=null;render();window.scrollTo({top:0})});
   main.querySelectorAll('[data-bmore]').forEach(b=>b.onclick=()=>{bdayMore=!bdayMore;const y=window.scrollY;renderRank();window.scrollTo(0,y)});
