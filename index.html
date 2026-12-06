@@ -1058,6 +1058,7 @@ async function wdFind(name){
   return out.slice(0,8)}
 function openAdd(prefill,ctx){
   const d=$('#dlg');let mode='wiki',cands=null,busy=false,cat='e',kr=1,hv={y:'',m:'',d:'',r:''};
+  const find=async n=>{n=String(n||'').trim();if(!n||busy)return;prefill=n;busy=true;cands=[];draw();try{cands=await wdFind(n)}catch(e){cands=[]}busy=false;draw()};
   const draw=()=>{
    d.innerHTML=`<h3>${ctx?'➕ '+esc(ctx.gname)+' 멤버 추가':'➕ 인물 추가'}</h3><p class="d">${ctx?'빠진 멤버를 이 그룹에 넣어요.':'목록에 없는 사람을 직접 넣을 수 있어요.'} 추가하면 <b>모든 사용자</b>에게 보이고 하트·한 줄 답글을 받을 수 있어요.</p>
    <div class="tabs2"><button data-m="wiki" class="${mode==='wiki'?'on':''}" type="button">🔎 인터넷에서 찾기</button><button data-m="hand" class="${mode==='hand'?'on':''}" type="button">✍️ 직접 입력</button></div>
@@ -1077,7 +1078,7 @@ function openAdd(prefill,ctx){
    d.querySelector('#hx').onclick=()=>d.close();
    d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;
      try{await sbRpc('age_compare_delete_person',{p_person:b.dataset.rm,p_client:CID});MYADD=MYADD.filter(x=>x!==b.dataset.rm);LS.set('myadd',MYADD);await refreshShared();toast('목록에서 숨겼어요');draw()}catch(e){b.disabled=false;toast('숨기지 못했어요. 잠시 후 다시 시도해 주세요')}});
-   if(mode==='wiki'){const go=async()=>{const n=d.querySelector('#wn').value.trim();if(!n)return;prefill=n;busy=true;cands=[];draw();try{cands=await wdFind(n)}catch(e){cands=[]}busy=false;draw()};d.querySelector('#wgo').onclick=go;d.querySelector('#wn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+   if(mode==='wiki'){const go=()=>find(d.querySelector('#wn').value);d.querySelector('#wgo').onclick=go;d.querySelector('#wn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
     d.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c={...cands[+b.dataset.c]};
       if(ctx){const g=GROUPS.find(x=>x.id===ctx.gid);if(g&&g.m.some(m=>m.i===c.i||(m.n===c.n&&m.b===c.b))){toast('이미 이 그룹에 있는 멤버예요');return}}
       else if(INDEX.some(p=>p.i===c.i)){toast('이미 목록에 있는 인물이에요');return}
@@ -1098,7 +1099,8 @@ function openAdd(prefill,ctx){
       d.close();if(!ctx){yQ=''}
       await refreshShared();toast(n+' 님을 추가했어요')}}
   };
-  draw();if(!d.open)d.showModal();setTimeout(()=>{const i=d.querySelector('#wn')||d.querySelector('#hn');if(i&&!i.value)i.focus()},60)}
+  draw();if(!d.open)d.showModal();setTimeout(()=>{const i=d.querySelector('#wn')||d.querySelector('#hn');if(i&&!i.value)i.focus()},60);
+  if(prefill&&String(prefill).trim())find(prefill)}
 const photo_=(im,w)=>photo(im,w);
 let toastT;function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#1F1B3A;color:#fff;padding:.6rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem;z-index:99;max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2300)}
 /* ===== 연도별 ===== */
@@ -1915,7 +1917,7 @@ async function refreshSocial(){
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
-  const DV='20261206b';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
+  const DV='20261206c';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
   initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(yQ||'');
   try{
     const [p,g,b]=await Promise.all([fetch('people.json?v='+DV).then(r=>r.json()),fetch('idols.json?v='+DV).then(r=>r.json()),fetch('baseball.json?v='+DV).then(r=>r.json()).catch(()=>null)]);
