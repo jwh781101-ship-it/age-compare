@@ -606,8 +606,8 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwsec{margin-top:.9rem}
 .nwskel{height:4.6rem;background:linear-gradient(90deg,#F3F1FA,#EAE6F8,#F3F1FA);background-size:200% 100%;animation:nwsh 1.2s linear infinite}
 @keyframes nwsh{0%{background-position:0 0}100%{background-position:-200% 0}}
-@media (max-width:430px){.tabs .wrap{gap:.15rem;padding:.45rem .4rem}.tab{font-size:.78rem;padding:.55rem .28rem}.tfull{display:none}.tmin{display:inline}.nwt{font-size:.94rem}}
 .tmin{display:none}
+@media (max-width:430px){.tabs .wrap{gap:.15rem;padding:.45rem .4rem}.tab{font-size:.78rem;padding:.55rem .28rem}.tfull{display:none}.tmin{display:inline}.nwt{font-size:.94rem}}
 /* 최애 뉴스 탭에서도 상단 히어로를 줄여 기사 목록이 빨리 보이게 */
 body.newson .hero p,body.newson .hero .hsrow,body.newson .hero .engmini{display:none}
 body.newson .hero{padding-bottom:.75rem}
@@ -639,7 +639,7 @@ body.gameon main.wrap{padding-top:.5rem}
   <button class="tab" data-t="age" type="button">🎂 나이 비교</button>
   <button class="tab" data-t="game" type="button">🎮 놀이</button>
   <button class="tab" data-t="fav" type="button">💖 내 목록</button>
-  <button class="tab" data-t="news" type="button"><span class="tfull">📰 최애 뉴스</span><span class="tmin">📰 뉴스</span></button>
+  <button class="tab" data-t="news" type="button" aria-label="최애 뉴스"><span class="tfull">📰 최애 뉴스</span><span class="tmin">📰 뉴스</span></button>
 </div>
 <div class="subbar" id="subbar" hidden><div class="wrap">
   <button data-sub="year" type="button" class="on">📅 연도별</button>
