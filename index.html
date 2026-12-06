@@ -756,7 +756,7 @@ main.wrap{padding:.55rem .7rem 4rem}
 <section class="guide" id="guide" aria-labelledby="guideTitle">
  <div class="gbox">
   <h2 id="guideTitle">🌟 나이스타 이용 가이드 &amp; 자주 묻는 질문</h2>
-  <p class="gintro">나이스타는 연예인·아이돌·프로야구 선수 1,700여 명의 나이를 한눈에 비교하고, 동갑 스타를 찾아 하트와 한 줄 답글로 응원하는 무료 웹 앱입니다. 나이 맞히기 퀴즈와 동갑 1:1 대결로 놀고, 오늘·이번 주 생일 스타에게 축하를 남길 수도 있어요. 회원가입이나 로그인 없이 바로 쓸 수 있고, 휴대폰 홈 화면에 추가하면 앱처럼 열립니다. 처음 오셨다면 아래 세 단계만 따라 해 보세요.</p>
+  <p class="gintro">나이스타는 연예인·아이돌·프로야구 선수 2,800여 명의 나이를 한눈에 비교하고, 동갑 스타를 찾아 하트와 한 줄 답글로 응원하는 무료 웹 앱입니다. 나이 맞히기 퀴즈와 동갑 1:1 대결로 놀고, 오늘·이번 주 생일 스타에게 축하를 남길 수도 있어요. 회원가입이나 로그인 없이 바로 쓸 수 있고, 휴대폰 홈 화면에 추가하면 앱처럼 열립니다. 처음 오셨다면 아래 세 단계만 따라 해 보세요.</p>
   <ol class="steps">
    <li><span class="n">1</span><span><b>내 출생연도를 고르면</b> 같은 해에 태어난 동갑 스타가 표시되고, 카드마다 나와 몇 살 차이인지 바로 보여요.</span></li>
    <li><span class="n">2</span><span>마음에 드는 스타에게 <b>하트(하루 1회)</b>를 보내고, 카드를 눌러 <b>한 줄 답글</b>로 응원을 남겨 보세요.</span></li>
@@ -1917,8 +1917,8 @@ async function refreshSocial(){
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
-  const DV='20261206c';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
-  initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(yQ||'');
+  const DV='20261206d';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
+  initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(HQ||yQ||'');
   try{
     const [p,g,b]=await Promise.all([fetch('people.json?v='+DV).then(r=>r.json()),fetch('idols.json?v='+DV).then(r=>r.json()),fetch('baseball.json?v='+DV).then(r=>r.json()).catch(()=>null)]);
     PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
