@@ -1106,7 +1106,10 @@ function newsRel(iso){
   if(d<24*3600e3)return Math.floor(d/3600e3)+'시간 전';
   if(d<7*24*3600e3)return Math.floor(d/86400e3)+'일 전';
   const k=new Date(t+9*3600e3);/* KST */
-  return (k.getUTCMonth()+1)+'.'+String(k.getUTCDate()).padStart(2,'0')+' '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0');
+  const nowK=new Date(Date.now()+9*3600e3);
+  const ymd=(k.getUTCMonth()+1)+'.'+String(k.getUTCDate()).padStart(2,'0');
+  const y=String(k.getUTCFullYear()).slice(2)+'.';
+  return (k.getUTCFullYear()!==nowK.getUTCFullYear()?y:'')+ymd+' '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0');
 }
 function loadNews(q){
   const hit=newsMem.get(q);
