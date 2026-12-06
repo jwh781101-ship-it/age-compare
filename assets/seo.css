@@ -1,0 +1,52 @@
+:root{--ink:#1F1B3A;--mute:#6F6A8A;--line:#E6E2FA;--main:#6C4DFF;--bg:#F7F5FF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.62}
+a{color:var(--main);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:52rem;margin:0 auto;padding:0 1rem}
+header.top{background:linear-gradient(135deg,#4B2BD6,#7A4CFF 55%,#FF5FA2);color:#fff;padding:.9rem 0}
+header.top .wrap{display:flex;align-items:center;gap:.6rem}
+header.top b{font-size:1.1rem;letter-spacing:-.03em}
+header.top .open{margin-left:auto;background:#fff;color:#5B3BE8;border-radius:999px;padding:.42rem .9rem;font-weight:900;font-size:.82rem;white-space:nowrap}
+.crumb{font-size:.78rem;color:var(--mute);margin:1rem 0 .3rem}
+h1{font-size:1.55rem;letter-spacing:-.04em;margin:.2rem 0 .5rem}
+.lead{color:#4A4566;font-size:.95rem;margin:0 0 1rem}
+.hero{display:flex;gap:1rem;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem;box-shadow:0 8px 22px rgba(60,40,140,.07);align-items:center;flex-wrap:wrap}
+.hero .ph{width:7.2rem;height:9rem;border-radius:.8rem;overflow:hidden;background:linear-gradient(135deg,#7C5CFF,#FF8FC0);flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:2.2rem}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.hero .info{flex:1;min-width:12rem}
+.hero .info b{font-size:1.15rem;display:block}
+.hero .info .r{color:var(--mute);font-size:.86rem}
+.hero .info dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;margin:.6rem 0 0;font-size:.9rem}
+.hero .info dt{color:var(--mute);font-weight:700}
+.hero .info dd{margin:0;font-weight:800}
+.btn{display:inline-block;background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff!important;border-radius:.8rem;padding:.62rem 1rem;font-weight:900;font-size:.9rem;box-shadow:0 8px 20px rgba(108,77,255,.25);text-decoration:none!important}
+section{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:1rem 0;box-shadow:0 8px 22px rgba(60,40,140,.06)}
+section h2{font-size:1.05rem;margin:.1rem 0 .7rem;letter-spacing:-.03em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem;padding:0;margin:0;list-style:none}
+.cards li{background:#FBFAFF;border:1px solid var(--line);border-radius:.8rem;overflow:hidden}
+.cards a{display:block;color:inherit;text-decoration:none!important}
+.cards .th{height:6.4rem;background:linear-gradient(135deg,#7C5CFF,#FF8FC0);display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.4rem}
+.cards .th img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.cards .tx{padding:.35rem .5rem .5rem}
+.cards .tx b{display:block;font-size:.86rem;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards .tx span{font-size:.72rem;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:.42rem .3rem;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:.76rem}
+td.n{font-weight:800}
+td a{font-weight:800}
+.faq dt{font-weight:900;margin:.6rem 0 .1rem;font-size:.92rem}
+.faq dd{margin:0;color:#4A4566;font-size:.9rem}
+.ladder{display:flex;flex-direction:column;gap:.4rem;margin:0;padding:0;list-style:none}
+.ladder li{display:grid;grid-template-columns:4.2rem 1fr auto;gap:.6rem;align-items:center;border-top:1px dashed var(--line);padding:.4rem 0;font-size:.9rem}
+.ladder li:first-child{border-top:0}
+.ladder .y{font-weight:900;color:var(--main)}
+.ladder .nm{font-weight:800}
+.ladder .sub{color:var(--mute);font-size:.78rem}
+.note{color:var(--mute);font-size:.78rem;line-height:1.6}
+.cta{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff;border-radius:1rem;padding:1rem;margin:1rem 0;text-align:center}
+.cta b{display:block;font-size:1.05rem;margin-bottom:.2rem}
+.cta p{margin:0 0 .7rem;font-size:.86rem;opacity:.9}
+.cta a{background:#fff;color:#5B3BE8!important;border-radius:999px;padding:.55rem 1.1rem;font-weight:900;font-size:.9rem;display:inline-block;text-decoration:none!important}
+footer{color:var(--mute);font-size:.78rem;padding:2rem 0 3rem;text-align:center;line-height:1.8}
+footer a{color:var(--mute);text-decoration:underline}
+@media(max-width:520px){h1{font-size:1.32rem}.hero .ph{width:5.4rem;height:6.8rem}section{padding:.8rem}}
