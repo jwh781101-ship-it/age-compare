@@ -1917,7 +1917,7 @@ async function refreshSocial(){
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=new URLSearchParams(location.search).get('star');if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async function init(){
-  const DV='20261206d';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
+  const DV='20261206e';/* 데이터 파일 버전: people/idols/baseball.json을 고칠 때 같이 올려 주세요(브라우저·CDN 캐시 우회) */
   initMy();const paintEng=()=>document.querySelectorAll('[data-eng]').forEach(b=>b.classList.toggle('on',b.dataset.eng===ENG));paintEng();document.querySelectorAll('[data-eng]').forEach(b=>b.onclick=()=>{ENG=b.dataset.eng;LS.set('eng',ENG);paintEng()});$('#addP').onclick=()=>openAdd(HQ||yQ||'');
   try{
     const [p,g,b]=await Promise.all([fetch('people.json?v='+DV).then(r=>r.json()),fetch('idols.json?v='+DV).then(r=>r.json()),fetch('baseball.json?v='+DV).then(r=>r.json()).catch(()=>null)]);
