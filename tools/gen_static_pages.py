@@ -265,7 +265,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <meta name="twitter:image" content="{esc(ogimage)}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/assets/seo.css">
+<link rel="stylesheet" href="/assets/seo.css?v=20261206b">
 <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>

@@ -282,15 +282,16 @@ footer a{color:var(--main)}
 .rk .t span{font-size:.75rem;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk .lk{flex:none}
 /* 상세 모달 */
-#ddlg{padding:0;width:min(96vw,32rem);max-height:92vh;border-radius:1.2rem;overflow:hidden}
+#ddlg{padding:0;width:min(96vw,32rem);max-height:92vh;max-height:92dvh;border-radius:1.2rem;overflow:hidden;position:relative;margin:auto}
 #ddlg::backdrop{background:rgba(20,10,60,.55)}
-.dwrap{display:flex;flex-direction:column;max-height:90vh;position:relative}
-.dx{position:absolute;right:.55rem;top:.55rem;z-index:5;border:0;background:rgba(31,27,58,.5);color:#fff;width:2rem;height:2rem;border-radius:50%;font-size:.95rem;line-height:1}
+/* 모달 카드 전체가 하나의 스크롤 영역: 프로필→기사→답글→입력폼이 끊김 없이 이어진다 */
+.dwrap{display:block;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+.dx{position:absolute;right:.55rem;top:.55rem;z-index:9;border:0;background:rgba(31,27,58,.55);color:#fff;width:2.2rem;height:2.2rem;border-radius:50%;font-size:1rem;line-height:1;box-shadow:0 2px 8px rgba(20,10,60,.25)}
 .dtop{display:flex;gap:.8rem;padding:1rem 1rem .7rem;align-items:center;background:linear-gradient(135deg,#F4EFFF,#FFE9F3)}
 .dtop .pav{width:4.6rem;height:5.2rem;border-radius:.9rem;overflow:hidden;flex:none;position:relative;background:linear-gradient(135deg,var(--main),var(--main2))}
 .dtop .pav img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .dtop .pav i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:1.8rem}
-.dtop h3{margin:0;font-size:1.15rem;letter-spacing:-.03em;line-height:1.25;padding-right:1.6rem}
+.dtop h3{margin:0;font-size:1.15rem;letter-spacing:-.03em;line-height:1.25;padding-right:2.3rem}
 .dtop .pr{font-size:.78rem;color:var(--mute);margin-top:.1rem}
 .dtop .pb{font-size:.85rem;font-weight:800;margin-top:.25rem}
 .dtop .rkbadge{display:inline-block;margin-top:.3rem;background:linear-gradient(135deg,#FF5FA2,#FF8A5F);color:#fff;border-radius:999px;padding:.12rem .55rem;font-size:.72rem;font-weight:900}
@@ -298,7 +299,7 @@ footer a{color:var(--main)}
 .dacts button,.dacts a{display:inline-flex;align-items:center;gap:.25rem;border:0;background:#F0EDFB;color:var(--ink);border-radius:999px;padding:.42rem .75rem;font-weight:800;font-size:.82rem;text-decoration:none}
 .dacts .lk.big{background:#FFE3EF;color:#C2185B;font-size:.95rem;padding:.42rem .9rem}
 .dacts .lk.big.on{background:#FF5FA2;color:#fff}
-.cmsec{flex:1;overflow:auto;padding:.7rem 1rem 1rem;-webkit-overflow-scrolling:touch}
+.cmsec{padding:.7rem 1rem 1rem}
 .cmh{font-weight:900;font-size:.95rem;margin:.1rem 0 .5rem;display:flex;align-items:center;gap:.35rem}
 .cmh small{font-weight:700;color:var(--mute);font-size:.78rem}
 .cm{background:#FAF8FF;border:1px solid var(--line);border-radius:.8rem;padding:.5rem .65rem;margin-bottom:.45rem}
@@ -612,7 +613,7 @@ button.duel:hover{border-color:#D8CFFF;background:#FBFAFF}
 .nwmini:last-child{border-bottom:0}
 .nwmini b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.4}
 .nwmini span{display:block;margin-top:.2rem;font-size:.74rem;color:var(--mute)}
-.nwsec{margin-top:.9rem}
+.nwsec{margin-top:.9rem;padding:0 1rem}
 .nwskel{height:4.6rem;background:linear-gradient(90deg,#F3F1FA,#EAE6F8,#F3F1FA);background-size:200% 100%;animation:nwsh 1.2s linear infinite}
 @keyframes nwsh{0%{background-position:0 0}100%{background-position:-200% 0}}
 .tmin{display:none}
@@ -1877,7 +1878,7 @@ function openPerson(id){
   const dd=$('#ddlg');if(dd.open&&modalPid===id)return;
   modalPid=id;lastCm=0;
   const d=$('#ddlg');const rk=rankOf(id);const href=srcHref(p);
-  d.innerHTML=`<div class="dwrap"><button class="dx" id="dclose" type="button" aria-label="닫기">✕</button>
+  d.innerHTML=`<button class="dx" id="dclose" type="button" aria-label="닫기">✕</button><div class="dwrap">
    <div class="dtop"><div class="pav"><i>${initial(p.n)}</i>${imgTag(p,320)}</div>
     <div><h3>${esc(p.n)}</h3><div class="pr">${esc(p.r||'')}</div><div class="pb">${esc(birthText(p))} · ${esc(ageText(p))}</div>${ddayHtml(p)}${vsMe(p)}${rk?`<div class="rkbadge">🏆 실시간 ${rk}위 · ❤️ ${LIKES[id]||0}</div>`:''}${p.sh?'<div class="dbadge">새로 추가된 인물</div>':''}</div></div>
    <div class="dacts">${likeBtn(id,'big')}${fvPair(id,{labels:true,cls:'fvbig'})}<button class="share" data-scard="person" data-arg="${esc(id)}" type="button">🎂 생일 D-day 카드</button><button class="share" data-share="1" type="button">🔗 링크 공유</button><button data-dimg="naver" type="button">🔎 네이버 이미지</button><button data-dimg="google" type="button">구글 이미지</button>${href?`<a href="${esc(href)}" target="_blank" rel="noopener">ⓘ ${p.bb?'KBO 기록':'사진 출처'}</a>`:''}${p.wi?`<a href="${fileUrl(p.wi)}" target="_blank" rel="noopener">🖼 사진 출처${p.lic?' · '+esc(p.lic):''}</a>`:''}${!p.wi&&p.im&&p.lic?`<a href="${fileUrl(p.im)}" target="_blank" rel="noopener">🖼 사진 출처 · ${esc(p.lic)}</a>`:''}${p.sh?`<button class="report" data-report="1" type="button">🚨 신고</button>`:''}</div>
