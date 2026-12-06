@@ -230,6 +230,27 @@ dialog .lab{font-size:.78rem;color:var(--mute);font-weight:700;margin:.3rem 0 .2
 .favh{background:linear-gradient(135deg,#fff,#FFE9F3);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
 .favh h2{margin:0 0 .3rem;font-size:1.2rem}
 .favsec{margin:1rem 0 .4rem;font-size:1.05rem;font-weight:900}
+/* 내 설정 코드 백업·복원 */
+.bkcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:1rem;margin-bottom:.8rem}
+.bkcard h3{margin:0;font-size:1.05rem;letter-spacing:-.03em;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.bkcard h3 .bknow{font-size:.68rem;font-weight:800;color:var(--main);background:#EFEBFF;border-radius:999px;padding:.12rem .5rem;letter-spacing:0}
+.bkcard .bksub{margin:.25rem 0 .7rem;font-size:.79rem;color:var(--mute);line-height:1.5}
+.bkstat{background:#F7F5FF;border:1px solid #EDE9FF;border-radius:.8rem;padding:.55rem .65rem}
+.bkstat .t{font-size:.73rem;color:var(--mute);font-weight:800;margin-bottom:.35rem}
+.bkstat .chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.bkstat .chips span{background:#fff;border:1px solid #DCD3FF;color:#4B3AA8;border-radius:999px;padding:.15rem .55rem;font-size:.76rem;font-weight:800}
+.bklabel{display:block;font-size:.79rem;font-weight:800;color:var(--mute);margin:.75rem 0 .3rem}
+.bkcode{width:100%;border:1.5px solid #CFC4FF;border-radius:.7rem;padding:.6rem .7rem;font-size:.95rem;background:#fff;outline:0;margin:0}
+.bkcode:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(108,77,255,.15)}
+.bkbtns{display:flex;gap:.4rem;margin-top:.5rem}
+.bkbtns button{flex:1;border:0;border-radius:.7rem;padding:.62rem .4rem;font-weight:900;font-size:.87rem;letter-spacing:-.02em}
+.bkbtns .save{background:var(--main);color:#fff;box-shadow:0 6px 14px rgba(108,77,255,.25)}
+.bkbtns .load{background:#EDE8FF;color:var(--main)}
+.bkbtns button:disabled{opacity:.55;box-shadow:none}
+.bkmsg{font-size:.75rem;color:var(--mute);margin-top:.4rem;line-height:1.45}
+.bkmsg:empty{display:none}
+.bklink{margin-top:.65rem;padding-top:.65rem;border-top:1px dashed var(--line)}
+.bklink button{width:100%;border:1px solid #D8CFFF;background:#FBF9FF;color:#6C4DFF;border-radius:.7rem;padding:.6rem .5rem;font-weight:900;font-size:.86rem;letter-spacing:-.02em}
 .hg{display:grid;gap:.6rem;margin-top:.3rem}
 .hg-row{display:flex;align-items:center;gap:.6rem}
 .myfield{display:flex;align-items:center;gap:.55rem;flex:1;max-width:26rem;min-width:0;background:rgba(255,255,255,.2);border-radius:999px;padding:.22rem .25rem .22rem .95rem;font-size:.9rem;font-weight:700;white-space:nowrap}
@@ -1280,14 +1301,120 @@ function renderFavStrip(){const el=$('#favStrip');if(!el)return;const l=FAV.love
   el.innerHTML='<button class="favsummary" id="favTgl" type="button" aria-expanded="'+favOpen+'"><span class="cnt">💖 내 최애 '+l.length+'명</span><span class="fsum">'+sum+'</span><span class="cr">'+(favOpen?'접기 ▴':'펼치기 ▾')+'</span></button>'
     +'<div class="fbody"'+(favOpen?'':' hidden')+'>'+ranked.map(({p,rk})=>'<span class="fchip" role="button" tabindex="0" data-open="'+esc(p.i)+'" title="'+esc(p.n)+' 상세·공유"><span class="av"><i>'+initial(p.n)+'</i>'+imgTag(p,80)+'</span><span class="ft"><b>'+esc(p.n)+'</b><small>'+(rk?'<span class="rkpill">🏆 '+rk+'위</span>':'<span class="rkpill none">🏆 순위권 밖</span>')+'<span>❤️ '+(LIKES[p.i]||0)+'</span><span>💬 '+(CM[p.i]||0)+'</span></small></span></span>').join('')+'</div>';
   const t=$('#favTgl');if(t)t.onclick=()=>{favOpen=!favOpen;LS.set('favopen',favOpen);renderFavStrip()}}
+/* ===== 내 설정 코드 백업·복원 (로그인 없음) ===== */
+const BK_LSCODE='bkcode';
+function bkNorm(v){return String(v||'').toLowerCase().replace(/\s+/g,'').slice(0,20)}
+function bkData(){return {year:myY||0,love:(FAV.love||[]).slice(0,50),star:(FAV.star||[]).slice(0,50),team:bbTeam||'',tray:(tray||[]).slice(0,8)}}
+function bkIdSet(){const s=new Set();INDEX.forEach(p=>s.add(aid(p.i)));return s}
+function bkPick(ids,ok){const out=[];for(const v of (Array.isArray(ids)?ids:[])){const id=aid(String(v));if(ok.has(id)&&!out.includes(id))out.push(id)}return out.slice(0,50)}
+function bkCard(){
+  const l=(FAV.love||[]).length,s=(FAV.star||[]).length,t=(tray||[]).length;
+  const chips=[`출생연도 ${myY?myY+'년':'없음'}`,`최애 ${l}명`,`즐겨찾기 ${s}명`];
+  if(bbTeam&&bbTeam!=='all')chips.push('우리팀 '+esc(bbTeam));
+  if(t)chips.push('비교함 '+t+'명');
+  return `<div class="bkcard">
+    <h3>내 설정 백업 · 복원 <span class="bknow">로그인 없음</span></h3>
+    <p class="bksub">홈 화면 앱을 지우거나 폰을 바꿔도 내 코드만 치면 바로 복원돼요.</p>
+    <div class="bkstat"><div class="t">저장될 현재 설정</div><div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div></div>
+    <label class="bklabel" for="bkCode">나만의 코드 (별명 + 숫자 4~20자)</label>
+    <input class="bkcode" id="bkCode" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 원희78">
+    <div class="bkbtns"><button class="save" id="bkSave" type="button">이 코드로 저장</button><button class="load" id="bkLoad" type="button">코드로 불러오기</button></div>
+    <div class="bkmsg" id="bkMsg"></div>
+    <div class="bklink"><button id="bkLinkCopy" type="button">🔗 나만의 설정 링크 복사 (카톡 나에게 보내기용)</button></div>
+  </div>`;
+}
+function bkBind(){
+  const code=$('#bkCode'),sv=$('#bkSave'),ld=$('#bkLoad'),cp=$('#bkLinkCopy');
+  if(!code||!sv||!ld||!cp)return;
+  code.value=LS.get(BK_LSCODE,'')||'';
+  code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bkSave()}});
+  sv.onclick=bkSave;ld.onclick=bkLoad;cp.onclick=bkCopyLink;
+}
+function bkMsg(m){const e=$('#bkMsg');if(e)e.textContent=m||''}
+async function bkSave(){
+  const code=bkNorm($('#bkCode')?$('#bkCode').value:'');
+  if(code.length<4||code.length>20){toast('코드는 4~20자로 정해 주세요');return}
+  const b=$('#bkSave');if(b)b.disabled=true;
+  try{
+    const r=await sbRpc('age_compare_backup_save',{p_code:code,p_data:bkData(),p_client:CID});
+    if(r&&r.ok){LS.set(BK_LSCODE,code);bkMsg('저장됨 · '+code+' · '+new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}));toast('코드에 설정을 저장했어요')}
+    else if(r&&r.reason==='taken'){toast('이미 다른 사람이 쓰는 코드예요. 다른 코드로 저장해 주세요')}
+    else if(r&&r.reason==='code_invalid'){toast('코드는 4~20자로 정해 주세요')}
+    else{toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
+  }catch(e){toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
+  finally{if(b)b.disabled=false}
+}
+function bkApplyData(d){
+  if(!d||typeof d!=='object')throw new Error('bad backup');
+  const ok=bkIdSet();
+  const y=+d.year;myY=(y>=1900&&y<=TY)?y:0;LS.set('my',myY);
+  FAV={love:bkPick(d.love,ok),star:bkPick(d.star,ok)};LS.set('fav',FAV);
+  tray=bkPick(d.tray,ok).slice(0,8);LS.set('tray',tray);
+  bbTeam=String(d.team||'').replace(/[^A-Za-z0-9]/g,'').slice(0,10);LS.set('team',bbTeam);
+  initMy();
+}
+async function bkLoad(){
+  const code=bkNorm($('#bkCode')?$('#bkCode').value:'');
+  if(code.length<4){toast('코드를 4자 이상 입력해 주세요');return}
+  const b=$('#bkLoad');if(b)b.disabled=true;
+  try{
+    const r=await sbRpc('age_compare_backup_load',{p_code:code});
+    if(!r||!r.ok){toast(r&&r.reason==='code_invalid'?'코드는 4~20자로 정해 주세요':'그 코드로 저장된 설정이 없어요');return}
+    const cur=(FAV.love||[]).length||(FAV.star||[]).length||(tray||[]).length||myY;
+    if(cur&&!confirm('지금 이 기기의 설정을 불러온 설정으로 바꿀까요?'))return;
+    bkApplyData(r.data);
+    LS.set(BK_LSCODE,code);
+    render();
+    const el=$('#bkCode');if(el)el.value=code;
+    const d=r.data||{};
+    bkMsg('불러옴 · '+code+' · 최애 '+((d.love||[]).length)+'명 · 즐겨찾기 '+((d.star||[]).length)+'명'+(d.team?' · 우리팀 '+d.team:''));
+    toast('코드의 설정을 불러왔어요');
+  }catch(e){toast('불러오지 못했어요. 잠시 후 다시 시도해 주세요')}
+  finally{const b2=$('#bkLoad');if(b2)b2.disabled=false}
+}
+function bkLink(){
+  const d=bkData(),q=new URLSearchParams();
+  if(d.year)q.set('y',d.year);
+  if(d.love.length)q.set('fav',d.love.join(','));
+  if(d.star.length)q.set('st',d.star.join(','));
+  if(d.team&&d.team!=='all')q.set('bt',d.team);
+  if(d.tray.length)q.set('tr',d.tray.join(','));
+  const qs=q.toString();
+  return location.origin+location.pathname+(qs?'?'+qs:'');
+}
+async function bkCopyLink(){
+  const d=bkData();
+  if(!d.year&&!d.love.length&&!d.star.length&&!d.tray.length&&(!d.team||d.team==='all')){toast('복사할 설정이 아직 없어요. 최애·출생연도를 먼저 담아 주세요');return}
+  const url=bkLink();let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  if(ok){bkMsg('복사됨 · '+url);toast('나만의 설정 링크를 복사했어요')}
+  else{try{prompt('아래 링크를 복사해 주세요',url)}catch(e){}}
+}
+/* 공유 링크로 들어온 설정 적용 (?y=출생연도&fav=최애&st=즐겨찾기&bt=우리팀&tr=비교함) */
+function bkFromUrl(qp){
+  const keys=['y','fav','st','bt','tr'];
+  if(!keys.some(k=>qp.has(k)))return false;
+  const ok=bkIdSet();
+  if(qp.has('y')){const y=+qp.get('y');myY=(y>=1900&&y<=TY)?y:myY;LS.set('my',myY)}
+  if(qp.has('fav')){FAV.love=bkPick((qp.get('fav')||'').split(','),ok);LS.set('fav',FAV)}
+  if(qp.has('st')){FAV.star=bkPick((qp.get('st')||'').split(','),ok);LS.set('fav',FAV)}
+  if(qp.has('bt')){bbTeam=(qp.get('bt')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,10);LS.set('team',bbTeam)}
+  if(qp.has('tr')){tray=bkPick((qp.get('tr')||'').split(','),ok).slice(0,8);LS.set('tray',tray)}
+  initMy();
+  return true;
+}
 function renderFav(){const main=$('#main');const L=FAV.love.map(id=>PMAP.get(id)).filter(Boolean),S=FAV.star.map(id=>PMAP.get(id)).filter(Boolean);
   const sorted=L.slice().sort((a,b)=>a.b<b.b?-1:1);
   const gaps=sorted.length>=2?'<div class="stats">'+sorted.map((p,i)=>'<div class="stat">'+esc(p.n)+'<b>'+esc(birthText(p))+'</b>'+(i===0?'최연장':(yearOf(p)-yearOf(sorted[0]))+'살 어려요')+(myY?' · '+(yearOf(p)===myY?'나와 동갑':yearOf(p)<myY?'나보다 '+(myY-yearOf(p))+'살 많아요':'나보다 '+(yearOf(p)-myY)+'살 어려요'):'')+'</div>').join('')+'</div>':'';
-  main.innerHTML=`<div class="favh"><h2>💖 내 최애</h2><p class="mini">카드의 🤍를 누르면 최애, ☆를 누르면 즐겨찾기에 담겨요. 이 기기에 저장돼요.</p>${L.length?gaps:''}</div>
+  main.innerHTML=`${bkCard()}
+  <div class="favh"><h2>💖 내 최애</h2><p class="mini">카드의 🤍를 누르면 최애, ☆를 누르면 즐겨찾기에 담겨요. 이 기기에 저장돼요.</p>${L.length?gaps:''}</div>
   ${L.length?'<div class="sharectl"><button data-scard="fav" type="button">💖 내 최애 순위 카드 만들기</button></div>':''}
   ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:'<div class="empty">아직 최애가 없어요. 어느 카드든 🤍를 눌러 보세요</div>'}
   <div class="favsec">⭐ 즐겨찾기 (${S.length})</div>
-  ${S.length?`<div class="grid">${S.map(card).join('')}</div>`:'<div class="empty" style="padding:1rem">☆를 눌러 담아 두면 여기에 모여요</div>'}`}
+  ${S.length?`<div class="grid">${S.map(card).join('')}</div>`:'<div class="empty" style="padding:1rem">☆를 눌러 담아 두면 여기에 모여요</div>'}`;
+  bkBind();
+}
 /* ===== 📰 내 최애 뉴스 (Google News RSS 중계: Supabase Edge Function) ===== */
 const NEWS_API=SB_URL+'/functions/v1/naistar-news';
 const NEWS_TTL=10*60*1000;/* 같은 검색식은 10분 캐시 */
@@ -2318,12 +2445,16 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     PEOPLE=p;GROUPS=g;BB=b;BBN=b?b.players.map(bbNorm):[];
     try{await loadShared()}catch(e){console.warn('shared people',e)}
     mergeCustom();mergeShared();buildTL();fixSeedFav();buildIndex();renderFavStrip();
+    /* 공유한 '나만의 설정 링크' 적용 (?y=&fav=&st=&bt=&tr=) — 한 번 적용한 뒤 주소에서 지운다 */
+    const bkLinkApplied=bkFromUrl(new URLSearchParams(location.search));
+    if(bkLinkApplied){const u=new URL(location.href);['y','fav','st','bt','tr'].forEach(k=>u.searchParams.delete(k));try{history.replaceState(null,'',u.pathname+(u.search||''))}catch(e){}}
     /* 정적 SEO 페이지에서 들어온 딥링크: ?group=?team=?year= */
     const qp=new URLSearchParams(location.search);let goYear='';
     const qg=qp.get('group');if(qg&&GROUPS.some(g=>g.id===qg)){openGroup=qg;tab='age';sub='idol'}
     const qt=qp.get('team');if(qt){bbTeam=qt;LS.set('team',bbTeam);tab='age';sub='bb'}
     const qy=qp.get('year');if(qy&&/^\d{4}$/.test(qy)){tab='age';sub='year';startY=Math.min(startY,+qy);LS.set('start',startY);goYear=qy}
     render();bindHero();
+    if(bkLinkApplied)toast('공유된 설정 링크를 불러왔어요');
     if(goYear)setTimeout(()=>{const el=document.getElementById('y'+goYear);if(el)el.scrollIntoView({block:'start'})},350);
     await initSocial();
     const sid=new URLSearchParams(location.search).get('star');
