@@ -752,25 +752,25 @@ main.wrap{padding:.55rem .7rem 4rem}
 .battlecard{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:.7rem .85rem .8rem;margin:0 auto .7rem;max-width:44rem}
 .bhead{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.78rem;color:var(--mute);font-weight:800;margin-bottom:.4rem}
 .bhead .crown{margin-left:auto;background:linear-gradient(135deg,#FFC83D,#FF9F1C);color:#4A3500;border-radius:999px;padding:.12rem .55rem;font-size:.72rem;font-weight:900}
-.brow{display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;gap:.55rem;align-items:center;padding:.42rem 0;border-top:1px dashed var(--line)}
-.brow:first-of-type{border-top:0}
-.brow .em{width:2.5rem;height:2.5rem;border-radius:.6rem;background:#EFEBFF;display:grid;place-items:center;font-weight:900;font-size:.72rem;color:var(--main);overflow:hidden;flex:none;position:relative}
-.brow .em img{width:100%;height:100%;object-fit:contain;padding:.1rem}
-.brow .em.gi{background:linear-gradient(135deg,#6C4DFF,#FF5FA2);color:#fff;font-size:1rem}
-.brow .bn{font-weight:900;font-size:.9rem;display:flex;align-items:center;gap:.3rem;letter-spacing:-.02em;min-width:0}
-.brow .bn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brow .bn em{font-style:normal;font-size:.64rem;background:#FFE3EF;color:#C2185B;border-radius:999px;padding:.02rem .38rem;font-weight:900;flex:none}
-.brow .bgau{height:.5rem;border-radius:999px;background:#F0EDFB;overflow:hidden;margin-top:.3rem}
-.brow .bgau i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6C4DFF,#A24DFF);transition:width .5s ease;min-width:2px}
-.brow.mine .bgau i{background:linear-gradient(90deg,#FF5FA2,#FF8A5F)}
-.brow .bsub{font-size:.68rem;color:var(--mute);font-weight:700;margin-top:.18rem}
-.brow .bv{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}
-.brow .bv small{display:block;color:var(--mute);font-size:.66rem;font-weight:700}
-.brow .bv button{margin-top:.25rem;border:0;background:#EFEBFF;color:var(--main);border-radius:.55rem;padding:.3rem .55rem;font-weight:900;font-size:.72rem;display:block;width:100%}
-.brow.mine .bv button{background:#F0EDFB;color:var(--mute)}
-.brow .bv button:disabled{opacity:.6}
+.bbr{display:grid;grid-template-columns:2.5rem minmax(0,1fr) 5.2rem;gap:.55rem;align-items:center;padding:.45rem 0;border-top:1px dashed var(--line)}
+.bbr:first-of-type{border-top:0}
+.bbr .bem{width:2.5rem;height:2.5rem;border-radius:.6rem;background:#EFEBFF;display:grid;place-items:center;font-weight:900;font-size:.72rem;color:var(--main);overflow:hidden;position:relative}
+.bbr .bem img{width:100%;height:100%;object-fit:contain;padding:.1rem}
+.bbr .bem.gi{background:linear-gradient(135deg,#6C4DFF,#FF5FA2);color:#fff;font-size:1rem}
+.bbr .bname{font-weight:900;font-size:.9rem;display:flex;align-items:center;gap:.3rem;letter-spacing:-.02em;min-width:0}
+.bbr .bname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbr .bname .tagin{font-style:normal;font-size:.64rem;background:#FFE3EF;color:#C2185B;border-radius:999px;padding:.02rem .38rem;font-weight:900;flex:none}
+.bbr .bgauge{height:.5rem;border-radius:999px;background:#F0EDFB;overflow:hidden;margin-top:.3rem}
+.bbr .bgauge i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6C4DFF,#A24DFF);transition:width .5s ease;min-width:2px}
+.bbr.mine .bgauge i{background:linear-gradient(90deg,#FF5FA2,#FF8A5F)}
+.bbr .bmeta{font-size:.68rem;color:var(--mute);font-weight:700;margin-top:.18rem}
+.bbr .bval{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;font-size:.92rem;white-space:nowrap}
+.bbr .bval small{display:block;color:var(--mute);font-size:.66rem;font-weight:700}
+.bbr .bval button{margin-top:.25rem;border:0;background:#EFEBFF;color:var(--main);border-radius:.55rem;padding:.28rem .2rem;font-weight:900;font-size:.72rem;display:block;width:100%}
+.bbr.mine .bval button{background:#F0EDFB;color:var(--mute)}
+.bbr .bval button:disabled{opacity:.65}
 .bnote{color:var(--mute);font-size:.74rem;line-height:1.6;margin:.2rem 0 .6rem}
-@media (max-width:380px){.brow{grid-template-columns:2.1rem minmax(0,1fr) auto}.brow .em{width:2.1rem;height:2.1rem}}
+@media (max-width:380px){.bbr{grid-template-columns:2.1rem minmax(0,1fr) 4.6rem}.bbr .bem{width:2.1rem;height:2.1rem}}
 </style>
 </head>
 <body>
@@ -2186,7 +2186,7 @@ async function buildShare(kind,arg){
     const same=myY?list.filter(p=>yearOf(p)===myY):[];
     let pick;if(same.length){pick=same.slice().sort((a,b)=>a.b<b.b?-1:1).slice(0,6)}
     else{const asc=list.slice().sort((a,b)=>a.b<b.b?-1:1);pick=[...asc.slice(0,3),...asc.slice(-3)]}
-    const rows=await sdRows(pick,p=>sdPersonRow(p,'만 '+ageNow(p)+'세',(p.pos||'')+(p.no?' No.'+p.no:'')));
+    const rows=await sdRows(pick,p=>sdPersonRow(p,'만 '+ageNow(p)+'세',birthText(p)));
     const nm=tm?tm.n:'KBO 10개 구단';
     const avg=Math.round(list.reduce((s,p)=>s+ageNow(p),0)/list.length);
     return {label:nm+' 동갑·나이 카드',file:'naistar-team-'+String(code||'kbo')+'.png',
@@ -2259,8 +2259,8 @@ function battleGroups(){
 }
 function battleItems(){return bkind==='bb'?((BB&&BB.teams)||[]).map(t=>({id:t.c,name:t.n,short:t.s,color:TCOL[t.c]})):battleGroups().map(g=>({id:g.id,name:g.n,short:g.n,color:'#6C4DFF'}))}
 function battleEmblem(it){
-  if(bkind==='bb')return `<span class="em">${bbEmblem(it.id)}</span>`;
-  return `<span class="em gi">${esc((it.name||'?')[0])}</span>`;
+  if(bkind==='bb')return `<span class="bem">${bbEmblem(it.id)}</span>`;
+  return `<span class="bem gi">${esc((it.name||'?')[0])}</span>`;
 }
 function renderBattle(){
   const m=$('#main');if(!m)return;
@@ -2274,7 +2274,7 @@ function renderBattle(){
   h+=`<div class="battlecard"><div class="bhead"><span>${bkind==='bb'?'구단별 응원 점유율':'그룹별 응원 점유율'}</span><span class="crown">${total?`👑 1위 ${esc(top.name)} ${Math.round((T[top.id]||0)*100/total)}%`:'🗳️ 아직 표가 없어요 · 첫 표를 던져 보세요'}</span></div>`;
   rows.forEach(it=>{
     const v=T[it.id]||0;const pct=total?Math.round(v*100/total):0;const mine=my===it.id;
-    h+=`<div class="brow${mine?' mine':''}">${battleEmblem(it)}<div><div class="bn"><span>${esc(it.name)}</span>${mine?'<em>내 표 ✓</em>':''}</div><div class="bgau"><i style="width:${Math.max(total?pct:0,0)}%"></i></div><div class="bsub">${pct}% · ${v.toLocaleString()}표</div></div><div class="bv">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
+    h+=`<div class="bbr${mine?' mine':''}">${battleEmblem(it)}<div><div class="bname"><span>${esc(it.name)}</span>${mine?'<i class="tagin">내 표 ✓</i>':''}</div><div class="bgauge"><i style="width:${Math.max(total?pct:0,0)}%"></i></div><div class="bmeta">${pct}% · ${v.toLocaleString()}표</div></div><div class="bval">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
   });
   h+=`</div>`;
   h+=`<p class="bnote">표는 로그인 없이 브라우저마다 <b>${bkind==='bb'?'구단':'그룹'} 하나에 하루 한 번</b>만 들어가고, 한국 시간 0시에 다시 투표할 수 있어요. 이번 주 합계는 매주 월요일 0시에 새로 시작합니다. 결과는 실시간으로 모두에게 반영됩니다.</p>`;
