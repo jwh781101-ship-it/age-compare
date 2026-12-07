@@ -11,6 +11,7 @@ people.json / idols.json / baseball.json 을 읽어 다음 페이지를 만든�
 
 사용법: python3 tools/gen_static_pages.py
 """
+import difflib
 import html
 import json
 import math
@@ -105,14 +106,82 @@ def norm(s):
 
 
 def josa(word, pair):
-    """받침에 따라 조사를 고른다. pair=(받침 있을 때, 없을 때) 예: ('은','는')"""
-    w = str(word or '').strip()
+    """받침에 따라 조사를 고른다. pair=(받침 있을 때, 없을 때) 예: ('은','는')
+
+    끝의 괄호 설명은 건너뛰고(예: '김남준(RM)' → '김남준'), 영문·숫자로 끝나면
+    읽는 소리로 판단한다(RM → '엠' 받침, T.O.P → '피' 받침 없음, 3 → '삼' 받침)."""
+    w = re.sub(r'\s*\([^()]*\)\s*$', '', str(word or '')).strip()
+    w = re.sub(r'[\s.·!?\-~]+$', '', w)
     if not w:
         return pair[1]
-    c = ord(w[-1])
+    ch = w[-1]
+    c = ord(ch)
     if 0xAC00 <= c <= 0xD7A3:
         return pair[0] if (c - 0xAC00) % 28 else pair[1]
+    if ch.isdigit():
+        return pair[0] if ch in '013678' else pair[1]
+    if ch.isascii() and ch.isalpha():
+        return pair[0] if ch.upper() in 'LMNR' else pair[1]
     return pair[1]
+
+
+# 위키데이터 직업 표기 정리: 같은 뜻의 배우 표기를 하나로 묶고 중복을 없앤다.
+ROLE_ALIAS = {'영화 배우': '배우', '텔레비전 배우': '배우', 'TV 배우': '배우', '연극 배우': '배우',
+              '뮤지컬 배우': '배우', '아역 배우': '배우', '기업가': '사업가', '스타': ''}
+
+
+def norm_role(r):
+    out = []
+    for part in str(r or '').split('·'):
+        p = ROLE_ALIAS.get(part.strip(), part.strip())
+        if p and p not in out:
+            out.append(p)
+    return ' · '.join(out)
+
+
+# 성(姓)으로 시작하는 세 글자 본명 + 영문 활동명이 따로 있는 아이돌은 활동명을 같이 보여 준다.
+SURNAMES = set('김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부가복태목형피두감음빈동온호범좌팽승간상갈시')
+
+
+_RR_CHO = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h']
+_RR_JUNG = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi',
+            'yu', 'eu', 'ui', 'i']
+_RR_JONG = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't',
+            'ng', 't', 't', 'k', 't', 'p', 't']
+
+
+# 성씨 글자로 시작하지만 본명이 아니라 영어 활동명을 한글로 적은 이름(예외 목록)
+NOT_REAL_NAME = {'선데이', '제이콥'}
+
+
+def romanize(s):
+    """국어의 로마자 표기법을 단순 적용(음운 변화 무시). 영문명이 한글 이름을 옮긴 것인지 비교할 때만 쓴다."""
+    out = []
+    for ch in s:
+        c = ord(ch) - 0xAC00
+        if 0 <= c < 11172:
+            out.append(_RR_CHO[c // 588] + _RR_JUNG[(c % 588) // 28] + _RR_JONG[c % 28])
+    return ''.join(out)
+
+
+def stage_name(name, en):
+    """아이돌 멤버 이름이 본명(성+이름 세 글자)이고, 영문명이 그 이름을 옮긴 게 아닌
+    별도 활동명(RM, Zeze 등)이면 그 활동명. Haewon(오해원)·Momoka(모모카)처럼 이름을 옮긴 것은 제외."""
+    if name in NOT_REAL_NAME:
+        return ''
+    if not (re.fullmatch(r'[가-힣]{3}', name or '') and name[0] in SURNAMES
+            and en and re.fullmatch(r'[A-Za-z][A-Za-z.\'&]*', en)):
+        return ''
+    key = re.sub(r'[^a-z]', '', en.lower())
+    for cand in (romanize(name), romanize(name[1:]), romanize(name[2:])):
+        if difflib.SequenceMatcher(None, key, cand).ratio() >= 0.6:
+            return ''
+    return en
+
+
+def display_name(e):
+    """제목·본문 표시용 이름. 예: 김남준 → 김남준(RM)"""
+    return f'{e["name"]}({e["stage"]})' if e.get('stage') else e['name']
 
 
 # ── load data ──────────────────────────────────────────────────────────────
@@ -137,7 +206,7 @@ def load():
             add({
                 'id': norm(p.get('i')), 'name': norm(p.get('n')), 'en': norm(p.get('e')),
                 'birth': p.get('b') or '', 'death': p.get('d') or '',
-                'role': norm(p.get('r')), 'cat': p.get('c') or 'e',
+                'role': norm_role(norm(p.get('r'))), 'cat': p.get('c') or 'e',
                 'korean': bool(p.get('k')), 'img': p.get('im') or '', 'kbo': '',
                 'kind': 'person', 'group': None, 'team': None,
             })
@@ -153,6 +222,13 @@ def load():
                 'cat': 'e', 'korean': True, 'img': m.get('im') or '', 'kbo': '',
                 'kind': 'idol', 'group': (norm(g.get('n')), g.get('id')), 'team': None,
             }
+            stage = stage_name(e['name'], e['en'])
+            if stage:
+                e['stage'] = stage
+                if e['id'] in stars:  # people.json 에 일반 인물로 먼저 들어간 멤버에도 활동명을 붙인다
+                    stars[e['id']].setdefault('stage', stage)
+            if e['id'] in stars and not stars[e['id']].get('group'):
+                stars[e['id']]['group'] = e['group']  # 일반 인물로 먼저 들어간 멤버도 그룹과 연결
             add(e)
             members.append(e)
         groups.append({'id': g.get('id'), 'name': norm(g.get('n')), 'inc': g.get('inc') or '',
@@ -295,10 +371,11 @@ def hero_block(e, age):
     if e['kind'] == 'bb':
         rows.append(('소속', e['team'][1]))
         rows.append(('포지션', (e.get('pos') or '') + (f" · No.{e['no']}" if e.get('no') else '')))
-    elif e['kind'] == 'idol' and e.get('group'):
-        rows.append(('그룹', e['group'][0]))
-    elif e.get('role'):
-        rows.append(('직업', e['role']))
+    else:
+        if e.get('group'):
+            rows.append(('그룹', e['group'][0]))
+        if e.get('role'):
+            rows.append(('직업', e['role']))
     dl = ''.join(f'<dt>{esc(k)}</dt><dd>{esc(v)}</dd>' for k, v in rows if v)
     return f"""<div class="hero"><div class="ph">{thumb}</div><div class="info">
 <b>{esc(e['name'])}</b>{('<div class="r">' + esc(e.get('en')) + '</div>') if e.get('en') and e.get('en') != e['name'] else ''}
@@ -406,30 +483,43 @@ def build(mode='all'):
         same = s_same = same_all[:8]
         same_count = len(same_all)
         role = e['role'] or (e['group'][0] if e.get('group') else '')
-        kind_txt = ('프로야구 선수' if e['kind'] == 'bb' else
-                    (f'{e["group"][0]} 멤버' if e['kind'] == 'idol' and e.get('group') else '스타'))
-        title = f'{e["name"]} 나이·생일 ({y}년생) | 나이스타'
-        desc = (f'{e["name"]}({role})은 {birth_text(e["birth"])}생, 만 {age}세입니다. '
+        dname = display_name(e)
+        # 소개 문장: 소속·직업을 아는 경우에만 붙인다(모르면 "스타입니다." 같은 빈 문장을 넣지 않음).
+        if e['kind'] == 'bb':
+            kind_sent = f'{e["team"][1]} 소속 프로야구 선수입니다.'
+        elif e.get('group'):
+            kind_sent = f'{e["group"][0]} 멤버입니다.'
+        elif e.get('role'):
+            kind_sent = f'직업은 {e["role"]}입니다.'
+        else:
+            kind_sent = ''
+        title = f'{dname} 나이·생일 ({y}년생) | 나이스타'
+        paren = ', '.join(x for x in (e.get('stage'), role) if x)
+        desc = (f'{e["name"]}{"(" + paren + ")" if paren else ""}{josa(e["name"], ("은", "는"))} '
+                f'{birth_text(e["birth"])}생, {"향년" if e.get("death") else "만"} {age}세입니다. '
                 f'{y}년생 동갑 스타 {same_count}명과 나이·생일을 비교하고 나이스타에서 응원해 보세요.')
         if len(desc) > 155:
             desc = desc[:152] + '…'
         og = photo_url(e, 1200) if e.get('img') else f'{SITE}/og/star-default.png'
         faqs = [
-            (f'{e["name"]} 나이는?', f'만 {age}세입니다({TODAY.year}년 {TODAY.month}월 기준). {birth_text(e["birth"])}생입니다.'),
+            (f'{e["name"]} 나이는?',
+             (f'향년 {age}세입니다. {birth_text(e["birth"])}생, {birth_text(e["death"])} 별세.' if e.get('death') else
+              f'만 {age}세입니다({TODAY.year}년 {TODAY.month}월 기준). {birth_text(e["birth"])}생입니다.')),
             (f'{e["name"]} 생일은?', f'{mmdd(e["birth"])}입니다.'),
             (f'{e["name"]}{josa(e["name"], ("과", "와"))} 동갑인 스타는?', (', '.join(s['name'] for s in same_all[:5]) or '아직 없습니다.') +
              f' 등 {y}년생 스타를 나이스타에서 볼 수 있습니다.'),
         ]
         if e['kind'] == 'bb':
-            faqs.append((f'{e["name"]} 소속팀은?', f'{e["team"][1]}입니다. {e.get("pos") or ""} 선수입니다.'))
+            faqs.append((f'{e["name"]} 소속팀은?', f'{e["team"][1]}입니다.' +
+                         (f' 포지션은 {e["pos"]}입니다.' if e.get('pos') else '')))
         crumbs = (f'<a href="/">나이스타</a> › <a href="/year/{y}/">{y}년생</a> › {esc(e["name"])}')
         if e['kind'] == 'bb':
             crumbs = f'<a href="/">나이스타</a> › <a href="/team/{e["team"][0]}/">{esc(e["team"][2])}</a> › {esc(e["name"])}'
-        if e['kind'] == 'idol' and e.get('group'):
+        if e['kind'] != 'bb' and e.get('group'):
             crumbs = f'<a href="/">나이스타</a> › <a href="/group/{e["group"][1]}/">{esc(e["group"][0])}</a> › {esc(e["name"])}'
         body = f"""<nav class="crumb">{crumbs}</nav>
-<h1>{esc(e['name'])} 나이·생일</h1>
-<p class="lead">{esc(e['name'])}{josa(e['name'], ('은', '는'))} {esc(birth_text(e['birth']))}생으로 만 {age}세입니다. {esc(kind_txt)}입니다.</p>
+<h1>{esc(dname)} 나이·생일</h1>
+<p class="lead">{esc(dname)}{josa(dname, ('은', '는'))} {esc(birth_text(e['birth']))}생으로 {'향년' if e.get('death') else '만'} {age}세입니다.{(' ' + esc(kind_sent)) if kind_sent else ''}</p>
 {hero_block(e, age)}
 <section>
 <h2>같은 {y}년생 동갑 스타</h2>
@@ -445,7 +535,7 @@ def build(mode='all'):
         ogdim = '' if e.get('img') else '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
         write(f'star/{slug_of(e["id"])}/index.html',
               page(title, desc, f'{SITE}/star/{slug_of(e["id"])}/',
-                   f'{e["name"]} · {birth_text(e["birth"])} · 만 {age}세', og, 'profile', body,
+                   f'{dname} · {birth_text(e["birth"])} · {"향년" if e.get("death") else "만"} {age}세', og, 'profile', body,
                    json.dumps(jsonld_faq(faqs), ensure_ascii=False), ogdim))
         urls.append((f'/star/{slug_of(e["id"])}/', '0.6', 'weekly'))
 
