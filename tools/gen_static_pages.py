@@ -12,6 +12,7 @@ people.json / idols.json / baseball.json 을 읽어 다음 페이지를 만든�
 사용법: python3 tools/gen_static_pages.py
 """
 import difflib
+import hashlib
 import html
 import json
 import math
@@ -20,6 +21,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import zlib
 from datetime import date
 from urllib.parse import quote
 
@@ -88,7 +90,7 @@ def mmdd(b):
 def photo_url(e, w=320):
     if e.get('img'):
         return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + quote(e['img'], safe='') + f'?width={w}'
-    if e.get('kbo'):
+    if e.get('kbo') and not e.get('np'):  # np: KBO 홈페이지에 사진 없음(앱과 동일 처리)
         return f'{KIMG}person/middle/2026/{e["kbo"]}.jpg'
     return ''
 
@@ -184,6 +186,77 @@ def display_name(e):
     return f'{e["name"]}({e["stage"]})' if e.get('stage') else e['name']
 
 
+# ── 인물별 계산 정보(띠·별자리·다음 생일 등) ──────────────────────────────────
+TTI = ['원숭이', '닭', '개', '돼지', '쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양']  # 연도 % 12
+SIGNS = [((1, 20), '염소자리'), ((2, 19), '물병자리'), ((3, 21), '물고기자리'), ((4, 20), '양자리'),
+         ((5, 21), '황소자리'), ((6, 22), '쌍둥이자리'), ((7, 23), '게자리'), ((8, 23), '사자자리'),
+         ((9, 23), '처녀자리'), ((10, 23), '천칭자리'), ((11, 23), '전갈자리'), ((12, 22), '사수자리'),
+         ((13, 1), '염소자리')]
+
+
+def tti(y):
+    """띠(양력 출생연도 기준)."""
+    return TTI[y % 12]
+
+
+def star_sign(m, d):
+    for (mm, dd), name in SIGNS:
+        if (m, d) < (mm, dd):
+            return name
+    return ''
+
+
+def next_birthday(b):
+    """(다음 생일 날짜, 몇 번째 생일)."""
+    y, m, d = birth_parse(b)
+    for yy in (TODAY.year, TODAY.year + 1):
+        try:
+            nd = date(yy, m, d)
+        except ValueError:  # 2월 29일생
+            nd = date(yy, 3, 1)
+        if nd >= TODAY:
+            return nd, yy - y
+    return None, None
+
+
+def label_of(e):
+    """'비슷한 나이의 ○○' 묶음에 쓰는 분야 이름."""
+    if e['kind'] == 'bb':
+        return '야구 선수'
+    if e.get('group'):
+        return '아이돌'
+    return (e.get('role') or '').split(' · ')[0]
+
+
+def index_score(e):
+    """검색 색인 여부 점수. 4점 이상만 색인(sitemap 포함), 나머지는 noindex,follow.
+    정보가 빈약한 페이지가 대량으로 색인되면 사이트 전체 품질 평가가 떨어지므로 걸러낸다."""
+    s = 0
+    if e['korean']:
+        s += 3
+    if e.get('group') or e['kind'] == 'bb':
+        s += 2
+    if photo_url(e):
+        s += 1
+    if e.get('prec', 1):
+        s += 1
+    if e.get('role'):
+        s += 1
+    return s
+
+
+LEADS = [
+    '{n}{eun} {b}생으로 {a}입니다.',
+    '{n}{eun} {y}년 {md}에 태어나 올해 {a}입니다.',
+    '{b}에 태어난 {n}{eun} 현재 {a}입니다.',
+    '{n}의 생년월일은 {b}이고, 나이는 {a}입니다.',
+]
+
+
+def pick(seq, key):
+    return seq[zlib.crc32(str(key).encode()) % len(seq)]
+
+
 # ── load data ──────────────────────────────────────────────────────────────
 def load():
     people_raw = json.load(open(os.path.join(ROOT, 'people.json'), encoding='utf-8'))
@@ -209,6 +282,7 @@ def load():
                 'role': norm_role(norm(p.get('r'))), 'cat': p.get('c') or 'e',
                 'korean': bool(p.get('k')), 'img': p.get('im') or '', 'kbo': '',
                 'kind': 'person', 'group': None, 'team': None,
+                'prec': 1 if p.get('x', 1) else 0, 'lic': p.get('lic') or '', 'au': p.get('au') or '',
             })
 
     groups = []
@@ -221,6 +295,7 @@ def load():
                 'birth': m.get('b') or '', 'death': m.get('d') or '', 'role': '',
                 'cat': 'e', 'korean': True, 'img': m.get('im') or '', 'kbo': '',
                 'kind': 'idol', 'group': (norm(g.get('n')), g.get('id')), 'team': None,
+                'prec': 1 if m.get('x', 1) else 0, 'lic': m.get('lic') or '', 'au': m.get('au') or '',
             }
             stage = stage_name(e['name'], e['en'])
             if stage:
@@ -231,7 +306,7 @@ def load():
                 stars[e['id']]['group'] = e['group']  # 일반 인물로 먼저 들어간 멤버도 그룹과 연결
             add(e)
             members.append(e)
-        groups.append({'id': g.get('id'), 'name': norm(g.get('n')), 'inc': g.get('inc') or '',
+        groups.append({'id': g.get('id'), 'name': norm(g.get('n')), 'inc': g.get('inc') or '', 'sl': g.get('sl') or 0,
                        'members': [m for m in members if birth_parse(m['birth'])]})
 
     teams = bb_raw.get('teams', [])
@@ -245,8 +320,19 @@ def load():
             'cat': 's', 'korean': True, 'img': p.get('w') or '',
             'kbo': p.get('i'), 'kind': 'bb', 'group': None,
             'team': (tcode, tname, tshort), 'pos': p.get('p') or '', 'no': p.get('no') or '',
-            'h': p.get('h') or '',
+            'h': p.get('h') or '', 'np': p.get('np') or 0,
+            'prec': 1, 'lic': p.get('lic') or '', 'au': p.get('au') or '',
         })
+
+    # 사진 저작자·라이선스(tools/fill_photos.py 가 만듦)
+    try:
+        credits = json.load(open(os.path.join(ROOT, 'tools', 'photo_credits.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        credits = {}
+    for e in stars.values():
+        c = credits.get(e.get('img') or '')
+        if c and not (e.get('au') or e.get('lic')):
+            e['au'], e['lic'] = html.unescape(c[0]), html.unescape(c[1])
 
     return stars, by_year, groups, teams
 
@@ -308,6 +394,14 @@ td a{font-weight:800}
 .ladder .nm{font-weight:800}
 .ladder .sub{color:var(--mute);font-size:.78rem}
 .note{color:var(--mute);font-size:.78rem;line-height:1.6}
+.ladder li.me{background:#F3EFFF;border-radius:.6rem;margin:0 -.5rem;padding:.4rem .5rem;border-top-color:transparent}
+.credit{font-size:.7rem;color:var(--mute);margin:.45rem 0 0;line-height:1.5;word-break:break-all}
+.credit a{color:var(--mute);text-decoration:underline}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+.facts li{background:#FBFAFF;border:1px solid var(--line);border-radius:.8rem;padding:.55rem .7rem}
+.facts li span{display:block;color:var(--mute);font-size:.74rem;font-weight:700}
+.facts li b{font-size:.95rem}
+.prose p{margin:.2rem 0 .5rem;font-size:.92rem;color:#3A3558}
 .cta{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff;border-radius:1rem;padding:1rem;margin:1rem 0;text-align:center}
 .cta b{display:block;font-size:1.05rem;margin-bottom:.2rem}
 .cta p{margin:0 0 .7rem;font-size:.86rem;opacity:.9}
@@ -318,7 +412,7 @@ footer a{color:var(--mute);text-decoration:underline}
 """
 
 
-def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim=''):
+def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='', robots=''):
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -326,7 +420,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{esc(canonical)}">
+<link rel="canonical" href="{esc(canonical)}">{chr(10) + '<meta name="robots" content="' + robots + '">' if robots else ''}
 <meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="나이스타">
 <meta property="og:title" content="{esc(ogtitle)}">
@@ -341,7 +435,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <meta name="twitter:image" content="{esc(ogimage)}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/assets/seo.css?v=20261206b">
+<link rel="stylesheet" href="/assets/seo.css?v=20261207">
 <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -352,7 +446,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <footer class="wrap">
 <p>나이스타는 연예인·아이돌·프로야구 선수의 나이를 비교하고 동갑 스타를 찾는 무료 웹 앱입니다.</p>
 <p>인물 정보는 Wikidata, 사진은 Wikimedia Commons, 야구 기록·사진은 KBO 공식 홈페이지(koreabaseball.com) 자료를 이용합니다. 재미로 보는 앱이며 공식 자료가 아닙니다.</p>
-<p><a href="https://naistar.kr/">나이스타 홈</a> · <a href="https://naistar.kr/privacy.html">개인정보 처리방침</a> · 문의 hello@aitestu.com</p>
+<p><a href="https://naistar.kr/">나이스타 홈</a> · <a href="https://naistar.kr/about.html">서비스 소개</a> · <a href="https://naistar.kr/privacy.html">개인정보 처리방침</a> · 문의 hello@aitestu.com</p>
 <p>© 2026 나이스타 · 운영 워니메이커스</p>
 </footer>
 </body>
@@ -364,7 +458,7 @@ def hero_block(e, age):
     ph = photo_url(e, 320)
     thumb = (f'<img src="{esc(ph)}" alt="{esc(e["name"])} 사진" loading="lazy" referrerpolicy="no-referrer" '
              f'onerror="this.parentNode.textContent=\'{esc(e["name"][:1])}\'">') if ph else esc(e['name'][:1])
-    rows = [('출생', birth_text(e['birth']))]
+    rows = [('출생', birth_text(e['birth']) if e.get('prec', 1) else e['birth'][:4] + '년')]
     if e.get('death'):
         rows.append(('사망', birth_text(e['death'])))
     rows.append(('나이', ('향년 ' if e.get('death') else '만 ') + f'{age}세'))
@@ -381,7 +475,19 @@ def hero_block(e, age):
 <b>{esc(e['name'])}</b>{('<div class="r">' + esc(e.get('en')) + '</div>') if e.get('en') and e.get('en') != e['name'] else ''}
 <dl>{dl}</dl>
 <p style="margin:.8rem 0 0"><a class="btn" href="https://naistar.kr/?star={quote(e['id'])}">{esc(e['name'])} 상세·응원하기 →</a></p>
-</div></div>"""
+</div></div>{photo_credit(e)}"""
+
+
+def photo_credit(e):
+    """사진 출처 표시(위키미디어 공용 사진은 저작자·라이선스 표기가 이용 조건)."""
+    if e.get('img'):
+        page_url = 'https://commons.wikimedia.org/wiki/File:' + quote(e['img'].replace(' ', '_'))
+        who = ' · '.join(x for x in (e.get('au'), e.get('lic')) if x)
+        return (f'<p class="credit">사진: {esc(who) + " · " if who else ""}'
+                f'<a href="{esc(page_url)}" rel="nofollow noopener" target="_blank">Wikimedia Commons</a></p>')
+    if photo_url(e):
+        return '<p class="credit">사진: KBO 공식 홈페이지(koreabaseball.com)</p>'
+    return ''
 
 
 def same_age_cards(lst, limit=6):
@@ -408,7 +514,11 @@ def jsonld_faq(items):
     }
 
 
+PAGE_HASH = {}
+
+
 def write(path, text):
+    PAGE_HASH[path.replace(os.sep, '/')] = hashlib.sha1(text.encode('utf-8')).hexdigest()[:16]
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, 'w', encoding='utf-8') as f:
@@ -468,22 +578,43 @@ def build(mode='all'):
     # 구조가 바뀌어 없어진 페이지만 지우려면 tools/prune_static_pages.py 참고.
 
     write('assets/seo.css', CSS.strip() + '\n')
-    urls = [('/', '1.0', 'daily'), ('/privacy.html', '0.3', 'yearly')]
+    urls = [('/', '1.0', 'daily'), ('/about.html', '0.4', 'monthly'), ('/privacy.html', '0.3', 'yearly')]
     total = len(stars)
     print(f'엔티티 {total}명 · 연도 {len(by_year)} · 그룹 {len(groups)} · 구단 {len(teams)}')
 
     # --- star pages
+    group_members = {g['id']: sorted(g['members'], key=lambda m: m['birth']) for g in groups}
+    team_members = {}
+    for s in stars.values():
+        if s['kind'] == 'bb':
+            team_members.setdefault(s['team'][0], []).append(s)
+    for lst in team_members.values():
+        lst.sort(key=lambda s: s['birth'])
+    by_mmdd, by_label = {}, {}
+    for s in stars.values():
+        if s.get('prec', 1):
+            by_mmdd.setdefault(s['birth'][5:], []).append(s)
+        lb = label_of(s)
+        if lb:
+            by_label.setdefault(lb, []).append(s)
+    n_index = 0
+    ME = ' class="me"'
+
     for e in stars.values():
         age = age_now(e['birth'], e.get('death'))
         if age is None:
             continue
         y = int(e['birth'][:4])
+        prec = e.get('prec', 1)
+        bt = birth_text(e['birth']) if prec else f'{y}년'
+        a_txt = ('향년 ' if e.get('death') else '만 ') + f'{age}세'
         same_all = [s for s in by_year.get(y, []) if s['id'] != e['id'] and s['name'] != e['name']]
         same_all.sort(key=rank_key)
-        same = s_same = same_all[:8]
+        same = same_all[:8]
         same_count = len(same_all)
         role = e['role'] or (e['group'][0] if e.get('group') else '')
         dname = display_name(e)
+        eun = josa(dname, ('은', '는'))
         # 소개 문장: 소속·직업을 아는 경우에만 붙인다(모르면 "스타입니다." 같은 빈 문장을 넣지 않음).
         if e['kind'] == 'bb':
             kind_sent = f'{e["team"][1]} 소속 프로야구 선수입니다.'
@@ -493,34 +624,134 @@ def build(mode='all'):
             kind_sent = f'직업은 {e["role"]}입니다.'
         else:
             kind_sent = ''
-        title = f'{dname} 나이·생일 ({y}년생) | 나이스타'
-        paren = ', '.join(x for x in (e.get('stage'), role) if x)
-        desc = (f'{e["name"]}{"(" + paren + ")" if paren else ""}{josa(e["name"], ("은", "는"))} '
-                f'{birth_text(e["birth"])}생, {"향년" if e.get("death") else "만"} {age}세입니다. '
-                f'{y}년생 동갑 스타 {same_count}명과 나이·생일을 비교하고 나이스타에서 응원해 보세요.')
-        if len(desc) > 155:
-            desc = desc[:152] + '…'
-        og = photo_url(e, 1200) if e.get('img') else f'{SITE}/og/star-default.png'
+        if prec:
+            lead = pick(LEADS, e['id']).format(n=dname, eun=eun, b=bt, y=y, md=mmdd(e['birth']), a=a_txt)
+        else:
+            lead = f'{dname}{eun} {y}년생으로 {a_txt}(출생연도 기준 추정)입니다.'
+        if kind_sent:
+            lead += ' ' + kind_sent
+
+        # 한눈에 보기(띠·별자리·다음 생일·나이)
+        facts = [('나이', a_txt), ('출생', bt), ('띠', f'{tti(y)}띠')]
         faqs = [
             (f'{e["name"]} 나이는?',
-             (f'향년 {age}세입니다. {birth_text(e["birth"])}생, {birth_text(e["death"])} 별세.' if e.get('death') else
-              f'만 {age}세입니다({TODAY.year}년 {TODAY.month}월 기준). {birth_text(e["birth"])}생입니다.')),
-            (f'{e["name"]} 생일은?', f'{mmdd(e["birth"])}입니다.'),
-            (f'{e["name"]}{josa(e["name"], ("과", "와"))} 동갑인 스타는?', (', '.join(s['name'] for s in same_all[:5]) or '아직 없습니다.') +
-             f' 등 {y}년생 스타를 나이스타에서 볼 수 있습니다.'),
+             (f'향년 {age}세입니다. {bt}생, {birth_text(e["death"])} 별세.' if e.get('death') else
+              f'만 {age}세입니다({TODAY.year}년 {TODAY.month}월 기준). {bt}생입니다.')),
         ]
+        if prec:
+            sign = star_sign(int(e['birth'][5:7]), int(e['birth'][8:10]))
+            facts.append(('별자리', sign))
+            faqs.append((f'{e["name"]} 생일은?', f'{mmdd(e["birth"])}입니다.'))
+            if not e.get('death'):
+                nd, nth = next_birthday(e['birth'])
+                if nd:
+                    facts.append(('다음 생일', f'{nd.year}.{nd.month:02d}.{nd.day:02d} ({nth}번째)'))
+            faqs.append((f'{e["name"]} 별자리와 띠는?', f'{sign}이며, {y}년생이라 {tti(y)}띠입니다.'))
+        else:
+            faqs.append((f'{e["name"]} 띠는?', f'{y}년생이라 {tti(y)}띠입니다(양력 출생연도 기준).'))
+        faqs.append((f'{e["name"]}{josa(e["name"], ("과", "와"))} 동갑인 스타는?',
+                     (', '.join(s['name'] for s in same_all[:5]) or '아직 없습니다.') +
+                     f' 등 {y}년생 스타를 나이스타에서 볼 수 있습니다.'))
         if e['kind'] == 'bb':
             faqs.append((f'{e["name"]} 소속팀은?', f'{e["team"][1]}입니다.' +
                          (f' 포지션은 {e["pos"]}입니다.' if e.get('pos') else '')))
-        crumbs = (f'<a href="/">나이스타</a> › <a href="/year/{y}/">{y}년생</a> › {esc(e["name"])}')
+        facts_html = '<ul class="facts">' + ''.join(
+            f'<li><span>{esc(k)}</span><b>{esc(v)}</b></li>' for k, v in facts if v) + '</ul>'
+
+        sections = []
+        # 그룹 안에서의 나이 순서
+        gid = e['group'][1] if e.get('group') else None
+        mem = group_members.get(gid) or []
+        if e['kind'] != 'bb' and len(mem) >= 2 and any(m['id'] == e['id'] for m in mem):
+            k = next(i for i, m in enumerate(mem) if m['id'] == e['id']) + 1
+            gname = e['group'][0]
+            oldest, youngest = mem[0], mem[-1]
+            pos_txt = ('맏이' if k == 1 else '막내' if k == len(mem) else f'{k}번째로 나이가 많은 멤버')
+            gtxt = f'{dname}{eun} {gname} 멤버 {len(mem)}명 중 {pos_txt}입니다.'
+            d_old = int(e['birth'][:4]) - int(oldest['birth'][:4])
+            d_young = int(youngest['birth'][:4]) - y
+            if k == 1:
+                gtxt += f' 막내 {youngest["name"]}{josa(youngest["name"], ("과", "와"))} {d_young}살 차이입니다.'
+            elif k == len(mem):
+                gtxt += f' 맏이 {oldest["name"]}보다 {d_old}살 어립니다.'
+            else:
+                gtxt += f' 맏이 {oldest["name"]}보다 {d_old}살 어리고, 막내 {youngest["name"]}보다 {d_young}살 많습니다.'
+            lad = ''.join(
+                f'<li{ME if m["id"] == e["id"] else ""}><span class="y">{m["birth"][:4]}</span>'
+                f'<span><a class="nm" href="/star/{esc(slug_of(m["id"]))}/">{esc(display_name(m))}</a> '
+                f'<span class="sub">{esc(birth_text(m["birth"]))}</span></span><span class="sub">{i}번째</span></li>'
+                for i, m in enumerate(mem, 1))
+            sections.append(f"""<section>
+<h2>{esc(gname)} 멤버 나이 순서</h2>
+<div class="prose"><p>{esc(gtxt)}</p></div>
+<ul class="ladder">{lad}</ul>
+<p class="note" style="margin:.7rem 0 0"><a href="/group/{esc(slug_of(gid))}/">{esc(gname)} 멤버 나이 순서 전체 보기 →</a></p>
+</section>""")
+            faqs.append((f'{gname}에서 {e["name"]}{josa(e["name"], ("은", "는"))} 몇 번째로 나이가 많나요?',
+                         f'멤버 {len(mem)}명 중 ' + ('맏이' if k == 1 else '막내' if k == len(mem) else f'{k}번째') + '입니다.'))
+
+        # 구단 안에서의 나이 순서(야구)
         if e['kind'] == 'bb':
-            crumbs = f'<a href="/">나이스타</a> › <a href="/team/{e["team"][0]}/">{esc(e["team"][2])}</a> › {esc(e["name"])}'
-        if e['kind'] != 'bb' and e.get('group'):
-            crumbs = f'<a href="/">나이스타</a> › <a href="/group/{e["group"][1]}/">{esc(e["group"][0])}</a> › {esc(e["name"])}'
-        body = f"""<nav class="crumb">{crumbs}</nav>
+            tl = team_members.get(e['team'][0]) or []
+            if len(tl) >= 2:
+                k = next(i for i, s in enumerate(tl) if s['id'] == e['id']) + 1
+                avg = sum(age_now(s['birth']) for s in tl) / len(tl)
+                diff = age - avg
+                ttxt = (f'{dname}{eun} {e["team"][1]} 선수 {len(tl)}명 중 나이가 {k}번째로 많습니다. '
+                        f'구단 평균 나이(만 {avg:.1f}세)보다 {abs(diff):.1f}살 {"많" if diff >= 0 else "적"}습니다.')
+                near = [s for s in tl if s['id'] != e['id'] and abs(int(s['birth'][:4]) - y) <= 1][:8]
+                sections.append(f"""<section>
+<h2>{esc(e['team'][1])}에서의 나이</h2>
+<div class="prose"><p>{esc(ttxt)}</p></div>
+{('<h2 style="margin-top:.8rem">나이가 비슷한 팀 동료</h2>' + same_age_cards(near, 8)) if near else ''}
+<p class="note" style="margin:.7rem 0 0"><a href="/team/{esc(e['team'][0])}/">{esc(e['team'][1])} 선수 나이 순위 전체 보기 →</a></p>
+</section>""")
+
+        # 같은 생일 스타
+        if prec:
+            bd = sorted([s for s in by_mmdd.get(e['birth'][5:], []) if s['id'] != e['id']], key=rank_key)
+            if bd:
+                sections.append(f"""<section>
+<h2>{esc(mmdd(e['birth']))}에 태어난 스타</h2>
+<div class="prose"><p>{esc(dname)}{josa(dname, ('과', '와'))} 생일이 같은 스타는 나이스타에 {len(bd)}명 있습니다.</p></div>
+{same_age_cards(bd, 8)}
+</section>""")
+
+        # 비슷한 나이의 같은 분야 스타(동갑 제외, 1살 위·아래)
+        lb = label_of(e)
+        if lb:
+            near = [s for s in by_label.get(lb, []) if s['id'] != e['id'] and abs(int(s['birth'][:4]) - y) == 1
+                    and not (gid and s.get('group') and s['group'][1] == gid)]
+            near.sort(key=lambda s: (rank_key(s), s['birth']))
+            if len(near) >= 3:
+                sections.append(f"""<section>
+<h2>{esc(dname)}{josa(dname, ('과', '와'))} 1살 차이 나는 {esc(lb)}</h2>
+{same_age_cards(near, 8)}
+</section>""")
+
+        title = f'{dname} 나이·생일 ({y}년생) | 나이스타'
+        paren = ', '.join(x for x in (e.get('stage'), role) if x)
+        desc = (f'{e["name"]}{"(" + paren + ")" if paren else ""}{josa(e["name"], ("은", "는"))} '
+                f'{bt}생, {a_txt}입니다. {tti(y)}띠' + (f'·{star_sign(int(e["birth"][5:7]), int(e["birth"][8:10]))}' if prec else '') +
+                f'. {y}년생 동갑 스타 {same_count}명과 나이·생일을 비교해 보세요.')
+        if len(desc) > 155:
+            desc = desc[:152] + '…'
+        og = photo_url(e, 1200) if e.get('img') else f'{SITE}/og/star-default.png'
+        crumbs = [('나이스타', '/'), (f'{y}년생', f'/year/{y}/')]
+        if e['kind'] == 'bb':
+            crumbs = [('나이스타', '/'), (e['team'][2], f'/team/{e["team"][0]}/')]
+        elif e.get('group'):
+            crumbs = [('나이스타', '/'), (e['group'][0], f'/group/{e["group"][1]}/')]
+        crumb_html = ' › '.join(f'<a href="{u}">{esc(n)}</a>' for n, u in crumbs) + f' › {esc(e["name"])}'
+        body = f"""<nav class="crumb">{crumb_html}</nav>
 <h1>{esc(dname)} 나이·생일</h1>
-<p class="lead">{esc(dname)}{josa(dname, ('은', '는'))} {esc(birth_text(e['birth']))}생으로 {'향년' if e.get('death') else '만'} {age}세입니다.{(' ' + esc(kind_sent)) if kind_sent else ''}</p>
+<p class="lead">{esc(lead)}</p>
 {hero_block(e, age)}
+<section>
+<h2>{esc(e['name'])} 한눈에 보기</h2>
+{facts_html}
+</section>
+{chr(10).join(sections)}
 <section>
 <h2>같은 {y}년생 동갑 스타</h2>
 {same_age_cards(same)}
@@ -530,14 +761,44 @@ def build(mode='all'):
 <h2>{esc(e['name'])} 자주 묻는 질문</h2>
 {faq_html(faqs)}
 </section>
-<div class="cta"><b>{esc(e['name'])}의 실시간 인기 순위는?</b><p>나이스타에서 하트·한 줄 답글로 응원하고 동갑 스타와 나이를 비교해 보세요.</p><a href="https://naistar.kr/?star={quote(e['id'])}">나이스타에서 열기 →</a></div>
+<div class="cta"><b>{esc(e['name'])}{josa(e['name'], ('을', '를'))} 응원해 보세요</b><p>나이스타에서 하트·한 줄 답글로 응원하면 실시간 인기 순위에 바로 반영돼요.</p><a href="https://naistar.kr/?star={quote(e['id'])}">나이스타에서 응원하기 →</a></div>
 """
+        url = f'{SITE}/star/{slug_of(e["id"])}/'
+        person = {'@type': 'Person', '@id': url + '#person', 'name': e['name'], 'url': url}
+        alt = [x for x in (e.get('stage'), e.get('en')) if x and x != e['name']]
+        if alt:
+            person['alternateName'] = list(dict.fromkeys(alt))
+        person['birthDate'] = e['birth'] if prec else str(y)
+        if e.get('death'):
+            person['deathDate'] = e['death'][:10]
+        if photo_url(e):
+            person['image'] = photo_url(e, 1200) if e.get('img') else photo_url(e)
+        if e['kind'] == 'bb':
+            person['jobTitle'] = '프로야구 선수'
+            person['memberOf'] = {'@type': 'SportsTeam', 'name': e['team'][1]}
+        else:
+            if e.get('role'):
+                person['jobTitle'] = e['role'].split(' · ')[0]
+            if e.get('group'):
+                person['memberOf'] = {'@type': 'MusicGroup', 'name': e['group'][0]}
+        if re.fullmatch(r'Q\d+', e['id']):
+            person['sameAs'] = [f'https://www.wikidata.org/wiki/{e["id"]}']
+        bc = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + u}
+            for i, (n, u) in enumerate(crumbs + [(e['name'], url[len(SITE):])], 1)]}
+        faq = jsonld_faq(faqs)
+        faq.pop('@context')
+        graph = {'@context': 'https://schema.org', '@graph': [person, bc, faq]}
+
+        indexable = index_score(e) >= 4
         ogdim = '' if e.get('img') else '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
         write(f'star/{slug_of(e["id"])}/index.html',
-              page(title, desc, f'{SITE}/star/{slug_of(e["id"])}/',
-                   f'{dname} · {birth_text(e["birth"])} · {"향년" if e.get("death") else "만"} {age}세', og, 'profile', body,
-                   json.dumps(jsonld_faq(faqs), ensure_ascii=False), ogdim))
-        urls.append((f'/star/{slug_of(e["id"])}/', '0.6', 'weekly'))
+              page(title, desc, url, f'{dname} · {bt} · {a_txt}', og, 'profile', body,
+                   json.dumps(graph, ensure_ascii=False), ogdim, '' if indexable else 'noindex,follow'))
+        if indexable:
+            n_index += 1
+            urls.append((f'/star/{slug_of(e["id"])}/', '0.6', 'weekly'))
+    print(f'스타 페이지 색인 대상 {n_index}개 / 전체 {len(stars)}개')
 
     # --- year pages
     for y in sorted(by_year):
@@ -646,6 +907,8 @@ def build(mode='all'):
                    json.dumps(jsonld_faq(faqs), ensure_ascii=False), '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'))
         urls.append((f'/group/{slug_of(gid)}/', '0.6', 'weekly'))
 
+    update_home_links(groups, by_year, teams)
+
     if mode == 'pages':
         finish_sitemap(urls)
         return
@@ -672,13 +935,65 @@ def build(mode='all'):
     finish_sitemap(urls)
 
 
+LASTMOD_FILE = os.path.join(ROOT, 'tools', 'lastmod.json')
+
+
+def url_file(loc):
+    return (loc.lstrip('/') + 'index.html') if loc.endswith('/') else loc.lstrip('/')
+
+
+def update_home_links(groups, by_year, teams):
+    """홈(index.html)의 seo-links 구간에 그룹·연도·구단 페이지로 가는 일반 링크를 넣는다.
+    앱 화면은 자바스크립트로 그려져 검색엔진이 상세 페이지를 찾기 어렵기 때문."""
+    path = os.path.join(ROOT, 'index.html')
+    s = open(path, encoding='utf-8').read()
+    a, b = '<!-- seo-links:start', '<!-- seo-links:end -->'
+    if a not in s or b not in s:
+        return
+    top = sorted([g for g in groups if len(g['members']) >= 2], key=lambda g: (-g['sl'], g['name']))[:40]
+    years = [y for y in sorted(by_year) if len(by_year[y]) >= 10]
+    link = lambda href, txt: f'<a href="{href}">{esc(txt)}</a>'
+    nl = '\n'
+    blk = (a + ' (tools/gen_static_pages.py 가 자동으로 채움) -->' + nl +
+           '  <nav class="seolinks" aria-label="나이스타 모아 보기">' + nl +
+           '   <h3>아이돌 그룹 멤버 나이 순서</h3><p>' +
+           ' · '.join(link(f'/group/{slug_of(g["id"])}/', g['name']) for g in top) + '</p>' + nl +
+           '   <h3>출생연도별 스타 나이</h3><p>' +
+           ' · '.join(link(f'/year/{y}/', f'{y}년생') for y in years) + '</p>' + nl +
+           '   <h3>KBO 구단별 선수 나이</h3><p>' +
+           ' · '.join(link(f'/team/{t["c"]}/', t['n']) for t in teams) + '</p>' + nl +
+           '  </nav>' + nl + '  ' + b)
+    i, j = s.index(a), s.index(b) + len(b)
+    new = s[:i] + blk + s[j:]
+    if new != s:
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(new)
+
+
 def finish_sitemap(urls):
+    """sitemap 의 lastmod 는 페이지 내용(해시)이 실제로 바뀐 날에만 갱신한다.
+    모든 URL 이 같은 날짜면 검색엔진이 lastmod 를 무시하기 때문. 기록은 tools/lastmod.json."""
+    try:
+        prev = json.load(open(LASTMOD_FILE, encoding='utf-8'))
+    except (OSError, ValueError):
+        prev = {}
+    today = date.today().isoformat()
+    cur = {}
+    for loc, _, _ in urls:
+        f = url_file(loc)
+        h = PAGE_HASH.get(f)
+        if h is None and os.path.exists(os.path.join(ROOT, f)):
+            h = hashlib.sha1(open(os.path.join(ROOT, f), 'rb').read()).hexdigest()[:16]
+        old = prev.get(loc)
+        cur[loc] = [h, old[1] if old and old[0] == h else today]
+    with open(LASTMOD_FILE, 'w', encoding='utf-8', newline='') as fp:
+        json.dump(cur, fp, ensure_ascii=False, indent=0, sort_keys=True)
     parts = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, pr, ch in urls:
         parts.append('  <url>')
         parts.append(f'    <loc>{SITE}{loc}</loc>')
-        parts.append(f'    <lastmod>{TODAY.isoformat()}</lastmod>')
+        parts.append(f'    <lastmod>{cur[loc][1]}</lastmod>')
         parts.append(f'    <changefreq>{ch}</changefreq>')
         parts.append(f'    <priority>{pr}</priority>')
         parts.append('  </url>')
