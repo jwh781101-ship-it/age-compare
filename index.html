@@ -969,7 +969,7 @@ let CUSTOM=LS.get('custom',[]),MYADD=LS.get('myadd',[]),ENG=LS.get('eng','naver'
 let BB=null,BBN=[],bbTeam=LS.get('team',''),bbPos='all',bbSort='old',bbQ='',bbSame=false,yQ='';
 const TCOL={NC:'#315288',SS:'#074CA1',KT:'#2B2B2B',HT:'#EA0029',LG:'#C30452',OB:'#131230',SK:'#CE0E2D',LT:'#041E42',HH:'#FF6600',WO:'#7B1C3A'};
 const KIMG='https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/';
-let tab=LS.get('tab','rank'),sub=LS.get('sub','year'),rankF=LS.get('rankf','all');
+let tab='rank',sub=LS.get('sub','year'),rankF='all';
 if(!['all','idol','bb','e','s','b'].includes(rankF))rankF='all';
 if(['year','idol','bb','cmp'].includes(tab)){sub=tab;tab='age';LS.set('tab','age')}
 if(!['rank','age','fav','game','news'].includes(tab))tab='rank';
@@ -1006,6 +1006,7 @@ const RECO_CAT={
 const RECO=[...new Set([...RECO_HEAD,...RECO_CAT.bb,...RECO_CAT.idol,...RECO_CAT.e,...RECO_CAT.s,...RECO_CAT.b])];
 const RANK_CATS=[['all','전체'],['idol','🎤 아이돌'],['bb','⚾ 프로야구'],['e','🎬 연예'],['s','⚽ 스포츠'],['b','💼 기업인']];
 function catOf(p){if(!p)return '';if(p.bb)return 'bb';if(p.g||p.idolOnly)return 'idol';return p.c||'e'}
+function initialRankCategory(ids,people){const counts={idol:0,bb:0,e:0,s:0,b:0};for(const id of ids){const cat=catOf(people.get(id));if(Object.hasOwn(counts,cat))counts[cat]++}let best='all',max=0;for(const [cat] of RANK_CATS.slice(1)){if(counts[cat]>max){best=cat;max=counts[cat]}}return best}
 function catMatch(id,f){if(f==='all')return true;const p=PMAP.get(id);return !!p&&catOf(p)===f}
 let LAST={},FEED=[],SHARED=[],TOTALCM=0;/* LAST: 인물별 최신 답글, FEED: 최근 답글 */
 const photo=(im,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(im)+'?width='+(w||240);
@@ -2473,6 +2474,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
     /* 공유한 '나만의 설정 링크' 적용 (?y=&fav=&st=&bt=&tr=) — 한 번 적용한 뒤 주소에서 지운다 */
     const bkLinkApplied=bkFromUrl(new URLSearchParams(location.search));
     if(bkLinkApplied){const u=new URL(location.href);['y','fav','st','bt','tr'].forEach(k=>u.searchParams.delete(k));try{history.replaceState(null,'',u.pathname+(u.search||''))}catch(e){}}
+    rankF=initialRankCategory(FAV.love,PMAP);
     /* 정적 SEO 페이지에서 들어온 딥링크: ?group=?team=?year= */
     const qp=new URLSearchParams(location.search);let goYear='';
     const qg=qp.get('group');if(qg&&GROUPS.some(g=>g.id===qg)){openGroup=qg;tab='age';sub='idol'}
