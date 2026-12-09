@@ -1194,7 +1194,7 @@ def update_home_links(groups, by_year, teams, birth_counts=None):
     if birth_counts:
         lines = []
         for m in range(1, 13):
-            days = ' · '.join(link(f'/birth/{m:02d}-{d:02d}/', f'{d}일')
+            days = ' · '.join(link(f'/birth/{m:02d}-{d:02d}/', f'{m}월 {d}일')
                              for d in range(1, MONTH_DAYS[m - 1] + 1))
             lines.append(f'   <b>{m}월</b> {days}')
         birth_block = ('   <h3><a href="/birth/">생일별 스타</a> (366일)</h3><p>' +
