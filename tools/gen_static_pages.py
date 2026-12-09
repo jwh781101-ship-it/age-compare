@@ -412,7 +412,7 @@ footer a{color:var(--mute);text-decoration:underline}
 """
 
 
-def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='', robots=''):
+def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='', robots='', extra_head=''):
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -435,7 +435,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <meta name="twitter:image" content="{esc(ogimage)}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="/assets/seo.css?v=20261207">
+<link rel="stylesheet" href="/assets/seo.css?v=20261207">{extra_head}
 <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -569,6 +569,225 @@ def draw_og(path, title, sub, foot, color=(75, 43, 214)):
     d.text((56, 556), foot, font=cfont(28), fill=(255, 255, 255))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path, quality=90, optimize=True)
+
+
+# ── 생일(월·일) 페이지 ────────────────────────────────────────────────────────
+MONTH_KO = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
+MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]  # 윤년 기준(02-29 포함)
+
+SIGN_RANGE = {name: (s, e) for s, e, name in [
+    ((12, 22), (1, 19), '염소자리'), ((1, 20), (2, 18), '물병자리'), ((2, 19), (3, 20), '물고기자리'),
+    ((3, 21), (4, 19), '양자리'), ((4, 20), (5, 20), '황소자리'), ((5, 21), (6, 21), '쌍둥이자리'),
+    ((6, 22), (7, 22), '게자리'), ((7, 23), (8, 22), '사자자리'), ((8, 23), (9, 22), '처녀자리'),
+    ((9, 23), (10, 22), '천칭자리'), ((10, 23), (11, 22), '전갈자리'), ((11, 23), (12, 21), '사수자리')]}
+
+# 생일 페이지에서만 쓰는 스타일(다른 페이지 출력이 바뀌지 않도록 head 에 따로 넣는다).
+BIRTH_STYLE = """
+<style>
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9rem,1fr));gap:.35rem;margin:.2rem 0 0;padding:0;list-style:none}
+.days li a,.days li span{display:block;text-align:center;border:1px solid var(--line);border-radius:.5rem;padding:.34rem .1rem;font-size:.82rem;font-weight:800;background:#FBFAFF;color:var(--ink)}
+.days li a:hover{background:#F0EBFF;text-decoration:none}
+.days li.me span{background:linear-gradient(135deg,#6C4DFF,#A24DFF);color:#fff;border-color:transparent}
+.pager{display:flex;justify-content:space-between;gap:.6rem;margin:.9rem 0 .1rem;font-size:.88rem;font-weight:800}
+</style>"""
+
+BIRTH_ORDER = [f'{m:02d}-{d:02d}' for m in range(1, 13) for d in range(1, MONTH_DAYS[m - 1] + 1)]
+
+
+def md_label(md):
+    return f'{int(md[:2])}월 {int(md[3:])}일'
+
+
+def age_txt(s):
+    a = age_now(s['birth'], s.get('death'))
+    return ('향년 ' if s.get('death') else '만 ') + f'{a}세'
+
+
+def side_of(s):
+    """직업·소속 한 줄 표기."""
+    return s['role'] or (s['group'][0] if s.get('group') else '') or ('아이돌' if s['kind'] == 'idol' else '')
+
+
+def build_birth_pages(by_mmdd, urls):
+    """생일별 페이지 /birth/MM-DD/ 366개와 모아 보기 /birth/ 를 만든다.
+    각 날짜 페이지에는 그날 태어난 스타의 사진 카드·전체 목록·분야별 목록·FAQ·
+    이전/다음 날 이동을 넣고, 별자리·출생연도 범위를 요약한다."""
+    counts = {}
+    for md in BIRTH_ORDER:
+        m, d = int(md[:2]), int(md[3:])
+        lbl = md_label(md)
+        lst = sorted(by_mmdd.get(md, []), key=rank_key)
+        n = len(lst)
+        counts[md] = n
+        years = sorted({int(s['birth'][:4]) for s in lst})
+        sign = star_sign(m, d)
+        sg, eg = SIGN_RANGE.get(sign, ((0, 0), (0, 0)))
+        oldest, youngest = min(lst, key=lambda s: s['birth']), max(lst, key=lambda s: s['birth'])
+        top = ', '.join(display_name(s) for s in lst[:6])
+
+        if n:
+            lead = (f'{lbl}에 태어난 스타 <b>{n}명</b>을 나이스타에서 모았습니다. '
+                    f'가장 나이가 많은 {esc(display_name(oldest))}({int(oldest["birth"][:4])}년생)부터 '
+                    f'가장 어린 {esc(display_name(youngest))}({int(youngest["birth"][:4])}년생)까지, '
+                    f'출생연도와 나이를 한눈에 볼 수 있습니다.')
+        else:
+            lead = f'{lbl}에 태어난 스타는 아직 나이스타에 등록되어 있지 않습니다.'
+        if md == '02-29':
+            lead += ' 2월 29일은 윤년에만 있는 날입니다.'
+
+        facts = []
+        if n:
+            facts = [('태어난 스타', f'{n}명'), ('별자리', sign), ('출생연도', f'{years[0]}~{years[-1]}년생')]
+            cats = {}
+            for s in lst:
+                cats.setdefault(label_of(s) or '스타', []).append(s)
+            for name, mem in sorted(cats.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:2]:
+                facts.append((name, f'{len(mem)}명'))
+        facts_html = '<ul class="facts">' + ''.join(
+            f'<li><span>{esc(k)}</span><b>{esc(v)}</b></li>' for k, v in facts) + '</ul>' if facts else ''
+
+        cat_secs = []
+        if n:
+            cats = {}
+            for s in lst:
+                cats.setdefault(label_of(s) or '스타', []).append(s)
+            for name, mem in sorted(cats.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                names = ', '.join(display_name(s) for s in mem[:8])
+                tail = f' 등 {len(mem)}명' if len(mem) > 8 else f' {len(mem)}명'
+                lead_m = min(mem, key=lambda s: s['birth'])
+                if len(mem) == 1:
+                    cat_txt = (f'{esc(lbl)}에 태어난 {esc(name)}{josa(name, ("은", "는"))} '
+                               f'{esc(display_name(lead_m))} 1명입니다. 나이·생일·동갑 스타는 '
+                               f'<a href="/star/{esc(slug_of(lead_m["id"]))}/">상세 페이지</a>에서 볼 수 있습니다.')
+                else:
+                    cat_txt = (f'{esc(lbl)}에 태어난 {esc(name)}{josa(name, ("은", "는"))} {esc(names)}{esc(tail)}입니다. '
+                               f'이 가운데 가장 나이가 많은 {esc(display_name(lead_m))}의 나이·생일·동갑 스타는 '
+                               f'<a href="/star/{esc(slug_of(lead_m["id"]))}/">상세 페이지</a>에서 볼 수 있습니다.')
+                cat_secs.append(
+                    f'<h2>{esc(lbl)}생 {esc(name)}</h2><div class="prose"><p>{cat_txt}</p></div>')
+
+        faqs = []
+        if n:
+            faqs.append((f'{lbl}에 태어난 연예인·스타는 누구인가요?',
+                         f'{top}' + (f' 등 {n}명' if n > 6 else f' {n}명') + '입니다. '
+                         f'나이스타에는 아이돌·배우·가수·프로야구 선수를 함께 등록하고 있습니다.'))
+            idols = [s for s in lst if s['kind'] == 'idol' or s.get('group')]
+            if idols:
+                inames = ', '.join(display_name(s) for s in idols[:8])
+                faqs.append((f'{lbl}생 아이돌은 누구인가요?',
+                             f'{inames}' + (f' 등 {len(idols)}명' if len(idols) > 8 else f' {len(idols)}명') + '입니다.'))
+            faqs.append((f'{lbl}은 무슨 별자리인가요?',
+                         f'{sign}입니다({sg[0]}월 {sg[1]}일~{eg[0]}월 {eg[1]}일). ' +
+                         (f'{lbl}은 {sign} 구간에 들어갑니다.' if md != '02-29' else '2월 29일도 물고기자리입니다.')))
+            faqs.append((f'{lbl}생 스타 중 가장 나이가 많은 사람은?',
+                         f'{display_name(oldest)}({birth_text(oldest["birth"])}, {age_txt(oldest)})입니다.'))
+            faqs.append((f'{lbl}생 스타 중 가장 어린 사람은?',
+                         f'{display_name(youngest)}({birth_text(youngest["birth"])}, {age_txt(youngest)})입니다.'))
+        if md == '02-29':
+            faqs.append(('2월 29일생은 해마다 생일이 있나요?',
+                         '2월 29일은 윤년에만 있는 날이라 4년에 한 번 돌아옵니다. 평년에는 3월 1일에 생일을 챙기는 경우가 많습니다.'))
+
+        i = BIRTH_ORDER.index(md)
+        prev_md, next_md = BIRTH_ORDER[i - 1], BIRTH_ORDER[(i + 1) % len(BIRTH_ORDER)]
+        days_html = '<ul class="days">' + ''.join(
+            (f'<li class="me"><span>{d2}일</span></li>' if d2 == d else
+             f'<li><a href="/birth/{m:02d}-{d2:02d}/">{d2}일</a></li>')
+            for d2 in range(1, MONTH_DAYS[m - 1] + 1)) + '</ul>'
+
+        cards = same_age_cards(lst, 24) if n else ''
+        rows = ''.join(
+            f'<tr><td class="n"><a href="/star/{esc(slug_of(s["id"]))}/">{esc(display_name(s))}</a></td>'
+            f'<td>{esc(side_of(s))}</td><td>{esc(birth_text(s["birth"]))}</td><td>{esc(age_txt(s))}</td></tr>'
+            for s in lst)
+        crumb = (f'<a href="/">나이스타</a> › <a href="/birth/">생일별 스타</a> › '
+                 f'<a href="/birth/#m{m}">{m}월</a> › {esc(lbl)}')
+        body = f"""<nav class="crumb">{crumb}</nav>
+<h1>{esc(lbl)} 태어난 스타</h1>
+<p class="lead">{lead}</p>
+{facts_html}
+{('<section><h2>' + esc(lbl) + '생 스타 ' + (str(n) + '명') + '</h2>' + cards + (f'<p class="note" style="margin:.7rem 0 0">전체 {n}명 중 24명을 사진으로 보여 줍니다. 아래 목록에서 전원을 확인하세요.</p>' if n > 24 else '') + '</section>') if n else ''}
+{('<section><h2>' + esc(lbl) + ' 태어난 스타 전체 목록</h2><table><thead><tr><th>이름</th><th>직업·소속</th><th>생일</th><th>나이</th></tr></thead><tbody>' + rows + '</tbody></table></section>') if n else ''}
+{(('<section>' + chr(10).join(cat_secs) + '</section>') if cat_secs else '')}
+<section>
+<h2>{esc(lbl)} 자주 묻는 질문</h2>
+{faq_html(faqs)}
+</section>
+<div class="cta"><b>내 생일로 동갑 스타 찾기</b><p>나이스타는 5,000명이 넘는 스타의 나이를 비교하고, 하루 한 번 하트로 응원할 수 있어요.</p><a href="https://naistar.kr/">나이스타에서 열기 →</a></div>
+<section>
+<h2>{m}월의 다른 생일</h2>
+{days_html}
+<div class="pager"><a href="/birth/{prev_md}/">← {md_label(prev_md)}</a><a href="/birth/{next_md}/">{md_label(next_md)} →</a></div>
+</section>
+"""
+        title = f'{lbl} 태어난 스타 {n}명 ({lbl}생 연예인·아이돌) | 나이스타'
+        desc = (f'{lbl}에 태어난 스타 {n}명. {top}'
+                + (f' 등' if n > 6 else '') + f'. {years[0]}~{years[-1]}년생, {sign}. '
+                '출생연도와 나이를 정리했습니다. 나이스타에서 같은 생일 스타를 찾아보세요.')
+        if len(desc) > 155:
+            desc = desc[:152] + '…'
+        url = f'{SITE}/birth/{md}/'
+        og = og_url('birth', md)
+        graph = [{'@type': 'CollectionPage', '@id': url + '#page', 'name': f'{lbl} 태어난 스타',
+                  'url': url, 'inLanguage': 'ko', 'isPartOf': {'@id': SITE + '/#website'}}]
+        if lst:
+            graph.append({'@type': 'ItemList', 'name': f'{lbl} 태어난 스타', 'numberOfItems': n,
+                          'itemListElement': [
+                              {'@type': 'ListItem', 'position': k,
+                               'url': f'{SITE}/star/{slug_of(s["id"])}/', 'name': s['name']}
+                              for k, s in enumerate(lst[:40], 1)]})
+        graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': '나이스타', 'item': SITE + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': '생일별 스타', 'item': SITE + '/birth/'},
+            {'@type': 'ListItem', 'position': 3, 'name': lbl, 'item': url}]})
+        if faqs:
+            faq = jsonld_faq(faqs)
+            faq.pop('@context')
+            graph.append(faq)
+        write(f'birth/{md}/index.html',
+              page(title, desc, url, f'{lbl} 태어난 스타 {n}명 · {sign}', og, 'website', body,
+                   json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False),
+                   '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">',
+                   '', BIRTH_STYLE))
+        urls.append((f'/birth/{md}/', '0.6', 'weekly'))
+
+    # --- 생일 모아 보기(/birth/)
+    total = sum(counts.values())
+    months = []
+    for m in range(1, 13):
+        items = ''.join(
+            f'<li><span class="y">{d}일</span><span><a class="nm" href="/birth/{m:02d}-{d:02d}/">'
+            f'{m}월 {d}일 태어난 스타</a></span><span class="sub">{counts.get(f"{m:02d}-{d:02d}", 0)}명</span></li>'
+            for d in range(1, MONTH_DAYS[m - 1] + 1))
+        months.append(f'<section id="m{m}"><h2>{m}월 태어난 스타</h2>'
+                      f'<p class="note" style="margin:0 0 .5rem">{m}월생 스타 {sum(counts.get(f"{m:02d}-{d:02d}", 0) for d in range(1, MONTH_DAYS[m - 1] + 1))}명</p>'
+                      f'<ul class="ladder">{items}</ul></section>')
+    body = f"""<nav class="crumb"><a href="/">나이스타</a> › 생일별 스타</nav>
+<h1>생일별 스타 찾기</h1>
+<p class="lead">1월 1일부터 12월 31일까지, 366일 각 날짜에 태어난 스타를 모았습니다. 생일이 같은 연예인·아이돌·프로야구 선수를 찾고 나이와 출생연도를 비교해 보세요. 나이스타에 등록된 스타 {total}명의 생일이 모두 들어 있습니다.</p>
+{chr(10).join(months)}
+<div class="cta"><b>내 생일과 같은 날 태어난 스타는?</b><p>나이스타 앱에서 내 출생연도를 고르면 동갑 스타가 카드로 표시됩니다.</p><a href="https://naistar.kr/">나이스타에서 열기 →</a></div>
+"""
+    hub_faqs = [('태어난 날짜로 스타를 찾을 수 있나요?', '네. 위 목록에서 날짜를 누르면 그날 태어난 스타의 이름·직업·나이를 볼 수 있습니다.'),
+                ('같은 생일 스타는 몇 명인가요?', f'날짜마다 다르며, 나이스타에는 366일 모두 스타가 등록되어 있습니다(총 {total}명).')]
+    title = f'생일별 스타 — 366일 태어난 연예인·아이돌·야구선수 | 나이스타'
+    desc = (f'1월 1일~12월 31일 날짜별로 태어난 스타를 정리했습니다. 생일이 같은 아이돌·배우·가수·프로야구 선수의 '
+            f'나이와 출생연도를 한눈에 보고 동갑 스타를 찾아보세요(총 {total}명).')
+    url = f'{SITE}/birth/'
+    graph = [{'@type': 'CollectionPage', '@id': url + '#page', 'name': '생일별 스타 찾기', 'url': url,
+              'inLanguage': 'ko', 'isPartOf': {'@id': SITE + '/#website'},
+              'hasPart': [{'@type': 'WebPage', 'name': f'{m}월 태어난 스타', 'url': f'{url}#m{m}'} for m in range(1, 13)]},
+             {'@type': 'BreadcrumbList', 'itemListElement': [
+                 {'@type': 'ListItem', 'position': 1, 'name': '나이스타', 'item': SITE + '/'},
+                 {'@type': 'ListItem', 'position': 2, 'name': '생일별 스타', 'item': url}]},
+             jsonld_faq(hub_faqs)]
+    graph[-1].pop('@context')
+    write('birth/index.html',
+          page(title, desc, url, '생일별 스타 — 366일 태어난 스타', og_url('birth', 'default'), 'website', body,
+               json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False),
+               '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">',
+               '', BIRTH_STYLE))
+    urls.append(('/birth/', '0.7', 'weekly'))
+    return counts
 
 
 # ── build pages ────────────────────────────────────────────────────────────
@@ -800,6 +1019,10 @@ def build(mode='all'):
             urls.append((f'/star/{slug_of(e["id"])}/', '0.6', 'weekly'))
     print(f'스타 페이지 색인 대상 {n_index}개 / 전체 {len(stars)}개')
 
+    # --- birth (month-day) pages
+    birth_counts = build_birth_pages(by_mmdd, urls)
+    print(f'생일 페이지 {len(birth_counts)}개 · 생일 스타 {sum(birth_counts.values())}명')
+
     # --- year pages
     for y in sorted(by_year):
         lst = sorted(by_year[y], key=rank_key)
@@ -907,7 +1130,7 @@ def build(mode='all'):
                    json.dumps(jsonld_faq(faqs), ensure_ascii=False), '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'))
         urls.append((f'/group/{slug_of(gid)}/', '0.6', 'weekly'))
 
-    update_home_links(groups, by_year, teams)
+    update_home_links(groups, by_year, teams, birth_counts)
 
     if mode == 'pages':
         finish_sitemap(urls)
@@ -931,6 +1154,19 @@ def build(mode='all'):
         draw_og(os.path.join(ROOT, f'og/group/{slug_of(g["id"])}.png'), g['name'],
                 f'맏이 {mem[0]["name"]} · 막내 {mem[-1]["name"]} · 멤버 {len(mem)}명',
                 f'naistar.kr/group/{slug_of(g["id"])}')
+    # birth pages: one card per day + hub card
+    for md in BIRTH_ORDER:
+        lst = sorted(by_mmdd.get(md, []), key=rank_key)
+        if not lst:
+            draw_og(os.path.join(ROOT, f'og/birth/{md}.png'), f'{md_label(md)}생',
+                    '아직 등록된 스타가 없어요', f'naistar.kr/birth/{md}')
+            continue
+        years = sorted({int(s['birth'][:4]) for s in lst})
+        draw_og(os.path.join(ROOT, f'og/birth/{md}.png'), f'{md_label(md)} 태어난 스타',
+                f'{len(lst)}명 · {years[0]}~{years[-1]}년생 · {star_sign(int(md[:2]), int(md[3:]))}',
+                f'naistar.kr/birth/{md}')
+    draw_og(os.path.join(ROOT, 'og/birth/default.png'), '생일별 스타',
+            '366일, 그날 태어난 스타를 한눈에', 'naistar.kr/birth')
 
     finish_sitemap(urls)
 
@@ -942,7 +1178,7 @@ def url_file(loc):
     return (loc.lstrip('/') + 'index.html') if loc.endswith('/') else loc.lstrip('/')
 
 
-def update_home_links(groups, by_year, teams):
+def update_home_links(groups, by_year, teams, birth_counts=None):
     """홈(index.html)의 seo-links 구간에 그룹·연도·구단 페이지로 가는 일반 링크를 넣는다.
     앱 화면은 자바스크립트로 그려져 검색엔진이 상세 페이지를 찾기 어렵기 때문."""
     path = os.path.join(ROOT, 'index.html')
@@ -954,6 +1190,15 @@ def update_home_links(groups, by_year, teams):
     years = [y for y in sorted(by_year) if len(by_year[y]) >= 10]
     link = lambda href, txt: f'<a href="{href}">{esc(txt)}</a>'
     nl = '\n'
+    birth_block = ''
+    if birth_counts:
+        lines = []
+        for m in range(1, 13):
+            days = ' · '.join(link(f'/birth/{m:02d}-{d:02d}/', f'{d}일')
+                             for d in range(1, MONTH_DAYS[m - 1] + 1))
+            lines.append(f'   <b>{m}월</b> {days}')
+        birth_block = ('   <h3><a href="/birth/">생일별 스타</a> (366일)</h3><p>' +
+                       '<br>'.join(lines) + '</p>')
     blk = (a + ' (tools/gen_static_pages.py 가 자동으로 채움) -->' + nl +
            '  <nav class="seolinks" aria-label="나이스타 모아 보기">' + nl +
            '   <h3>아이돌 그룹 멤버 나이 순서</h3><p>' +
@@ -962,6 +1207,7 @@ def update_home_links(groups, by_year, teams):
            ' · '.join(link(f'/year/{y}/', f'{y}년생') for y in years) + '</p>' + nl +
            '   <h3>KBO 구단별 선수 나이</h3><p>' +
            ' · '.join(link(f'/team/{t["c"]}/', t['n']) for t in teams) + '</p>' + nl +
+           birth_block + nl +
            '  </nav>' + nl + '  ' + b)
     i, j = s.index(a), s.index(b) + len(b)
     new = s[:i] + blk + s[j:]
