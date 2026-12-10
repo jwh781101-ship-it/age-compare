@@ -412,6 +412,10 @@ footer a{color:var(--mute);text-decoration:underline}
 """
 
 
+GA_SNIPPET = '''<script async src="https://www.googletagmanager.com/gtag/js?id=G-CG015HK9MG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CG015HK9MG');</script>'''
+
+
 def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='', robots='', extra_head=''):
     return f"""<!doctype html>
 <html lang="ko">
@@ -437,6 +441,7 @@ def page(title, desc, canonical, ogtitle, ogimage, ogtype, body, jsonld, ogdim='
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/assets/seo.css?v=20261207">{extra_head}
 <script type="application/ld+json">{jsonld}</script>
+{GA_SNIPPET}
 </head>
 <body>
 <header class="top"><div class="wrap"><b>🌟 나이스타</b><a class="open" href="https://naistar.kr/">앱 열기</a></div></header>
