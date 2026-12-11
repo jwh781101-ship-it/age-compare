@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="나이스타">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest?v=20261206">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=20261206">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261206">
@@ -49,7 +49,7 @@ gtag('config', 'G-CG015HK9MG');
     {"@type": "Question", "name": "실시간 인기 순위는 어떻게 매기나요?", "acceptedAnswer": {"@type": "Answer", "text": "순위는 그 인물이 받은 하트 수와 한 줄 답글 수를 합산해 정합니다. 답글 1개를 2점, 하트 1개를 1점으로 환산하며, 점수가 같으면 하트가 많은 쪽이 앞섭니다. 하트나 답글이 들어오는 즉시 다시 계산되어 새로고침 없이 순위가 바뀝니다."}},
     {"@type": "Question", "name": "하트는 하루에 몇 번 줄 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "하트는 인물 한 명당 하루 한 번만 보낼 수 있습니다. 하루의 기준은 한국 시간 자정(0시)이라 날이 바뀌면 다시 한 번씩 줄 수 있고, 여러 날에 걸쳐 쌓입니다. 이미 누른 날 다시 누르면 점수는 늘지 않습니다."}},
     {"@type": "Question", "name": "한 줄 답글은 어떻게 남기고 지우나요?", "acceptedAnswer": {"@type": "Answer", "text": "스타 카드를 눌러 상세 화면을 열고 입력창에 내용을 적으면 바로 게시됩니다. 닉네임과 비밀번호는 모두 선택 사항이라 비워 두고 남겨도 되고, 내가 쓴 답글은 이 기기에서 바로 삭제할 수 있습니다. 다른 기기에서 지울 때만 숫자 4자리 비밀번호가 필요합니다."}},
-    {"@type": "Question", "name": "공유 카드와 주간 응원 배틀은 어떻게 쓰나요?", "acceptedAnswer": {"@type": "Answer", "text": "공유 카드는 나랑 동갑 스타 TOP5, 그룹 나이 사다리, 내 최애 순위, 생일 D-day를 1080x1350 PNG로 만들어 이미지로 저장하거나 X, 카카오톡, 인스타 스토리에 바로 공유하는 기능입니다. 놀이 탭의 응원 배틀에서는 KBO 10개 구단과 인기 아이돌 그룹에 하루 한 표를 던지고 실시간 응원 점유율을 볼 수 있으며, 매주 월요일 0시에 새 배틀이 시작됩니다."}},
+    {"@type": "Question", "name": "공유 카드와 주간 응원 배틀은 어떻게 쓰나요?", "acceptedAnswer": {"@type": "Answer", "text": "공유 카드는 나랑 동갑 스타 TOP5, 그룹 나이 사다리, 내 최애 순위, 생일 D-day를 1080x1350 PNG로 만들어 이미지로 저장하거나 X, 카카오톡, 인스타 스토리에 바로 공유하는 기능입니다. 놀이 탭의 응원 배틀에서는 KBO 10개 구단과 인기 아이돌 그룹에 하루 한 표를 던지고 실시간 응원 점유율을 볼 수 있으며, 아이돌 그룹은 332팀 전체에서 이름·영문·초성(예: 투어스, TWS, ㅌㅇㅅ)으로 검색해 바로 투표할 수 있습니다. 매주 월요일 0시에 새 배틀이 시작됩니다."}},
     {"@type": "Question", "name": "목록에 없는 스타는 어떻게 추가하나요?", "acceptedAnswer": {"@type": "Answer", "text": "상단의 인물 추가를 누르면 이름으로 위키데이터를 검색해 생년월일과 사진을 불러오거나 직접 입력할 수 있습니다. 추가한 인물은 모든 이용자에게 공개되는 공용 목록에 들어가고, 등록한 브라우저에서 언제든 숨길 수 있습니다."}},
     {"@type": "Question", "name": "정보나 사진이 틀렸어요. 고칠 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "인물 정보나 사진의 수정, 삭제는 hello@aitestu.com으로 알려 주시면 확인 후 반영합니다. 카드의 정보 버튼을 누르면 사진 원본과 이용 조건을 볼 수 있고, 직접 추가한 인물은 상세 화면의 신고 버튼으로도 알릴 수 있습니다."}},
     {"@type": "Question", "name": "사진과 정보는 어디서 가져오나요?", "acceptedAnswer": {"@type": "Answer", "text": "인물 정보는 Wikidata, 사진은 Wikimedia Commons에서, 프로야구 선수 기록과 사진은 KBO 공식 홈페이지 자료를 이용합니다. 초상권 보호를 위해 권리자가 요청하면 해당 인물의 사진을 바로 내립니다."}},
@@ -74,7 +74,10 @@ button{cursor:pointer}
 .my select{border:0;border-radius:999px;padding:.5rem .9rem;background:#fff;color:var(--ink);font-weight:700;min-width:7rem}
 .my .tag{background:rgba(255,255,255,.22);border-radius:999px;padding:.35rem .8rem;font-size:.88rem;font-weight:700}
 .my .clr{border:0;background:transparent;color:#fff;text-decoration:underline;font-size:.85rem;padding:.2rem}
-.tabs{position:sticky;top:0;z-index:20;background:rgba(246,244,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+/* iOS 홈 화면 앱(PWA)에서 상태바 뒤로 내용이 비쳐 상단이 뿌옇게 보이던 문제:
+   상태바는 불투명(default)으로 두고, 상단 고정 탭바도 반투명·블러 없이 불투명 배경으로 그린다. */
+html{background:var(--bg)}
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(31,27,58,.04)}
 .tabs .wrap{display:flex;gap:.3rem;padding:.5rem .7rem}
 .tab{flex:1;border:0;background:transparent;border-radius:999px;padding:.6rem .2rem;font-weight:800;color:var(--mute);font-size:.9rem;white-space:nowrap}
 .tab.on{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(108,77,255,.35)}
@@ -87,7 +90,7 @@ main.wrap{padding:.8rem .8rem 4rem}
 .dec::-webkit-scrollbar{display:none}
 .dec button{flex:none;border:0;background:#EAE5FF;color:var(--main);border-radius:.7rem;padding:.4rem .8rem;font-weight:800}
 .ysec{content-visibility:auto;contain-intrinsic-size:auto 420px;margin-bottom:1.1rem}
-.yh{position:sticky;top:3.35rem;z-index:5;display:flex;align-items:baseline;gap:.6rem;background:linear-gradient(90deg,#fff,rgba(255,255,255,.92));border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;margin-bottom:.6rem;box-shadow:var(--shadow)}
+.yh{position:sticky;top:3.35rem;z-index:5;display:flex;align-items:baseline;gap:.6rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;margin-bottom:.6rem;box-shadow:var(--shadow)}
 .yh b{font-size:1.15rem;color:var(--main);letter-spacing:-.03em}
 .yh span{color:var(--mute);font-size:.88rem}
 .yh em{margin-left:auto;font-style:normal;font-size:.8rem;background:var(--sun);color:#4A3500;border-radius:999px;padding:.1rem .6rem;font-weight:800}
@@ -805,6 +808,16 @@ main.wrap{padding:.55rem .7rem 4rem}
 .bbr.mymark .bval button{background:#F0EDFB;color:var(--mute)}
 .bbr .bval button:disabled{opacity:.65}
 .bnote{color:var(--mute);font-size:.74rem;line-height:1.6;margin:.2rem 0 .6rem}
+/* 그룹 검색 (332개 그룹 전체에서 바로 찾아 투표) */
+.bsearch{position:relative;max-width:44rem;margin:0 auto .4rem}
+.bsearch input{width:100%;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.62rem 2.45rem .62rem 1rem;font-size:.9rem;font-weight:700;outline:0;box-shadow:var(--shadow);-webkit-appearance:none;appearance:none}
+.bsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.bsearch input:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(108,77,255,.16)}
+.bsearch .bqx{position:absolute;right:.32rem;top:50%;transform:translateY(-50%);border:0;width:1.75rem;height:1.75rem;border-radius:999px;background:#EFEBFF;color:var(--main);font-weight:900;font-size:.78rem;line-height:1;display:grid;place-items:center}
+.bsum{max-width:44rem;margin:0 auto .55rem;padding:0 .2rem;font-size:.74rem;font-weight:700;color:var(--mute);line-height:1.45}
+.bbr .bmid{min-width:0}
+.bbr .bmeta{display:block;margin-top:.18rem;font-size:.66rem;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battlecard .empty{padding:.8rem 0}
 @media (max-width:380px){.bbr{grid-template-columns:2.1rem minmax(0,1fr) 4.6rem}.bbr .bem{width:2.1rem;height:2.1rem}}
 </style>
 </head>
@@ -867,7 +880,7 @@ main.wrap{padding:.55rem .7rem 4rem}
    </details>
    <details>
     <summary><span class="q">Q.</span>공유 카드와 주간 응원 배틀은 어떻게 쓰나요?</summary>
-    <div class="a"><p><b>공유 카드</b>는 첫 화면·나이 비교·아이돌 그룹·야구 구단·인물 상세 화면의 버튼으로 1080×1350 PNG를 만들어 이미지로 저장하거나 X·카톡·인스타 스토리에 바로 공유할 수 있는 기능입니다. '나랑 동갑 스타 TOP5', '그룹 나이 사다리', '내 최애 순위', '생일 D-day' 카드가 있습니다.</p><p><b>놀이 &gt; 🔥 응원 배틀</b>에서는 KBO 10개 구단과 인기 아이돌 그룹 중 응원하는 곳에 하루 한 표를 던질 수 있고, 실시간 응원 점유율을 %로 볼 수 있습니다. 표는 브라우저마다 팀 하나에 하루 한 번만 들어가고, 매주 월요일 0시에 이번 주 배틀이 새로 시작합니다.</p></div>
+    <div class="a"><p><b>공유 카드</b>는 첫 화면·나이 비교·아이돌 그룹·야구 구단·인물 상세 화면의 버튼으로 1080×1350 PNG를 만들어 이미지로 저장하거나 X·카톡·인스타 스토리에 바로 공유할 수 있는 기능입니다. '나랑 동갑 스타 TOP5', '그룹 나이 사다리', '내 최애 순위', '생일 D-day' 카드가 있습니다.</p><p><b>놀이 &gt; 🔥 응원 배틀</b>에서는 KBO 10개 구단과 인기 아이돌 그룹 중 응원하는 곳에 하루 한 표를 던질 수 있고, 실시간 응원 점유율을 %로 볼 수 있습니다. 아이돌 그룹은 위 검색창에서 <b>332팀 전체</b>를 이름·영문·초성(<b>투어스</b>, <b>TWS</b>, <b>ㅌㅇㅅ</b>)으로 찾아 바로 응원할 수 있고, 검색해 투표한 그룹은 순위 목록에 그대로 남습니다. 표는 브라우저마다 팀 하나에 하루 한 번만 들어가고, 매주 월요일 0시에 이번 주 배틀이 새로 시작합니다.</p></div>
    </details>
    <details>
     <summary><span class="q">Q.</span>나이는 어떻게 계산하나요?</summary>
@@ -2182,7 +2195,7 @@ async function initSocial(){
         const r=pl.new||pl.old;if(!r||!r.team||!r.kind)return;
         if(!BATTLE_TALLY[r.kind])BATTLE_TALLY[r.kind]={};
         BATTLE_TALLY[r.kind][r.team]=r.votes|0;
-        if(tab==='game'&&gsub==='battle')renderBattle();
+        if(tab==='game'&&gsub==='battle')battleRefresh();
       }).subscribe();
     }
   }catch(e){console.warn('age-compare social init',e)}
@@ -2398,45 +2411,100 @@ async function sdShare(c,spec){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scard]');if(!b)return;e.preventDefault();e.stopPropagation();openShareCard(b.dataset.scard,b.dataset.arg||'')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gobattle]');if(!b)return;e.preventDefault();bkind=b.dataset.gobattle==='group'?'group':'bb';LS.set('bkind',bkind);tab='game';gsub='battle';LS.set('tab','game');LS.set('gsub','battle');render();window.scrollTo({top:0})},true);
 
-/* ===== 🔥 주간 응원 배틀 (KBO 구단 · 아이돌 그룹) ===== */
+/* ===== 🔥 주간 응원 배틀 (KBO 구단 · 아이돌 그룹 332팀 검색) ===== */
 const BATTLE_GROUPS=['방탄소년단','블랙핑크','트와이스','레드벨벳','스트레이 키즈','세븐틴','NCT','ENHYPEN','aespa','르세라핌','아이들','NewJeans','IVE','ITZY','BabyMonster','투모로우바이투게더','EXO','소녀시대','마마무','에이티즈','몬스타엑스','아이콘','위너','오마이걸','투어스','RIIZE'];
-let bkind=LS.get('bkind','bb'),BATTLE_TALLY={},BAT_MY={},BAT_LOADED='',BAT_BUSY=false;
+let bkind=LS.get('bkind','bb'),BATTLE_TALLY={},BAT_MY={},BAT_LOADED='',BAT_BUSY=false,BAT_Q='';
 if(bkind!=='bb'&&bkind!=='group')bkind='bb';
+const BATTLE_MAX=40; /* 검색 결과 한 번에 그리는 최대 줄 수 */
 function weekStart(){const d=new Date(Date.now()+9*3600e3);const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const w=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-w);return t.toISOString().slice(0,10)}
 function weekLabel(){const s=new Date(weekStart()+'T00:00:00Z'),e=new Date(s.getTime()+6*864e5);return `${s.getUTCMonth()+1}.${s.getUTCDate()}~${e.getUTCMonth()+1}.${e.getUTCDate()}`}
-function battleGroups(){
+/* 기본 순위 목록: 이번 주 득표 그룹 + 내가 오늘 투표한 그룹 + 인기 그룹(20) — 검색해 투표한 그룹도 여기에 남는다 */
+function battleRankGroups(){
+  const T=BATTLE_TALLY.group||{},my=BAT_MY.group||'';
   const out=[],used=new Set();
-  const add=g=>{if(g&&g.m&&g.m.length&&!used.has(g.id)){used.add(g.id);out.push(g)}};
+  const add=g=>{if(g&&!used.has(g.id)){used.add(g.id);out.push(g)}};
+  Object.keys(T).sort((a,b)=>(T[b]|0)-(T[a]|0)).forEach(k=>add(GROUPS.find(g=>g.id===k||g.n===k)));
+  if(my)add(GROUPS.find(g=>g.id===my||g.n===my));
   for(const nm of BATTLE_GROUPS){const k=String(nm).toLowerCase();add(GROUPS.find(x=>x.n===nm||String(x.e||'').toLowerCase()===k||String(x.n).toLowerCase()===k))}
   if(out.length<10)for(const g of GROUPS.slice().sort((a,b)=>(b.sl||0)-(a.sl||0)))add(g);
-  return out.slice(0,20);
+  return out;
 }
-function battleItems(){return bkind==='bb'?((BB&&BB.teams)||[]).map(t=>({id:t.c,name:t.n,short:t.s,color:TCOL[t.c]})):battleGroups().map(g=>({id:g.id,name:g.n,short:g.n,color:'#6C4DFF'}))}
+/* 검색어 매칭: 한글 이름 > 이름 앞부분 > 별칭 앞부분 > 이름 부분 일치 > 별칭 부분 일치 > 멤버 이름 (초성 지원) */
+function battleMatchScore(g,q){
+  const k=String(q).toLowerCase().replace(/\s+/g,'');if(!k)return 0;
+  const n=String(g.n||'').toLowerCase().replace(/\s+/g,'');
+  const alts=(g.a||[]).map(a=>String(a));
+  if(n===k)return 0;
+  if(nstarts(g.n,q))return 1;
+  if(alts.some(a=>nstarts(a,q)))return 2;
+  if(nmatch(g.n,q))return 3;
+  if(alts.some(a=>nmatch(a,q)))return 4;
+  if((g.m||[]).some(m=>nmatch(m.n,q)||nmatch(m.e,q)))return 5;
+  return 99;
+}
+function battleSearchItems(q){
+  const T=BATTLE_TALLY.group||{},hit=[];
+  for(const g of GROUPS){const s=battleMatchScore(g,q);if(s<99)hit.push({g,s})}
+  hit.sort((a,b)=>a.s-b.s||(T[b.g.id]|0)-(T[a.g.id]|0)||(+b.g.sl||0)-(+a.g.sl||0));
+  return hit.map(x=>({id:x.g.id,name:x.g.n,short:x.g.n,color:'#6C4DFF',g:x.g}));
+}
+function battleItems(){
+  if(bkind==='bb')return ((BB&&BB.teams)||[]).map(t=>({id:t.c,name:t.n,short:t.s,color:TCOL[t.c]}));
+  return battleRankGroups().map(g=>({id:g.id,name:g.n,short:g.n,color:'#6C4DFF',g}));
+}
 function battleEmblem(it){
   if(bkind==='bb')return `<span class="bem">${bbEmblem(it.id)}</span>`;
   return `<span class="bem gi">${esc((it.name||'?')[0])}</span>`;
 }
+function battleName(id){if(bkind==='bb'){const t=((BB&&BB.teams)||[]).find(x=>x.c===id);return t?t.n:id}const g=GROUPS.find(x=>x.id===id||x.n===id);return g?g.n:id}
+function battleLeader(){const T=BATTLE_TALLY[bkind]||{};let id='',n=-1;for(const k in T){if((T[k]|0)>n){n=T[k]|0;id=k}}return id&&n>0?{id,n}:null}
+function battleRow(it,T,total,my,q){
+  const v=T[it.id]|0,pct=total?Math.round(v*100/total):0,mine=my===it.id,g=it.g;
+  const alias=g&&(g.a||[]).length&&q&&!nmatch(g.n,q)?(g.a.find(a=>nmatch(a,q))||''):'';
+  const meta=[alias?`<b>${esc(alias)}</b>`:'',g&&g.m&&g.m.length?`멤버 ${g.m.length}명`:'',g&&g.inc?`${g.inc} 데뷔`:''].filter(Boolean).join(' · ');
+  return `<div class="bbr${mine?' mymark':''}">${battleEmblem(it)}<div class="bmid"><div class="bname"><span>${esc(it.name)}</span>${mine?'<i class="tagin">내 표 ✓</i>':''}</div><div class="bgauge"><i style="width:${Math.max(total?pct:0,0)}%"></i></div>${meta?`<small class="bmeta">${meta}</small>`:''}</div><div class="bval">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
+}
+/* 목록만 다시 그린다(검색창·입력값·포커스 유지) */
+function battleDraw(){
+  const root=$('#broot');if(!root||root.dataset.kind!==bkind)return;
+  const T=BATTLE_TALLY[bkind]||{},my=BAT_MY[bkind]||'';
+  const total=Object.keys(T).reduce((s,k)=>s+(T[k]|0),0);
+  const q=bkind==='group'?BAT_Q.trim():'';
+  let items=q?battleSearchItems(q):battleItems();
+  if(!q)items=items.sort((a,b)=>(T[b.id]|0)-(T[a.id]|0)||((b.g&&+b.g.sl)||0)-((a.g&&+a.g.sl)||0)||a.name.localeCompare(b.name,'ko'));
+  const crown=$('#bcrown');
+  if(crown){const ld=battleLeader();crown.innerHTML=ld?`👑 1위 ${esc(battleName(ld.id))} ${Math.round(ld.n*100/total)}%`:'🗳️ 아직 표가 없어요 · 첫 표를 던져 보세요'}
+  const list=$('#blist');if(!list)return;
+  if(!items.length){list.innerHTML=q?`<div class="empty">‘${esc(q)}’ 검색 결과가 없어요.<br>그룹 이름·영문·초성으로 다시 찾아보세요.</div>`:'<div class="empty">배틀 목록을 불러오지 못했어요.</div>'}
+  else list.innerHTML=items.slice(0,BATTLE_MAX).map(it=>battleRow(it,T,total,my,q)).join('');
+  list.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>voteBattle(b.dataset.bv));
+  const cnt=$('#bcount');
+  if(cnt)cnt.innerHTML=q
+    ?`‘${esc(q)}’ ${items.length}개 그룹${items.length>BATTLE_MAX?' · 상위 '+BATTLE_MAX+'개만 표시':''} · <b>응원</b>을 누르면 바로 투표돼요`
+    :`인기·득표 ${items.length}개 · 위 검색창에서 전체 ${GROUPS.length}개 그룹 검색`;
+}
+function battleRefresh(){if(tab==='game'&&gsub==='battle'){const r=$('#broot');if(r&&r.dataset.kind===bkind)battleDraw();else renderBattle()}}
 function renderBattle(){
   const m=$('#main');if(!m)return;
-  const items=battleItems();if(!items.length){m.innerHTML='<div class="empty">배틀 목록을 불러오지 못했어요.</div>';return}
-  const T=BATTLE_TALLY[bkind]||{};const my=BAT_MY[bkind]||'';
-  const total=items.reduce((s,it)=>s+(T[it.id]||0),0);
-  const rows=items.slice().sort((a,b)=>(T[b.id]||0)-(T[a.id]||0)||a.name.localeCompare(b.name,'ko'));
-  const top=rows[0];const dp=kstParts(0);const t=new Date(weekStart()+'T00:00:00Z');const left=7-((t.getUTCDay()+6)%7)-1;
+  if(bkind==='bb'&&!((BB&&BB.teams)||[]).length){m.innerHTML='<div class="empty">배틀 목록을 불러오지 못했어요.</div>';return}
+  if(bkind==='group'&&!GROUPS.length){m.innerHTML='<div class="empty">그룹 목록을 불러오는 중이에요. 잠시 후 다시 열어 주세요.</div>';return}
+  const T=BATTLE_TALLY[bkind]||{};
+  const total=Object.keys(T).reduce((s,k)=>s+(T[k]|0),0);
+  const dp=kstParts(0);const t=new Date(weekStart()+'T00:00:00Z');const left=7-((t.getUTCDay()+6)%7)-1;
   let h=`<div class="gameh"><h2>🔥 이번 주 응원 배틀</h2><p>${bkind==='bb'?'응원하는 KBO 구단':'최애 아이돌 그룹'}에 <b>하루 한 표</b>씩 던져 주세요. 이번 주 팬심 1위가 가려집니다.</p><div class="gstats"><span>📅 ${weekLabel()} (${dp.m}월 ${Math.ceil(dp.dd/7)}주)</span><span>🗳️ 이번 주 <b>${total.toLocaleString()}</b>표</span><span>⏳ ${left===0?'오늘 마감':'마감까지 '+left+'일'}</span></div></div>`;
   h+=`<div class="bar scrollrow"><button class="chip ${bkind==='bb'?'on':''}" data-bk="bb" type="button">⚾ KBO 구단</button><button class="chip ${bkind==='group'?'on':''}" data-bk="group" type="button">🎤 아이돌 그룹</button></div>`;
-  h+=`<div class="battlecard"><div class="bhead"><span>${bkind==='bb'?'구단별 응원 점유율':'그룹별 응원 점유율'}</span><span class="crown">${total?`👑 1위 ${esc(top.name)} ${Math.round((T[top.id]||0)*100/total)}%`:'🗳️ 아직 표가 없어요 · 첫 표를 던져 보세요'}</span></div>`;
-  rows.forEach(it=>{
-    const v=T[it.id]||0;const pct=total?Math.round(v*100/total):0;const mine=my===it.id;
-    h+=`<div class="bbr${mine?' mymark':''}">${battleEmblem(it)}<div><div class="bname"><span>${esc(it.name)}</span>${mine?'<i class="tagin">내 표 ✓</i>':''}</div><div class="bgauge"><i style="width:${Math.max(total?pct:0,0)}%"></i></div></div><div class="bval">${pct}%<small>${v.toLocaleString()}표</small><button type="button" data-bv="${esc(it.id)}" ${my?'disabled':''}>${my?(mine?'✓ 응원함':'오늘 완료'):'응원'}</button></div></div>`;
-  });
-  h+=`</div>`;
+  if(bkind==='group')h+=`<div class="bsearch"><input id="bq" type="search" value="${esc(BAT_Q)}" placeholder="그룹 이름 검색 (예: 투어스, TWS, 리센느, ㅌㅇㅅ)" autocomplete="off" enterkeyhint="search" aria-label="응원 배틀 그룹 검색"><button class="bqx" id="bqx" type="button" aria-label="검색어 지우기">✕</button></div><p class="bsum" id="bcount"></p>`;
+  h+=`<div class="battlecard" id="broot" data-kind="${bkind}"><div class="bhead"><span>${bkind==='bb'?'구단별 응원 점유율':'그룹별 응원 점유율'}</span><span class="crown" id="bcrown"></span></div><div id="blist"></div></div>`;
   h+=`<p class="bnote">표는 로그인 없이 브라우저마다 <b>${bkind==='bb'?'구단':'그룹'} 하나에 하루 한 번</b>만 들어가고, 한국 시간 0시에 다시 투표할 수 있어요. 이번 주 합계는 매주 월요일 0시에 새로 시작합니다. 결과는 실시간으로 모두에게 반영됩니다.</p>`;
   h+=`<div class="duelnav"><button type="button" data-bk2="${bkind==='bb'?'group':'bb'}">${bkind==='bb'?'🎤 아이돌 그룹 배틀 보기 →':'⚾ KBO 구단 배틀 보기 →'}</button></div>`;
   m.innerHTML=h;
-  m.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{bkind=b.dataset.bk;LS.set('bkind',bkind);renderBattle();if(!BAT_LOADED)loadBattle()});
-  m.querySelectorAll('[data-bk2]').forEach(b=>b.onclick=()=>{bkind=b.dataset.bk2;LS.set('bkind',bkind);renderBattle();if(!BAT_LOADED)loadBattle()});
-  m.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>voteBattle(b.dataset.bv));
+  m.querySelectorAll('[data-bk],[data-bk2]').forEach(b=>b.onclick=()=>{bkind=b.dataset.bk||b.dataset.bk2;LS.set('bkind',bkind);BAT_Q='';renderBattle();if(!BAT_LOADED)loadBattle()});
+  if(bkind==='group'){
+    const inp=$('#bq');
+    bindSearchInput(inp,q=>{BAT_Q=q;battleDraw()},90);
+    const x=$('#bqx');if(x)x.onclick=()=>{if(inp){inp.value='';BAT_Q='';battleDraw();inp.focus()}};
+  }
+  battleDraw();
 }
 let tableMissing=false;
 async function voteBattle(team){
@@ -2446,9 +2514,9 @@ async function voteBattle(team){
     const j=await sbRpc('age_compare_battle_vote',{p_week:wk,p_kind:kind,p_team:team,p_client:CID});
     if(j&&j.tally&&typeof j.tally==='object')BATTLE_TALLY[kind]=Object.assign({},BATTLE_TALLY[kind],j.tally);
     BAT_MY[kind]=(j&&j.my_team)||team;BAT_LOADED=wk;
-    if(tab==='game'&&gsub==='battle')renderBattle();
+    battleRefresh();
     if(window.gtag)try{gtag('event','battle_vote',{kind,team})}catch(e){}
-    toast(j&&j.already?'오늘은 이미 응원했어요':'🔥 응원 투표 완료! 이번 주 순위에 반영됐어요');
+    toast(j&&j.already?'오늘은 이미 응원했어요':(kind==='group'?'🔥 '+battleName(team)+' 응원 투표 완료! 이번 주 순위에 반영됐어요':'🔥 응원 투표 완료! 이번 주 순위에 반영됐어요'));
   }catch(e){toast('투표를 저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
   finally{BAT_BUSY=false}
 }
@@ -2460,7 +2528,7 @@ async function loadBattle(){
     BATTLE_TALLY=out;BAT_LOADED=wk;tableMissing=false;
   }catch(e){tableMissing=true}
   try{const mine=await sbRpc('age_compare_battle_my_votes',{p_client:CID});BAT_MY=(mine&&typeof mine==='object')?mine:{}}catch(e){}
-  if(tab==='game'&&gsub==='battle')renderBattle();
+  battleRefresh();
 }
 (function(){const d=$('#ddlg');if(!d)return;window.addEventListener('popstate',()=>{const sid=aid(new URLSearchParams(location.search).get('star'));if(sid&&PMAP.get(sid)){if(!d.open)openPerson(sid)}else if(d.open)d.close()});d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{modalPid=null;clearStarUrl()})})();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(_){}}).catch(()=>{})}
