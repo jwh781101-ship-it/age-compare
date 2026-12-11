@@ -2473,6 +2473,7 @@ function battleDraw(){
   let items=q?battleSearchItems(q):battleItems();
   if(!q)items=items.sort((a,b)=>(T[b.id]|0)-(T[a.id]|0)||((b.g&&+b.g.sl)||0)-((a.g&&+a.g.sl)||0)||a.name.localeCompare(b.name,'ko'));
   const crown=$('#bcrown');
+  const wkEl=$('#bweek');if(wkEl)wkEl.textContent=total.toLocaleString();
   if(crown){const ld=battleLeader();crown.innerHTML=ld?`👑 1위 ${esc(battleName(ld.id))} ${Math.round(ld.n*100/total)}%`:'🗳️ 아직 표가 없어요 · 첫 표를 던져 보세요'}
   const list=$('#blist');if(!list)return;
   if(!items.length){list.innerHTML=q?`<div class="empty">‘${esc(q)}’ 검색 결과가 없어요.<br>그룹 이름·영문·초성으로 다시 찾아보세요.</div>`:'<div class="empty">배틀 목록을 불러오지 못했어요.</div>'}
@@ -2491,7 +2492,7 @@ function renderBattle(){
   const T=BATTLE_TALLY[bkind]||{};
   const total=Object.keys(T).reduce((s,k)=>s+(T[k]|0),0);
   const dp=kstParts(0);const t=new Date(weekStart()+'T00:00:00Z');const left=7-((t.getUTCDay()+6)%7)-1;
-  let h=`<div class="gameh"><h2>🔥 이번 주 응원 배틀</h2><p>${bkind==='bb'?'응원하는 KBO 구단':'최애 아이돌 그룹'}에 <b>하루 한 표</b>씩 던져 주세요. 이번 주 팬심 1위가 가려집니다.</p><div class="gstats"><span>📅 ${weekLabel()} (${dp.m}월 ${Math.ceil(dp.dd/7)}주)</span><span>🗳️ 이번 주 <b>${total.toLocaleString()}</b>표</span><span>⏳ ${left===0?'오늘 마감':'마감까지 '+left+'일'}</span></div></div>`;
+  let h=`<div class="gameh"><h2>🔥 이번 주 응원 배틀</h2><p>${bkind==='bb'?'응원하는 KBO 구단':'최애 아이돌 그룹'}에 <b>하루 한 표</b>씩 던져 주세요. 이번 주 팬심 1위가 가려집니다.</p><div class="gstats"><span>📅 ${weekLabel()} (${dp.m}월 ${Math.ceil(dp.dd/7)}주)</span><span>🗳️ 이번 주 <b id="bweek">${total.toLocaleString()}</b>표</span><span>⏳ ${left===0?'오늘 마감':'마감까지 '+left+'일'}</span></div></div>`;
   h+=`<div class="bar scrollrow"><button class="chip ${bkind==='bb'?'on':''}" data-bk="bb" type="button">⚾ KBO 구단</button><button class="chip ${bkind==='group'?'on':''}" data-bk="group" type="button">🎤 아이돌 그룹</button></div>`;
   if(bkind==='group')h+=`<div class="bsearch"><input id="bq" type="search" value="${esc(BAT_Q)}" placeholder="그룹 이름 검색 (예: 투어스, TWS, 리센느, ㅌㅇㅅ)" autocomplete="off" enterkeyhint="search" aria-label="응원 배틀 그룹 검색"><button class="bqx" id="bqx" type="button" aria-label="검색어 지우기">✕</button></div><p class="bsum" id="bcount"></p>`;
   h+=`<div class="battlecard" id="broot" data-kind="${bkind}"><div class="bhead"><span>${bkind==='bb'?'구단별 응원 점유율':'그룹별 응원 점유율'}</span><span class="crown" id="bcrown"></span></div><div id="blist"></div></div>`;
