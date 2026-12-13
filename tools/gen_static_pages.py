@@ -30,7 +30,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://naistar.kr'
 KIMG = 'https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/'
-FONT = '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf'
+FONT = next((p for p in ('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf',
+                         '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
+             if os.path.exists(p)), '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
 TODAY = date(2026, 12, 6)   # 빌드 기준일(사이트 데이터 버전과 함께 갱신)
 THIS_YEAR = TODAY.year
 
