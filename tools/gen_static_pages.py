@@ -33,7 +33,7 @@ KIMG = 'https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/'
 FONT = next((p for p in ('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf',
                          '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
              if os.path.exists(p)), '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
-TODAY = date(2026, 12, 6)   # 빌드 기준일(사이트 데이터 버전과 함께 갱신)
+TODAY = date(2026, 12, 15)  # 빌드 기준일(사이트 데이터 버전과 함께 갱신)
 THIS_YEAR = TODAY.year
 
 TCOL = {'NC': '#315288', 'SS': '#074CA1', 'KT': '#2B2B2B', 'HT': '#EA0029', 'LG': '#C30452',
@@ -816,13 +816,14 @@ def build(mode='all'):
             team_members.setdefault(s['team'][0], []).append(s)
     for lst in team_members.values():
         lst.sort(key=lambda s: s['birth'])
-    by_mmdd, by_label = {}, {}
+    by_mmdd, by_label, by_name = {}, {}, {}
     for s in stars.values():
         if s.get('prec', 1):
             by_mmdd.setdefault(s['birth'][5:], []).append(s)
         lb = label_of(s)
         if lb:
             by_label.setdefault(lb, []).append(s)
+        by_name.setdefault(s['name'], []).append(s)
     n_index = 0
     ME = ' class="me"'
 
@@ -943,6 +944,26 @@ def build(mode='all'):
 {same_age_cards(bd, 8)}
 </section>""")
 
+        # 같은 이름의 다른 스타(동명이인) — 검색에서 엉뚱한 인물 페이지로 들어온 경우를 안내하고,
+        # 인물 페이지끼리 연결해 검색엔진이 더 유명한 쪽을 고를 수 있게 한다.
+        others = sorted([s for s in by_name.get(e['name'], []) if s['id'] != e['id']], key=lambda s: s['birth'])
+        if others:
+            olis = ''.join(
+                f'<li><span class="y">{s["birth"][:4]}</span>'
+                f'<span><a class="nm" href="/star/{esc(s["id"])}/">{esc(display_name(s))}</a> '
+                f'<span class="sub">{esc(birth_text(s["birth"]) or str(int(s["birth"][:4])) + "년")} · '
+                f'{esc(s.get("role") or (s["group"][0] if s.get("group") else ("아이돌" if s["kind"] == "idol" else "스타")))}</span></span>'
+                f'<span class="sub">{esc(("향년 " if s.get("death") else "만 ") + str(age_now(s["birth"], s.get("death"))) + "세")}</span></li>'
+                for s in others[:5])
+            sections.append(f"""<section>
+<h2>같은 이름의 다른 스타</h2>
+<div class="prose"><p>'{esc(e['name'])}' 이름을 가진 스타가 나이스타에 {len(others) + 1}명 있습니다. 생년월일과 직업으로 구분해 보세요.</p></div>
+<ul class="ladder">{olis}</ul>
+</section>""")
+            faqs.append((f'{e["name"]} 이름을 가진 다른 스타는?',
+                         ', '.join(f'{display_name(s)}({birth_text(s["birth"]) or str(int(s["birth"][:4])) + "년생"})' for s in others[:4]) +
+                         ' 등이 있습니다. 생년월일로 구분해 보세요.'))
+
         # 비슷한 나이의 같은 분야 스타(동갑 제외, 1살 위·아래)
         lb = label_of(e)
         if lb:
@@ -955,7 +976,14 @@ def build(mode='all'):
 {same_age_cards(near, 8)}
 </section>""")
 
-        title = f'{dname} 나이·생일 ({y}년생) | 나이스타'
+        # 'OO 나이' 검색 의도에 제목에서 바로 답한다(노출은 많은데 클릭이 없던 원인).
+        # 같은 이름이 여럿이면 직업을 붙여 어느 인물인지 제목만 보고 알 수 있게 한다.
+        role_tag = ''
+        if len(by_name.get(e['name'], [])) > 1:
+            role_tag = ((e.get('role') or '').split(' · ')[0] or
+                        ('아이돌' if e['kind'] == 'idol' else ''))
+        paren_title = f'{role_tag}, {y}년생' if role_tag else f'{y}년생'
+        title = f'{dname} 나이 {a_txt} ({paren_title}) | 나이스타'
         paren = ', '.join(x for x in (e.get('stage'), role) if x)
         desc = (f'{e["name"]}{"(" + paren + ")" if paren else ""}{josa(e["name"], ("은", "는"))} '
                 f'{bt}생, {a_txt}입니다. {tti(y)}띠' + (f'·{star_sign(int(e["birth"][5:7]), int(e["birth"][8:10]))}' if prec else '') +
