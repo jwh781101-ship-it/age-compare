@@ -33,7 +33,7 @@ KIMG = 'https://6ptotvmi5753.edge.naverncp.com/KBO_IMAGE/'
 FONT = next((p for p in ('/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf',
                          '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
              if os.path.exists(p)), '/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf')
-TODAY = date(2026, 12, 17)  # 빌드 기준일(사이트 데이터 버전과 함께 갱신)
+TODAY = date(2026, 12, 18)  # 빌드 기준일(사이트 데이터 버전과 함께 갱신)
 THIS_YEAR = TODAY.year
 
 TCOL = {'NC': '#315288', 'SS': '#074CA1', 'KT': '#2B2B2B', 'HT': '#EA0029', 'LG': '#C30452',
