@@ -230,18 +230,6 @@ def label_of(e):
     return (e.get('role') or '').split(' · ')[0]
 
 
-def title_role(e):
-    """스타 페이지 <title>에 넣을 대표 직업 한 개(간결하게). """
-    if e['kind'] == 'bb':
-        return '야구 선수'  # role 은 'NC · 투수' 같은 구단·포지션이라 직업으로 쓴다
-    role = (e.get('role') or '').split(' · ')[0].strip()
-    if role:
-        return role
-    if e['kind'] == 'idol' or e.get('group'):
-        return '아이돌'
-    return ''
-
-
 def index_score(e):
     """검색 색인 여부 점수. 4점 이상만 색인(sitemap 포함), 나머지는 noindex,follow.
     정보가 빈약한 페이지가 대량으로 색인되면 사이트 전체 품질 평가가 떨어지므로 걸러낸다."""
@@ -988,12 +976,14 @@ def build(mode='all'):
 {same_age_cards(near, 8)}
 </section>""")
 
-        # 'OO 나이' 검색 의도는 제목 앞부분에서 바로 답하되, 12-15 개편처럼 '만 N세'를 넣지 않은 축약형.
-        # 예: 안정환 나이 (축구 선수, 1976년생) | 나이스타 — 직업·연생이 없는 경우 빈 괄호·쉼표 없이 생략.
-        role_tag = title_role(e)
-        year_tag = f'{y}년생' if birth_parse(e.get('birth')) else ''
-        paren_title = ', '.join(x for x in (role_tag, year_tag) if x)
-        title = f'{dname} 나이' + (f' ({paren_title})' if paren_title else '') + ' | 나이스타'
+        # 'OO 나이' 검색 의도에 제목에서 바로 답한다(노출은 많은데 클릭이 없던 원인).
+        # 같은 이름이 여럿이면 직업을 붙여 어느 인물인지 제목만 보고 알 수 있게 한다.
+        role_tag = ''
+        if len(by_name.get(e['name'], [])) > 1:
+            role_tag = ((e.get('role') or '').split(' · ')[0] or
+                        ('아이돌' if e['kind'] == 'idol' else ''))
+        paren_title = f'{role_tag}, {y}년생' if role_tag else f'{y}년생'
+        title = f'{dname} 나이 {a_txt} ({paren_title}) | 나이스타'
         paren = ', '.join(x for x in (e.get('stage'), role) if x)
         desc = (f'{e["name"]}{"(" + paren + ")" if paren else ""}{josa(e["name"], ("은", "는"))} '
                 f'{bt}생, {a_txt}입니다. {tti(y)}띠' + (f'·{star_sign(int(e["birth"][5:7]), int(e["birth"][8:10]))}' if prec else '') +
